@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 11 — Comprehensive Testing Suite (`v0.12.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 11 Spec](docs/specifications/phase-11-testing/SPEC.md)
+> **Current Milestone:** Phase 12 — Docker, CI/CD & Production Deployment (`v0.13.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 12 Spec](docs/specifications/phase-12-deployment/SPEC.md)
 
 ---
 
@@ -33,8 +33,9 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 8 (Completed):** Page sharing ACLs (`WORKSPACE` / `RESTRICTED` / `PUBLIC_READ` with `page_permissions` overrides & unauthenticated `/public/pages/:id`), threaded comments & `@mention` alerts, in-app `NotificationCenter` bell, ACL-filtered `ActivityLog` feed, and automatic/manual `page_versions` snapshots with LCS line diffs & one-click atomic restore.
 - **Phase 9 (Completed):** Authenticated Socket.IO WebSocket gateway (`HttpOnly` cookie handshake + CSWSH Origin check), room-level `RESTRICTED` ACL enforcement & live revocation, server-coordinated `YjsHub` CRDT merging with single-editor DB seeding lock, collaborative Tiptap editing + remote collaborator cursors (`CollaborationCaret`), `<PresenceAvatars />`, and live push updates for saves, comments, sharing, restores, and notifications.
 - **Phase 10 (Completed):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
-- **Phase 11 (Implemented):** `@vitest/coverage-v8` (`npm run test:coverage`), expanded backend unit & PostgreSQL/Socket.IO integration tests (`28` files / `76` tests achieving `85.57%` line coverage across `src/`), frontend guard/recovery/trash component tests (`13` files / `30` tests), and full 10-spec Playwright Chromium E2E suite adding multi-user UI RBAC & `RESTRICTED` page restriction checks (`e2e/permissions.spec.ts`).
-- **Phases 12–13 (Upcoming):** Docker production packaging & deployment guide, followed by ACL-safe `pgvector` AI features.
+- **Phase 11 (Completed):** `@vitest/coverage-v8` (`npm run test:coverage`), expanded backend unit & PostgreSQL/Socket.IO integration tests (`28` files / `76` tests achieving `85.57%` line coverage across `src/`), frontend guard/recovery/trash component tests (`13` files / `30` tests), and full 10-spec Playwright Chromium E2E suite adding multi-user UI RBAC & `RESTRICTED` page restriction checks (`e2e/permissions.spec.ts`).
+- **Phase 12 (Implemented):** Multi-stage rootless `backend/Dockerfile` (`migrator` + `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + `/api/` & `/socket.io/` proxy), `docker-compose.prod.yml` with Caddy HTTPS profile (`deploy/Caddyfile`), `.env.production.example`, `.dockerignore`, PostgreSQL backup & restore scripts (`scripts/backup-db.sh`, `scripts/restore-db.sh`), automated `docker-ci.yml` live Compose verification, and `release-cd.yml` GHCR publishing.
+- **Phase 13 (Upcoming):** ACL-safe `pgvector` document embeddings, summarization, and natural-language RAG search.
 
 ## 4. Technology Stack
 
@@ -137,13 +138,22 @@ npm run test:coverage
 npm run test:e2e
 ```
 
-## 13. Build & Deployment Instructions
+## 13. Build & Production Docker Deployment
 
 ```bash
+# Local workspace builds
 npm run build
+
+# Production Compose stack (copy & edit secrets in .env.production first)
+cp .env.production.example .env.production
+docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+
+# Database backup & verified restore
+DATABASE_URL="$PROD_DATABASE_URL" ./scripts/backup-db.sh
+DATABASE_URL="$TARGET_DATABASE_URL" ./scripts/restore-db.sh ./backups/workspace-<timestamp>.dump --confirm
 ```
 
-Production container and environment guidelines are documented in [Deployment Guide](docs/11-deployment-guide.md).
+Full production container, TLS, CI/CD secrets, hosting costs, and recovery runbooks are documented in [Deployment Guide](docs/11-deployment-guide.md) and [Hosting & Cost Analysis](docs/architecture/hosting-and-cost-analysis.md).
 
 ## 14. Documentation Links
 
@@ -155,7 +165,7 @@ Production container and environment guidelines are documented in [Deployment Gu
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10](docs/guides/phase-10-learning-guide.md) · [Phase 11 Learning Guide](docs/guides/phase-11-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10](docs/guides/phase-10-learning-guide.md) · [Phase 11](docs/guides/phase-11-learning-guide.md) · [Phase 12 Learning Guide](docs/guides/phase-12-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -174,8 +184,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 8:** Sharing, Comments, Notifications & Version History *(Completed)*
 - **Phase 9:** Real-Time Collaboration (`Socket.IO + Yjs`) *(Completed)*
 - **Phase 10:** Security Hardening & Performance Tuning *(Completed)*
-- **Phase 11:** Comprehensive Testing Suite *(Current)*
-- **Phases 12–13:** Docker/CI Deployment, AI (`pgvector`)
+- **Phase 11:** Comprehensive Testing Suite *(Completed)*
+- **Phase 12:** Docker, CI/CD & Production Deployment *(Current)*
+- **Phase 13:** AI Features & `pgvector` RAG *(Upcoming)*
 
 ## 17. License
 
