@@ -279,7 +279,13 @@ export class DeterministicAiProvider implements AiProvider {
     const lines = input.content
       .replace(/\r\n/g, '\n')
       .split('\n')
-      .map((l) => l.trim())
+      .flatMap((line) =>
+        line
+          .split(
+            /(?=(?:^|\s)(?:-\s*\[ ?\]|\*\s*\[ ?\]|TODO:|ACTION(?:\s+ITEM)?:|NEXT STEP:))|(?<=[.!?])\s+(?=[A-Z*•-])/g,
+          )
+          .map((segment) => segment.trim()),
+      )
       .filter(Boolean);
 
     const tasks: ExtractedTaskDto[] = [];

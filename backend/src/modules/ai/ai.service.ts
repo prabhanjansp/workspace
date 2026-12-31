@@ -341,7 +341,13 @@ export class AiService {
           combinedScore,
         };
       })
-      .filter((r) => r.combinedScore >= 0.08 || r.lexicalMatches > 0)
+      .filter((r) => {
+        if (queryEmbedded.provider === 'deterministic') {
+          // Hash-projection embeddings require at least 1 overlapping domain token or strong cosine similarity
+          return r.lexicalMatches > 0 || r.vectorSim >= 0.45;
+        }
+        return r.combinedScore >= 0.25 || r.lexicalMatches > 0;
+      })
       .sort((a, b) => b.combinedScore - a.combinedScore);
 
     // Deduplicate best chunk per page first to preserve diverse citations

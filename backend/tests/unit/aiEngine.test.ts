@@ -152,4 +152,20 @@ describe('Phase 13 AI Engine, Chunking, Embeddings & Evaluation', () => {
     expect(parsed.AI_PROVIDER).toBe('deterministic');
     expect(parsed.AI_DAILY_TOKEN_LIMIT).toBe(50000);
   });
+
+  it('extracts inline checklist and TODO tasks even from flattened single-line plainText', async () => {
+    const provider = new DeterministicAiProvider();
+    const extracted = await provider.extractTasks({
+      title: 'Flattened Notes',
+      maxTasks: 5,
+      content:
+        'Decision: Agreed on nightly snapshots. Can we schedule restore drills? - [ ] Critical: Automate pg_dump backup verification @devops by Friday TODO: Rotate standby keys @sre',
+    });
+
+    expect(extracted.data).toHaveLength(2);
+    expect(extracted.data[0]!.priority).toBe('High');
+    expect(extracted.data[0]!.assigneeHint).toBe('devops');
+    expect(extracted.data[0]!.dueHint?.toLowerCase()).toBe('friday');
+    expect(extracted.data[1]!.assigneeHint).toBe('sre');
+  });
 });
