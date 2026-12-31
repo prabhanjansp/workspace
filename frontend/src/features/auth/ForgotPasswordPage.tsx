@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { ApiClientError } from '../../lib/api-client';
 import { AuthLayout } from './AuthLayout';
 import { usePasswordResetRequestMutation } from './useAuth';
 
@@ -28,9 +29,20 @@ export function ForgotPasswordPage() {
   });
 
   const onSubmit = async (values: ForgotValues) => {
-    await resetMutation.mutateAsync(values.email);
-    setSubmitted(true);
+    try {
+      await resetMutation.mutateAsync(values.email);
+      setSubmitted(true);
+    } catch {
+      // Displayed cleanly via resetMutation.error
+    }
   };
+
+  const serverError =
+    resetMutation.error instanceof ApiClientError
+      ? resetMutation.error.message
+      : resetMutation.error
+        ? 'Unable to send reset email right now'
+        : null;
 
   return (
     <AuthLayout
@@ -59,6 +71,15 @@ export function ForgotPasswordPage() {
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          {serverError && (
+            <div
+              role="alert"
+              className="rounded-md border border-status-danger/30 bg-status-danger/10 px-3.5 py-2.5 text-sm text-status-danger"
+            >
+              {serverError}
+            </div>
+          )}
+
           <Input
             label="Email address"
             type="email"

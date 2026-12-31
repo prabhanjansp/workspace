@@ -203,7 +203,21 @@ describe('Auth & Users API integration (PostgreSQL)', () => {
     expect(resetReq.status).toBe(200);
     expect(mailer.sentEmails).toHaveLength(1);
 
-    const resetUrl = new URL(mailer.sentEmails[0]!.resetUrl);
+    const firstToken = new URL(mailer.sentEmails[0]!.resetUrl).searchParams.get('token');
+
+    // Requesting a second reset invalidates the earlier unused token
+    await request(app)
+      .post('/api/v1/auth/password-reset/request')
+      .send({ email: 'alan@workspace.dev' });
+    expect(mailer.sentEmails).toHaveLength(2);
+
+    const staleAttempt = await request(app).post('/api/v1/auth/password-reset/confirm').send({
+      token: firstToken,
+      newPassword: 'StalePassword123',
+    });
+    expect(staleAttempt.status).toBe(401);
+
+    const resetUrl = new URL(mailer.sentEmails[1]!.resetUrl);
     const token = resetUrl.searchParams.get('token');
     expect(token).toBeTruthy();
 

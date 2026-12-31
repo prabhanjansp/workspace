@@ -56,6 +56,7 @@ export function SettingsPage() {
   const logoutMutation = useLogoutMutation();
   const setTheme = useThemeStore((state) => state.setTheme);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
   const {
@@ -74,6 +75,7 @@ export function SettingsPage() {
 
   const onSaveProfile = async (values: ProfileFormValues) => {
     setStatusMessage(null);
+    setProfileError(null);
     const shouldSendAvatarUrl =
       values.avatarUrl === ''
         ? null
@@ -81,16 +83,24 @@ export function SettingsPage() {
           ? undefined
           : values.avatarUrl;
 
-    const updated = await updateProfile.mutateAsync({
-      displayName: values.displayName,
-      themePreference: values.themePreference,
-      ...(shouldSendAvatarUrl !== undefined ? { avatarUrl: shouldSendAvatarUrl } : {}),
-    });
+    try {
+      const updated = await updateProfile.mutateAsync({
+        displayName: values.displayName,
+        themePreference: values.themePreference,
+        ...(shouldSendAvatarUrl !== undefined ? { avatarUrl: shouldSendAvatarUrl } : {}),
+      });
 
-    if (updated.themePreference === 'light' || updated.themePreference === 'dark') {
-      setTheme(updated.themePreference);
+      if (updated.themePreference === 'light' || updated.themePreference === 'dark') {
+        setTheme(updated.themePreference);
+      }
+      setStatusMessage('Profile changes saved.');
+    } catch (error) {
+      setProfileError(
+        error instanceof ApiClientError || error instanceof Error
+          ? error.message
+          : 'Failed to save profile changes',
+      );
     }
-    setStatusMessage('Profile changes saved.');
   };
 
   const handleAvatarFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -201,6 +211,15 @@ export function SettingsPage() {
           </div>
 
           <form onSubmit={handleSubmit(onSaveProfile)} className="mt-6 space-y-4" noValidate>
+            {profileError && (
+              <div
+                role="alert"
+                className="rounded-md border border-status-danger/30 bg-status-danger/10 px-3.5 py-2 text-sm text-status-danger"
+              >
+                {profileError}
+              </div>
+            )}
+
             {statusMessage && (
               <div
                 role="status"
