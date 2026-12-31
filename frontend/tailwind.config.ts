@@ -8,6 +8,7 @@ export default {
       colors: {
         canvas: 'var(--bg-canvas)',
         sidebar: 'var(--bg-sidebar)',
+        header: 'var(--bg-header-tint)',
         elevated: 'var(--bg-elevated)',
         muted: 'var(--bg-muted)',
         ink: {
@@ -25,6 +26,7 @@ export default {
           DEFAULT: 'var(--accent-primary)',
           hover: 'var(--accent-hover)',
           soft: 'var(--accent-soft)',
+          foreground: 'var(--accent-foreground)',
           route: 'var(--accent-route)',
         },
         status: {
@@ -34,8 +36,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
         sm: 'var(--radius-sm)',

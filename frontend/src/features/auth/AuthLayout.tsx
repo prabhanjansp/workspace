@@ -13,8 +13,8 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-sidebar/40 text-ink">
-      <header className="flex h-16 items-center justify-between border-b border-line-subtle bg-canvas px-4 sm:px-8">
+    <div className="flex min-h-screen flex-col bg-canvas bg-hero-grid text-ink">
+      <header className="flex h-16 items-center justify-between border-b border-line-subtle bg-canvas/90 px-4 backdrop-blur-md sm:px-8">
         <Link to="/" aria-label="Back to WorkSpace Home">
           <Logo />
         </Link>

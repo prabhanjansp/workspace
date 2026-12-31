@@ -11,7 +11,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const variantClasses: Record<BadgeVariant, string> = {
   neutral: 'border-line-subtle bg-sidebar text-ink-secondary',
-  accent: 'border-accent/20 bg-accent-soft text-accent',
+  accent: 'border-accent/25 bg-accent-soft text-accent-hover dark:text-accent',
   route: 'border-accent-route/30 bg-accent-route/10 text-accent-route',
   success: 'border-status-success/30 bg-status-success/10 text-status-success',
   warning: 'border-status-warning/30 bg-status-warning/10 text-status-warning',

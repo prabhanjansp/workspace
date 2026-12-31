@@ -37,6 +37,12 @@ export function LandingHeader() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <span
+            className="hidden items-center gap-1.5 text-xs text-ink-tertiary lg:inline-flex"
+            aria-hidden="true"
+          >
+            Quick nav <kbd className="kbd-key">⌘K</kbd>
+          </span>
           <SystemStatusPill />
           <ThemeToggle />
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">

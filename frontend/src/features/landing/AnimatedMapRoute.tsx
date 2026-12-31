@@ -184,7 +184,17 @@ export function AnimatedMapRoute() {
 
         <div className="mt-10 grid items-center gap-8 lg:grid-cols-[1.35fr_1fr]">
           {/* Stylized Topographical Map & Animated SVG Route */}
-          <div className="relative overflow-hidden rounded-xl border border-line-subtle bg-canvas p-3 shadow-elevated sm:p-5">
+          <div className="surface-card relative overflow-hidden shadow-elevated">
+            <div className="artifact-header flex items-center justify-between px-4 py-2.5">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                Topographical Knowledge Graph
+              </span>
+              <span className="font-mono text-xs font-semibold text-accent-hover dark:text-accent">
+                {activeWaypoint.stepNumber} / 0{ROUTE_WAYPOINTS.length}
+              </span>
+            </div>
+
+            <div className="p-3 sm:p-5">
             <svg
               viewBox="0 0 680 380"
               role="img"
@@ -328,6 +338,7 @@ export function AnimatedMapRoute() {
                 {reducedMotion ? 'Reduced motion · Static view' : isPlaying ? 'Live progression' : 'Paused'}
               </span>
             </div>
+            </div>
           </div>
 
           {/* Accessible Interactive Route Milestone Cards */}
@@ -348,8 +359,9 @@ export function AnimatedMapRoute() {
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold text-accent">
-                        WAYPOINT {wp.stepNumber}
+                      <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-accent-hover dark:text-accent">
+                        <kbd className="kbd-key">{wp.stepNumber}</kbd>
+                        WAYPOINT
                       </span>
                       <Badge variant={isSelected ? 'route' : 'neutral'}>{wp.badge}</Badge>
                     </div>

@@ -29,7 +29,7 @@ export function FoundationStatusPage() {
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Badge variant="accent">Phase 0 Foundation Check</Badge>
+            <Badge variant="accent">Live Platform Diagnostics</Badge>
             <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
               System Architecture & Health Diagnostics
             </h1>

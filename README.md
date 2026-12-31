@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 12 — Docker, CI/CD & Production Deployment (`v0.13.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 12 Spec](docs/specifications/phase-12-deployment/SPEC.md)
+> **Current Milestone:** Phase 12 — Docker, CI/CD & Production Deployment (`v0.13.0`, `PR #29`) & UI Refresh Merged (`PR #27`) · [Project Status](PROJECT_STATUS.md) · [Phase 12 Spec](docs/specifications/phase-12-deployment/SPEC.md) · [Landing UI Spec](docs/specifications/ui-landing-refresh/SPEC.md)
 
 ---
 
@@ -16,9 +16,13 @@ WorkSpace is designed to achieve two equal goals:
 
 ## 2. Design & Visual Artifacts
 
-- **Public Landing Page:** Responsive marketing landing page featuring the custom SVG **Animated Map Route Visualization** with `prefers-reduced-motion` support and live Light/Dark theme switching.
-- **Design System Docs:** Complete token, palette, typography, spacing, accessibility, and 18-screen specifications under [docs/design/](docs/design/design-system.md).
-- *Screenshots:* Product screenshots will be captured under `public/screenshots/` and linked here as interactive workspace screens roll out in Phases 1–6.
+- **Public Landing Page:** Warm editorial landing page crafted on the **Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`)** palette paired with `Inter` & `JetBrains Mono` typography, architectural grid backdrops, custom hero & collaboration illustrations (`frontend/public/assets/`), interactive Document/Table/Kanban sandbox, and the SVG **Animated Map Route Visualization** with `prefers-reduced-motion` support and live Light/Dark theme switching.
+- **Design System Docs:** Complete token, palette, typography, spacing, accessibility, and 18-screen specifications under [docs/design/](docs/design/design-system.md), [ADR-009](docs/decisions/ADR-009-warm-stone-terracotta-design-system.md), and [UI Refresh Spec](docs/specifications/ui-landing-refresh/SPEC.md).
+- **Application Screenshots:**
+
+| Light Mode (`Warm Stone #F7F5F0`) | Dark Mode (`Warm Charcoal #111110`) |
+| :--- | :--- |
+| ![WorkSpace Landing Light](public/screenshots/landing-light-hero.png) | ![WorkSpace Landing Dark](public/screenshots/landing-dark-hero.png) |
 
 ## 3. Main Features (Planned & Implemented)
 
