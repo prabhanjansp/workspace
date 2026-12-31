@@ -1,0 +1,10 @@
+flowchart LR
+    Internet["User Browser / Clients"] -->|HTTPS + WSS 443| Edge["Caddy TLS / Cloud Load Balancer"]
+    Edge -->|HTTP :8080| Nginx["Frontend Container (nginx-unprivileged)\nStatic React SPA + Cache Headers"]
+    Nginx -->|"/api/* + /socket.io/* Proxy\n(X-Forwarded-*)"| API["Backend Container (Node 22 slim, non-root)\nExpress + Socket.IO + YjsHub"]
+    Migrator["Prisma Migrator Job\n(prisma migrate deploy)"] -->|Pre-deploy SQL| PG[("Managed PostgreSQL 16 + pgvector\nGIN FTS + Composite Indexes")]
+    API -->|Prisma Pool + TLS| PG
+    API -->|Presigned URLs + Delete| S3["Object Storage\n(AWS S3 / Cloudflare R2 / MinIO)"]
+    API -->|SMTP TLS| SMTP["Transactional Mailer\n(Resend / SES / Mailpit)"]
+    PG -->|Daily pg_dump + PITR| Backups["Encrypted Offsite Backups"]
+    GH["GitHub Actions\n(Docker CI + Release CD)"] -->|Push OCI Images| GHCR["ghcr.io Container Registry"]

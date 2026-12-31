@@ -1,0 +1,9 @@
+flowchart TD
+    Req["HTTP Request"] --> GlobalMW["Global Middleware (RequestId, Helmet, CORS, CookieParser, RateLimit)"]
+    GlobalMW --> Router["/api/v1 Router"]
+    Router --> RouteMW["Route Middleware (requireAuth, requireWorkspaceRole, validateZod)"]
+    RouteMW --> Controller["Module Controller (Extract req, invoke Service, return ApiResponse)"]
+    Controller --> Service["Module Service (Business Rules, Transactions, Version Checks)"]
+    Service --> Repo["Repository / Prisma Client"]
+    Repo --> PG[("PostgreSQL")]
+    Controller -->|next err| ErrMW["Centralized Error Handler (AppError / Prisma / Zod -> Standard JSON)"]

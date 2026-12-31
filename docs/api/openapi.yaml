@@ -1,0 +1,1056 @@
+openapi: 3.1.0
+info:
+  title: WorkSpace REST API
+  version: 0.1.0
+  description: >
+    Production-ready API specification for WorkSpace, a Notion-inspired SaaS
+    productivity and knowledge management platform.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Development Server
+tags:
+  - name: Health
+    description: System liveness and database readiness endpoints
+  - name: Auth
+    description: Cookie-based authentication and session management (Phase 1)
+  - name: Workspaces
+    description: Multi-tenant workspaces and RBAC membership (Phase 2)
+  - name: Pages
+    description: Nested knowledge pages and versions (Phase 3 & 8)
+  - name: Blocks
+    description: Tiptap block synchronization and autosave (Phase 4 & 5)
+  - name: Databases
+    description: Relational tables, properties, rows, and Kanban views (Phase 6)
+  - name: Search
+    description: PostgreSQL full-text search (Phase 7)
+  - name: Collaboration
+    description: Comments, sharing, notifications, and attachments (Phase 5, 8, 9)
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health & Readiness Check
+      description: Verifies backend server liveness and PostgreSQL connectivity.
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Database unreachable or degraded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account (Phase 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                displayName:
+                  type: string
+                  minLength: 2
+      responses:
+        '201':
+          description: User registered and session cookie issued
+        '409':
+          description: Email already registered
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue HttpOnly session cookie (Phase 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated successfully
+        '401':
+          description: Invalid credentials
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke current session and clear cookie
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Session revoked
+  /auth/sessions:
+    get:
+      tags: [Auth]
+      summary: List active sessions for authenticated user
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: List of active sessions
+    delete:
+      tags: [Auth]
+      summary: Revoke all other active sessions except current
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Other sessions revoked
+  /auth/sessions/{sessionId}:
+    delete:
+      tags: [Auth]
+      summary: Revoke a specific session belonging to current user
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: sessionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Session revoked
+        '404':
+          description: Active session not found
+  /auth/password-reset/request:
+    post:
+      tags: [Auth]
+      summary: Request single-use password reset token email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '200':
+          description: Generic acceptance preventing account enumeration
+  /auth/password-reset/confirm:
+    post:
+      tags: [Auth]
+      summary: Confirm password reset token and invalidate active sessions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token:
+                  type: string
+                newPassword:
+                  type: string
+                  minLength: 8
+      responses:
+        '200':
+          description: Password updated and active sessions revoked
+        '401':
+          description: Invalid or expired reset token
+  /users/me:
+    get:
+      tags: [Auth]
+      summary: Retrieve current authenticated user profile
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Current user profile
+    patch:
+      tags: [Auth]
+      summary: Update display name, theme preference, or avatar URL
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Updated user profile
+  /users/me/avatar/presign:
+    post:
+      tags: [Auth]
+      summary: Request short-lived S3 presigned PUT URL for avatar upload
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Presigned upload URL and object key
+  /users/me/avatar/confirm:
+    post:
+      tags: [Auth]
+      summary: Confirm uploaded avatar exists in S3 and bind to user profile
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Avatar updated
+  /users/me/avatar:
+    get:
+      tags: [Auth]
+      summary: Redirect to presigned S3 GET URL for current user avatar
+      security:
+        - sessionCookie: []
+      responses:
+        '302':
+          description: Redirect to avatar URL
+  /workspaces:
+    get:
+      tags: [Workspaces]
+      summary: List workspaces for authenticated user
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: List of workspaces
+    post:
+      tags: [Workspaces]
+      summary: Create a new workspace (caller becomes OWNER)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Workspace created
+        '409':
+          description: Duplicate explicit slug
+  /workspaces/{workspaceId}:
+    get:
+      tags: [Workspaces]
+      summary: Get workspace details (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Workspace summary
+        '403':
+          description: Forbidden
+    patch:
+      tags: [Workspaces]
+      summary: Update workspace settings (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace updated
+    delete:
+      tags: [Workspaces]
+      summary: Permanently delete workspace (OWNER only)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace deleted
+  /workspaces/{workspaceId}/members:
+    get:
+      tags: [Workspaces]
+      summary: List workspace members (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: List of members
+  /workspaces/{workspaceId}/members/{memberId}:
+    patch:
+      tags: [Workspaces]
+      summary: Update member role (ADMIN+, OWNER protected)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Role updated
+    delete:
+      tags: [Workspaces]
+      summary: Remove member or leave workspace
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Member removed
+  /workspaces/{workspaceId}/invitations:
+    get:
+      tags: [Workspaces]
+      summary: List pending invitations (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Pending invitations
+    post:
+      tags: [Workspaces]
+      summary: Send email invitation (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Invitation sent
+  /workspaces/{workspaceId}/invitations/{invitationId}:
+    delete:
+      tags: [Workspaces]
+      summary: Revoke pending invitation (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Invitation revoked
+  /invitations/{token}/accept:
+    post:
+      tags: [Workspaces]
+      summary: Accept workspace invitation (verified email match)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Joined workspace
+  /workspaces/{workspaceId}/pages:
+    get:
+      tags: [Pages]
+      summary: Fetch nested page tree, favorites, recent pages, or archived pages (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: archived
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Workspace page tree or archived list
+    post:
+      tags: [Pages]
+      summary: Create root or nested page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Page created
+  /pages/{pageId}:
+    get:
+      tags: [Pages]
+      summary: Get page detail with ordered breadcrumbs and child pages (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page detail
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+    patch:
+      tags: [Pages]
+      summary: Update title, icon, cover, sortOrder, or move parentId with cycle prevention (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page updated
+        '400':
+          description: Cycle or validation error
+    delete:
+      tags: [Pages]
+      summary: Permanently delete an already-archived page (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page permanently deleted
+  /pages/{pageId}/archive:
+    post:
+      tags: [Pages]
+      summary: Recursively archive page and active descendants (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page archived
+  /pages/{pageId}/restore:
+    post:
+      tags: [Pages]
+      summary: Restore archived page and batch descendants (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page restored
+  /pages/{pageId}/favorite:
+    post:
+      tags: [Pages]
+      summary: Toggle favorite status for current user (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Favorite state toggled
+  /pages/{pageId}/blocks:
+    get:
+      tags: [Blocks]
+      summary: Retrieve ordered blocks and reconstructed Tiptap document JSON (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page blocks and document JSON retrieved
+        '403':
+          description: Forbidden
+        '404':
+          description: Page not found
+    post:
+      tags: [Blocks]
+      summary: Insert a single validated block into the page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Block created and page version incremented
+        '400':
+          description: Validation error or page archived
+  /pages/{pageId}/content:
+    patch:
+      tags: [Blocks]
+      summary: Atomically sync page blocks, extract plainText, and enforce optimistic expectedVersion (EDITOR+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: pageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Document saved with incremented version and normalized blocks
+        '400':
+          description: Validation error or unsafe URL rejected
+        '409':
+          description: Stale version conflict detected
+  /blocks/{blockId}:
+    patch:
+      tags: [Blocks]
+      summary: Update an individual block's content or sortOrder (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Block updated
+        '400':
+          description: Validation error
+        '403':
+          description: Forbidden
+        '404':
+          description: Block not found
+    delete:
+      tags: [Blocks]
+      summary: Delete an individual block and recompute plainText (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Block deleted
+        '403':
+          description: Forbidden
+        '404':
+          description: Block not found
+  /workspaces/{workspaceId}/attachments:
+    get:
+      tags: [Attachments]
+      summary: List verified READY attachments in workspace (optional pageId filter, VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachments list retrieved
+        '403':
+          description: Forbidden
+  /workspaces/{workspaceId}/attachments/presign:
+    post:
+      tags: [Attachments]
+      summary: Validate file MIME/size and generate presigned S3 PUT URL (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: PENDING attachment created with presigned PUT URL
+        '400':
+          description: Disallowed MIME or size limit exceeded
+        '503':
+          description: Object storage unconfigured
+  /attachments/{attachmentId}/confirm:
+    post:
+      tags: [Attachments]
+      summary: Verify S3 object existence and promote attachment status to READY (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachment confirmed READY
+        '400':
+          description: Object missing from storage
+  /attachments/{attachmentId}/download:
+    get:
+      tags: [Attachments]
+      summary: Generate short-lived presigned S3 GET URL or 302 redirect (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Presigned download URL payload returned
+        '302':
+          description: Redirected to presigned S3 object URL when redirect=true
+  /attachments/{attachmentId}:
+    delete:
+      tags: [Attachments]
+      summary: Delete object from S3 storage and remove attachment metadata (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachment deleted
+  /workspaces/{workspaceId}/databases:
+    get:
+      tags: [Databases]
+      summary: List structured databases inside a workspace (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace database summaries returned
+        '403':
+          description: Insufficient workspace role
+    post:
+      tags: [Databases]
+      summary: Create a workspace database with default or custom properties (EDITOR+)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                pageId:
+                  type: string
+                  format: uuid
+                defaultView:
+                  type: string
+                  enum: [table, kanban]
+      responses:
+        '201':
+          description: Database and schema properties created
+        '409':
+          description: Target page already hosts a database
+  /databases/{databaseId}:
+    get:
+      tags: [Databases]
+      summary: Retrieve database schema, properties, and filtered/sorted rows (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+        - in: query
+          name: filterPropertyId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: filterOperator
+          schema:
+            type: string
+            enum: [eq, neq, contains, is_empty, is_not_empty]
+        - in: query
+          name: filterValue
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Full database payload with properties and rows returned
+    patch:
+      tags: [Databases]
+      summary: Update database title, description, defaultView, or viewConfig (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database metadata updated
+    delete:
+      tags: [Databases]
+      summary: Permanently delete database and cascade properties, rows, and cells (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database deleted
+  /databases/{databaseId}/properties:
+    post:
+      tags: [Databases]
+      summary: Add typed column property to database schema (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Database property added
+        '409':
+          description: Property name already exists in database
+  /database-properties/{propertyId}:
+    patch:
+      tags: [Databases]
+      summary: Update property name, type, options, or sort order (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Property updated
+    delete:
+      tags: [Databases]
+      summary: Delete non-primary database property column and its cells (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Property deleted
+        '400':
+          description: Primary title property cannot be deleted
+  /databases/{databaseId}/rows:
+    post:
+      tags: [Databases]
+      summary: Create database row with typed cell values validated per property (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Database row created
+        '400':
+          description: Invalid typed cell value, unsafe URL, or non-member assignee
+  /database-rows/{rowId}:
+    patch:
+      tags: [Databases]
+      summary: Update row order, archive flag, or cell values (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database row updated
+    delete:
+      tags: [Databases]
+      summary: Permanently delete database row and its cells (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database row deleted
+  /workspaces/{workspaceId}/search:
+    get:
+      tags: [Search]
+      summary: Full-text PostgreSQL search across pages, databases, records & workspace members (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [all, pages, databases, records, workspace]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+        - in: query
+          name: includeArchived
+          schema:
+            type: string
+            enum: ['true', 'false']
+        - in: query
+          name: recordHistory
+          schema:
+            type: string
+            enum: ['true', 'false']
+      responses:
+        '200':
+          description: Ranked results with safe highlighted snippet parts and entity counts
+        '403':
+          description: Insufficient workspace permissions
+  /workspaces/{workspaceId}/search/suggestions:
+    get:
+      tags: [Search]
+      summary: Retrieve per-user recent searches and matching page/database quick jumps (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Recent search history and quick suggestions returned
+  /workspaces/{workspaceId}/search/history:
+    post:
+      tags: [Search]
+      summary: Persist explicit search history item for caller within workspace (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Search history item saved
+    delete:
+      tags: [Search]
+      summary: Clear caller recent search history inside workspace (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Recent searches removed
+  /pages/{pageId}/share:
+    get:
+      tags: [Collaboration]
+      summary: Get page visibility and explicit ACL overrides (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Share state and collaborators returned
+    patch:
+      tags: [Collaboration]
+      summary: Update page visibility (WORKSPACE, RESTRICTED, or PUBLIC_READ) (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page visibility updated
+  /pages/{pageId}/share/members:
+    post:
+      tags: [Collaboration]
+      summary: Grant or update explicit page permission override for a workspace member (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Collaborator role updated and PAGE_SHARED notification emitted
+  /pages/{pageId}/share/members/{userId}:
+    delete:
+      tags: [Collaboration]
+      summary: Remove explicit page permission override (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Collaborator override removed
+  /public/pages/{pageId}:
+    get:
+      tags: [Collaboration]
+      summary: Read public read-only document snapshot without authentication (PUBLIC_READ pages only)
+      responses:
+        '200':
+          description: Public page document returned
+        '404':
+          description: Page not found, archived, or not PUBLIC_READ
+  /pages/{pageId}/comments:
+    get:
+      tags: [Collaboration]
+      summary: List threaded page comments and replies (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Threaded comments returned
+    post:
+      tags: [Collaboration]
+      summary: Post comment or reply (emits COMMENT and @mention MENTION notifications) (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Comment created
+  /comments/{commentId}:
+    patch:
+      tags: [Collaboration]
+      summary: Edit own comment or resolve/reopen thread (Author or EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Comment updated
+    delete:
+      tags: [Collaboration]
+      summary: Delete comment (Author or Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Comment deleted
+  /pages/{pageId}/versions:
+    get:
+      tags: [Pages]
+      summary: List historical page snapshots ordered newest first (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Snapshot list returned
+    post:
+      tags: [Pages]
+      summary: Save manual version checkpoint snapshot (Page EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Snapshot saved
+  /pages/{pageId}/versions/{versionId}:
+    get:
+      tags: [Pages]
+      summary: Inspect snapshot document and LCS line diff against current live content (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Snapshot and diff stats/hunks returned
+  /pages/{pageId}/versions/{versionId}/restore:
+    post:
+      tags: [Pages]
+      summary: Atomically restore historical version while backing up current state cleanly (Page EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page content and title restored
+  /notifications:
+    get:
+      tags: [Collaboration]
+      summary: List user notifications and unread count
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notifications and unreadCount returned
+  /notifications/read-all:
+    post:
+      tags: [Collaboration]
+      summary: Mark all user notifications read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notifications marked read
+  /notifications/{notificationId}/read:
+    patch:
+      tags: [Collaboration]
+      summary: Mark a single owned notification read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notification marked read
+  /workspaces/{workspaceId}/activity:
+    get:
+      tags: [Collaboration]
+      summary: Retrieve workspace audit/activity feed filtered by caller page ACLs (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace activity entries returned
+  /workspaces/{workspaceId}/ai/ask:
+    post:
+      tags: [AI]
+      summary: Run permission-scoped pgvector RAG Q&A across authorized workspace pages (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Grounded answer with authorized source citations and groundingScore
+        '429':
+          description: Rate limited or workspace daily AI token quota exceeded
+  /workspaces/{workspaceId}/ai/usage:
+    get:
+      tags: [AI]
+      summary: Retrieve daily AI token consumption and quota telemetry (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Usage summary returned
+  /workspaces/{workspaceId}/ai/reindex:
+    post:
+      tags: [AI]
+      summary: Rebuild vector chunk embeddings for accessible workspace pages (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Indexed page count returned
+  /pages/{pageId}/ai/index:
+    post:
+      tags: [AI]
+      summary: Synchronize pgvector chunks for a single page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page vector chunk sync status returned
+  /pages/{pageId}/ai/summarize:
+    post:
+      tags: [AI]
+      summary: Summarize document prose or structured meeting notes (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Summary, keyPoints, decisions, and openQuestions returned
+  /pages/{pageId}/ai/extract-tasks:
+    post:
+      tags: [AI]
+      summary: Extract structured action items with priority, assignee, and due hints (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Structured tasks array returned
+  /pages/{pageId}/ai/write:
+    post:
+      tags: [AI]
+      summary: Generate writing assistance (continue, rewrite, expand, shorten, grammar, tone) (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Draft paragraphs returned
+        '403':
+          description: Requires EDITOR role on page
+  /pages/{pageId}/ai/organize:
+    post:
+      tags: [AI]
+      summary: Suggest accessible parent page, topic tags, and synopsis (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Organization suggestion returned
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: ws_session
+  schemas:
+    HealthResponse:
+      type: object
+      required: [success, data, message]
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Service is healthy
+        data:
+          type: object
+          required: [status, service, environment, timestamp, uptimeSeconds, database]
+          properties:
+            status:
+              type: string
+              enum: [ok, degraded]
+            service:
+              type: string
+              example: workspace-api
+            environment:
+              type: string
+              example: development
+            timestamp:
+              type: string
+              format: date-time
+            uptimeSeconds:
+              type: number
+            database:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [connected, disconnected, not_configured]
+                latencyMs:
+                  type: number
+                  nullable: true
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object

@@ -1,0 +1,10 @@
+flowchart LR
+    User["User Browser (React + Vite + Tiptap)"] -->|HTTPS REST /api/v1| API["Node.js + Express Modular Monolith"]
+    User -->|WSS Socket.IO| RT["Socket.IO Gateway (Auth + Rooms)"]
+    User -->|Presigned PUT/GET| S3["S3-Compatible Object Storage (MinIO / R2 / S3)"]
+
+    API -->|Prisma ORM + SQL| DB[("PostgreSQL 16 + pgvector")]
+    RT -->|Session Verification & Persistence| DB
+    API -->|Generate Presigned URLs| S3
+    API -.->|Optional Phase 10+ Cache/Adapter| Redis[("Redis Cache & Pub/Sub")]
+    API -.->|Phase 13 AI Workflows| LLM["LLM & Embeddings Provider"]

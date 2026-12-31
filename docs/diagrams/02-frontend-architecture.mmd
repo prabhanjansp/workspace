@@ -1,0 +1,11 @@
+flowchart TD
+    Router["React Router"] --> Public["Public Routes (Landing / Auth)"]
+    Router --> AppShell["Protected App Shell (Sidebar, Topbar, Command Palette)"]
+
+    AppShell --> Features["Feature Modules (Workspaces, Pages, Editor, Databases, Search)"]
+    Features --> Query["TanStack Query (Server Cache, Optimistic Updates, Retries)"]
+    Features --> Zustand["Zustand Store (Theme, Sidebar Toggle, Active Modals)"]
+    Features --> Tiptap["Tiptap Editor State (ProseMirror Document + Debounced Autosave)"]
+
+    Query --> Client["Typed API Client (credentials: include, CSRF Header)"]
+    Client --> Backend["/api/v1/*"]

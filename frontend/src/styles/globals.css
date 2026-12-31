@@ -1,0 +1,308 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .surface-card {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.875rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .artifact-header {
+    background-color: var(--bg-header-tint);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .kbd-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem 0.375rem;
+    border-radius: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border: 1px solid var(--border-default);
+    background-color: var(--bg-header-tint);
+    color: var(--text-secondary);
+  }
+
+  .bg-hero-grid {
+    background-image:
+      linear-gradient(to right, rgba(28, 25, 23, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 25, 23, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .dark .bg-hero-grid {
+    background-image:
+      linear-gradient(to right, rgba(245, 242, 235, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(245, 242, 235, 0.035) 1px, transparent 1px);
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border-default);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInSlide 0.22s ease-out;
+}
+
+@keyframes routeBeaconPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0.2;
+  }
+}
+
+.route-beacon-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: routeBeaconPulse 2.4s var(--ease-standard) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .route-beacon-pulse {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+/* Tiptap / ProseMirror Notion-inspired document typography */
+.workspace-editor .ProseMirror {
+  outline: none;
+  min-height: 260px;
+  color: var(--text-primary);
+  font-size: 0.96875rem;
+  line-height: 1.65;
+}
+
+.workspace-editor .ProseMirror > * + * {
+  margin-top: 0.55rem;
+}
+
+.workspace-editor .ProseMirror h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin-top: 1.25rem;
+}
+
+.workspace-editor .ProseMirror h2 {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-top: 1rem;
+}
+
+.workspace-editor .ProseMirror h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 0.75rem;
+}
+
+.workspace-editor .ProseMirror ul:not([data-type='taskList']) {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+}
+
+.workspace-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.workspace-editor .ProseMirror ul[data-type='taskList'] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+
+.workspace-editor .ProseMirror ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.workspace-editor .ProseMirror ul[data-type='taskList'] li > label {
+  margin-top: 0.25rem;
+  user-select: none;
+}
+
+.workspace-editor .ProseMirror ul[data-type='taskList'] li > div {
+  flex: 1;
+}
+
+.workspace-editor .ProseMirror ul[data-type='taskList'] li[data-checked='true'] > div {
+  text-decoration: line-through;
+  color: var(--text-tertiary);
+}
+
+.workspace-editor .ProseMirror blockquote {
+  border-left: 3px solid var(--border-strong);
+  padding-left: 1rem;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+.workspace-editor .ProseMirror pre {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+}
+
+.workspace-editor .ProseMirror code {
+  background: var(--bg-muted);
+  border-radius: 4px;
+  padding: 0.1rem 0.3rem;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
+.workspace-editor .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+  font-size: inherit;
+}
+
+.workspace-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--border-default);
+  margin: 1rem 0;
+}
+
+.workspace-editor .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  margin: 0.75rem 0;
+}
+
+.workspace-editor .ProseMirror th,
+.workspace-editor .ProseMirror td {
+  border: 1px solid var(--border-default);
+  padding: 0.45rem 0.65rem;
+  vertical-align: top;
+  min-width: 72px;
+}
+
+.workspace-editor .ProseMirror th {
+  background: var(--bg-sidebar);
+  font-weight: 600;
+  text-align: left;
+}
+
+.workspace-editor .ProseMirror p.is-editor-empty:first-child::before,
+.workspace-editor .ProseMirror p.is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--text-tertiary);
+  pointer-events: none;
+  height: 0;
+}
+
+.workspace-editor .ProseMirror a {
+  color: var(--accent-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Collaborative remote cursors & selections */
+.collaboration-carets__caret {
+  border-left: 2px solid;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+  position: relative;
+  word-break: normal;
+}
+
+.collaboration-carets__label {
+  border-radius: 4px 4px 4px 0;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  left: -1px;
+  line-height: 1.1;
+  padding: 2px 5px;
+  position: absolute;
+  top: -1.45em;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 15;
+}

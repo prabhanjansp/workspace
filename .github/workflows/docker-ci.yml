@@ -1,0 +1,77 @@
+name: Docker CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - '.dockerignore'
+      - 'backend/Dockerfile'
+      - 'backend/package.json'
+      - 'backend/prisma/**'
+      - 'backend/src/**'
+      - 'frontend/Dockerfile'
+      - 'frontend/nginx.conf'
+      - 'frontend/package.json'
+      - 'frontend/src/**'
+      - 'docker-compose.prod.yml'
+      - '.github/workflows/docker-ci.yml'
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  docker-build-and-smoke:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_USER: workspace
+      POSTGRES_PASSWORD: ci_docker_pg_password_2026
+      POSTGRES_DB: workspace_prod
+      DATABASE_URL: postgresql://workspace:ci_docker_pg_password_2026@postgres:5432/workspace_prod
+      SESSION_SECRET: ci-docker-smoke-session-secret-must-be-at-least-32-characters
+      CORS_ORIGIN: http://localhost:8080
+      APP_BASE_URL: http://localhost:8080
+      S3_ACCESS_KEY_ID: minioadmin
+      S3_SECRET_ACCESS_KEY: minioadmin
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate production Compose manifest
+        run: docker compose -f docker-compose.prod.yml config --quiet
+
+      - name: Build production Docker images (migrator, backend, frontend)
+        run: |
+          docker build -f backend/Dockerfile --target migrator -t workspace-migrator:ci .
+          docker build -f backend/Dockerfile --target runner -t workspace-backend:ci .
+          docker build -f frontend/Dockerfile -t workspace-frontend:ci .
+
+      - name: Boot full production stack and verify health endpoints
+        run: |
+          set -euo pipefail
+          cleanup() {
+            docker compose -f docker-compose.prod.yml logs --tail=60 || true
+            docker compose -f docker-compose.prod.yml down -v --remove-orphans || true
+          }
+          trap cleanup EXIT
+
+          docker compose -f docker-compose.prod.yml up -d postgres migrator backend frontend
+
+          echo "Waiting for Nginx edge proxy on :8080..."
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/nginx-health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://127.0.0.1:8080/nginx-health
+          curl -fsS http://127.0.0.1:8080/api/v1/health | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8080/api/v1/health | grep -q '"status":"connected"'
+          curl -fsS -I http://127.0.0.1:8080/login | head -n 1 | grep -q '200'
+          echo "Docker production stack verified cleanly."
