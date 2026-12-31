@@ -2,6 +2,18 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.11.1] - 2026-12-31 — UI & Landing Page Refresh (`Warm Stone & Terracotta`)
+
+### Changed
+- Replaced the legacy blue accent palette (`#2F4FDE` / `#5C7CFA`) and cool slate tokens across `frontend/src/styles/tokens.css`, `frontend/src/styles/globals.css`, `Button.tsx`, `Badge.tsx`, `Card.tsx`, `Logo.tsx`, `PageIcon.tsx`, `AuthLayout.tsx`, and `FoundationStatusPage.tsx` with the curated **Warm Stone & Terracotta** design system (`#F7F5F0` / `#C25934` / `#A84826` light, `#111110` / `#1B1917` / `#DE734E` / `#EA8562` dark, `--accent-foreground`, and earthy `#2F6F58` / `#5BB58F` route indicators).
+- Configured `Inter` & `JetBrains Mono` typography cleanly in `frontend/index.html`, `tailwind.config.ts`, `tokens.css`, and `globals.css`, and implemented `.surface-card`, `.artifact-header`, `.kbd-key`, `.bg-hero-grid`, `.custom-scrollbar`, and `.animate-fade-in` utility primitives.
+- Upgraded all landing page sections (`LandingHeader`, `HeroSection`, `AnimatedMapRoute`, `FeatureShowcase`, `InteractivePreview`, `HowItWorksAndFooter`) and replaced stale `"Phase 0 Foundation"` strings with cohesive product storytelling.
+
+### Added
+- Three bespoke editorial visual assets stored in `frontend/public/assets/` and `docs/design/artifacts/` (`hero-studio-illustration.jpg`, `cover-warm-terracotta.jpg`, `collaboration-nodes-visual.jpg`) plus rendered screenshots in `public/screenshots/`.
+- Automated browser visual/interaction verification in `e2e/landing.spec.ts` and updated `LandingPage.test.tsx`.
+- Documentation updates: `ADR-009`, `docs/specifications/ui-landing-refresh/SPEC.md`, `docs/releases/ui-landing-refresh-completion-report.md`, and synchronized `docs/design/` system guides.
+
 ## [0.11.0] - 2026-12-31 — Phase 10: Security Hardening & Performance Tuning
 
 ### Added

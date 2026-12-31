@@ -1,9 +1,12 @@
 # WorkSpace — Live Project Status
 
-**Last Updated:** 2026-12-31  
-**Current Version:** `0.11.0`  
-**Current Phase:** Phase 10 — Security Hardening & Performance Tuning (`feature/security-performance` · Ready for PR Review)  
-**Next Milestone:** Open, review & merge Phase 10 PR into `develop`, then proceed to Phase 11 — Comprehensive Testing Suite
+**Last Updated:** 2026-12-31
+
+**Current Version:** `0.11.1`
+
+**Current Milestone:** UI & Landing Page Refresh (`feature/landing-ui-refresh` · Issue `#26`)
+
+**Next Milestone:** Review & merge PR for UI & Landing Page Refresh (alongside Phase 11 `PR #25`), then proceed to **Phase 12 — Docker, CI/CD & Production Deployment**
 
 ---
 
@@ -21,18 +24,18 @@
 | **Phase 7** | Full-Text Search & Command Palette | **Complete (`PR #17`, `b196294`)** | [phase-07 SPEC.md](docs/specifications/phase-07-search/SPEC.md) |
 | **Phase 8** | Sharing, Comments, Notifications & History | **Complete (`PR #19`, `19386d4`)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
 | **Phase 9** | Real-Time Collaboration | **Complete (`PR #21`, `1e541e2`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
-| **Phase 10** | Security Hardening & Performance Tuning | **Ready for Review (`#22`)** | [phase-10 SPEC.md](docs/specifications/phase-10-security-performance/SPEC.md) |
-| **Phase 11** | Comprehensive Testing Suite | Pending | — |
+| **Phase 10** | Security Hardening & Performance Tuning | **Complete (`PR #23`, `71be02f`)** | [phase-10 SPEC.md](docs/specifications/phase-10-security-performance/SPEC.md) |
+| **Phase 11** | Comprehensive Testing Suite | **PR Open (`PR #25`, Issue `#24`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
+| **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Ready for PR Review (`#26`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
 | **Phase 13** | AI Features & `pgvector` RAG | Pending | — |
 
 ---
 
 ## Current Architecture & Recent Changes
-- **Architecture:** Modular monolith (`backend/`) + feature-based SPA (`frontend/`) backed by PostgreSQL 16 + Prisma ORM + Socket.IO Gateway + Bounded LRU/TTL Cache (`CacheStore`).
-- **Latest Database Changes:** Migration `20261231161839_add_performance_composite_indexes` adding 5 composite indexes across `sessions`, `invitations`, `pages`, and `attachments` + FTS `WHERE` index rewrite (`EXPLAIN ANALYZE` verified `0.03–0.08 ms`).
-- **Latest Security & Perf Changes:** Helmet CSP, `Permissions-Policy`, `Cache-Control: no-store`, `Sec-Fetch-Site: cross-site` CSRF defense, prototype-pollution/JSON-depth guards, `search`/`upload` rate limiters, gzip compression, `X-Response-Time` logging, and Rollup chunk splitting + lazy `<WorkSpaceEditor />` (`-83%` entry bundle).
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), and PR `#21` (`1e541e2`).
+- **Design & Frontend Theme:** Replaced cool cobalt-blue chrome with the curated **Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`)** palette, `Inter` & `JetBrains Mono` font stacks, tactile `.surface-card` / `.artifact-header` / `.kbd-key` utilities, and bespoke illustrations (`frontend/public/assets/`).
+- **Landing Experience:** Upgraded `HeroSection`, `AnimatedMapRoute`, `FeatureShowcase`, `InteractivePreview`, `HowItWorksAndFooter`, `AuthLayout`, and `FoundationStatusPage`, eliminating stale `"Phase 0"` copy.
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), and PR `#23` (`71be02f`).
 
 ## Pending Tasks
-1. Open, review, verify CI (5/5 workflows), and merge the Phase 10 PR (`#22`) into `develop`, then begin **Phase 11 — Comprehensive Testing Suite**.
+1. Merge **PR #25** (`Phase 11`) and review/merge the **UI & Landing Page Refresh** PR (`#26`) into `develop`, then begin **Phase 12 — Docker, CI/CD & Production Deployment**.

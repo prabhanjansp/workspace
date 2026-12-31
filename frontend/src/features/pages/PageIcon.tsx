@@ -22,24 +22,34 @@ export const PAGE_ICONS = [
 
 export const COVER_PRESETS = [
   {
-    id: 'preset:slate',
-    label: 'Slate',
-    className: 'bg-gradient-to-r from-slate-200 via-zinc-100 to-stone-200 dark:from-slate-800 dark:via-zinc-800 dark:to-stone-800',
-  },
-  {
-    id: 'preset:indigo',
-    label: 'Indigo',
-    className: 'bg-gradient-to-r from-indigo-100 via-blue-50 to-sky-100 dark:from-indigo-950 dark:via-slate-900 dark:to-sky-950',
-  },
-  {
-    id: 'preset:teal',
-    label: 'Teal',
-    className: 'bg-gradient-to-r from-teal-100 via-emerald-50 to-cyan-100 dark:from-teal-950 dark:via-slate-900 dark:to-cyan-950',
+    id: 'preset:terracotta',
+    label: 'Terracotta',
+    className:
+      'bg-gradient-to-r from-[#f4e4dc] via-[#f7f5f0] to-[#e9dfd2] dark:from-[#3c2119] dark:via-[#1b1917] dark:to-[#2a221d]',
   },
   {
     id: 'preset:sand',
     label: 'Warm Sand',
-    className: 'bg-gradient-to-r from-amber-100 via-orange-50 to-stone-100 dark:from-amber-950/60 dark:via-stone-900 dark:to-neutral-900',
+    className:
+      'bg-gradient-to-r from-amber-100 via-orange-50 to-stone-100 dark:from-amber-950/60 dark:via-stone-900 dark:to-neutral-900',
+  },
+  {
+    id: 'preset:slate',
+    label: 'Warm Stone',
+    className:
+      'bg-gradient-to-r from-stone-200 via-neutral-100 to-stone-200 dark:from-stone-800 dark:via-neutral-900 dark:to-stone-800',
+  },
+  {
+    id: 'preset:teal',
+    label: 'Sage Olive',
+    className:
+      'bg-gradient-to-r from-[#ddebe4] via-[#f2f4f0] to-[#e6ebe4] dark:from-[#163026] dark:via-[#1b1917] dark:to-[#1e2923]',
+  },
+  {
+    id: 'preset:indigo',
+    label: 'Clay & Ash',
+    className:
+      'bg-gradient-to-r from-[#e7ded8] via-[#f4f0e8] to-[#dfd7ce] dark:from-[#2c2522] dark:via-[#1b1917] dark:to-[#24211e]',
   },
 ] as const;
 

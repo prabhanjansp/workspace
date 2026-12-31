@@ -29,7 +29,7 @@ const pillars = [
   'Flexible Tiptap document editing across 16 semantic block types',
   'Centralized knowledge backed by PostgreSQL ACID transactions',
   'Structured databases with Table & Kanban views and typed properties',
-  'Permission-enforced collaboration, comments, and full-text search',
+  'Permission-enforced collaboration, comments, real-time Yjs, and full-text search',
 ];
 
 export function HowItWorksSection() {
@@ -37,7 +37,7 @@ export function HowItWorksSection() {
     <section id="how-it-works" className="border-b border-line-subtle bg-canvas py-16 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-8">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent">
+          <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-hover dark:text-accent">
             How It Works
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -47,42 +47,56 @@ export function HowItWorksSection() {
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {steps.map((step) => (
-            <div
-              key={step.number}
-              className="rounded-xl border border-line-subtle bg-sidebar/40 p-6"
-            >
-              <span className="font-mono text-sm font-bold text-accent">{step.number}</span>
-              <h3 className="mt-3 text-lg font-semibold text-ink">{step.title}</h3>
+            <div key={step.number} className="surface-card p-6">
+              <div className="flex items-center justify-between">
+                <kbd className="kbd-key">{step.number}</kbd>
+                <span className="h-1.5 w-8 rounded-full bg-accent/25" aria-hidden="true" />
+              </div>
+              <h3 className="mt-4 text-lg font-semibold text-ink">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{step.description}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-16 rounded-xl border border-line-subtle bg-sidebar/60 p-6 sm:p-10">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <div className="surface-card mt-16 overflow-hidden shadow-elevated">
+          <div className="artifact-header flex items-center justify-between px-6 py-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-route">
+              Why WorkSpace · Architecture & Flow
+            </span>
+            <span className="font-mono text-xs text-ink-tertiary">Docs → Kanban → Teams</span>
+          </div>
+
+          <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.05fr_1fr] lg:items-center">
             <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-accent-route">
-                Why WorkSpace
-              </p>
-              <h3 className="mt-2 text-2xl font-bold tracking-tight text-ink">
+              <h3 className="text-2xl font-bold tracking-tight text-ink">
                 Engineered for clarity, security, and longevity
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
                 No fragile shortcuts. Every layer from PostgreSQL constraints to React state
-                boundaries is built like a real production SaaS platform.
+                boundaries and collaborative CRDT rooms is built like a real production SaaS
+                platform.
               </p>
+              <ul className="mt-6 space-y-3">
+                {pillars.map((pillar) => (
+                  <li key={pillar} className="flex items-start gap-3 text-sm text-ink">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-route"
+                      aria-hidden="true"
+                    />
+                    <span>{pillar}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="space-y-3">
-              {pillars.map((pillar) => (
-                <li key={pillar} className="flex items-start gap-3 text-sm text-ink">
-                  <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-accent-route"
-                    aria-hidden="true"
-                  />
-                  <span>{pillar}</span>
-                </li>
-              ))}
-            </ul>
+
+            <div className="overflow-hidden rounded-xl border border-line-subtle bg-sidebar/60 p-2.5 dark:bg-[#151311]">
+              <img
+                src="/assets/collaboration-nodes-visual.jpg"
+                alt="Diagram showing connected WorkSpace documents, sprint Kanban cards, and team comment threads"
+                className="aspect-[16/9] w-full rounded-lg border border-line-subtle object-cover dark:border-[#3f3a34] dark:brightness-[0.9] dark:contrast-[1.04]"
+                loading="lazy"
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -93,14 +107,14 @@ export function HowItWorksSection() {
 export function LandingFooter() {
   return (
     <>
-      <section className="border-b border-line-subtle bg-sidebar/30 py-16">
+      <section className="border-b border-line-subtle bg-sidebar/50 py-16">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-8">
           <h2 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Ready to build your organized workspace?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-base text-ink-secondary">
-            Verify the Phase 0 foundation API, explore the architecture blueprint, and begin Phase
-            1 authentication next.
+            Create an account, organize nested pages and Kanban databases, and inspect system health
+            across the platform.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
@@ -118,7 +132,7 @@ export function LandingFooter() {
           <div>
             <Logo />
             <p className="mt-2 text-xs text-ink-tertiary">
-              Open-architecture knowledge & productivity platform · Phase 0 Foundation (v0.1.0)
+              Open-architecture knowledge & productivity platform · Warm Stone & Terracotta Edition
             </p>
           </div>
           <nav aria-label="Footer navigation" className="flex flex-wrap gap-6 text-sm text-ink-secondary">
@@ -129,7 +143,7 @@ export function LandingFooter() {
               Documentation & Status
             </Link>
             <a
-              href="https://github.com"
+              href="https://github.com/prabhanjansp/workspace"
               target="_blank"
               rel="noreferrer"
               className="hover:text-ink"

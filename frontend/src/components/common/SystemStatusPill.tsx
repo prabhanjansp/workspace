@@ -40,7 +40,7 @@ export function SystemStatusPill() {
     return (
       <Link to="/foundation" className="hidden sm:inline-flex">
         <Badge variant="warning" dot>
-          Foundation Preview
+          Static Preview
         </Badge>
       </Link>
     );

@@ -20,12 +20,13 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         />
         <path
           d="M8.5 19.5C10.5 13 13 16 15 11.5C16.2 8.8 18 8.5 19.5 8.5"
-          stroke="white"
+          stroke="var(--accent-foreground)"
           strokeWidth="2.1"
           strokeLinecap="round"
         />
-        <circle cx="8.5" cy="19.5" r="2" fill="white" />
-        <circle cx="19.5" cy="8.5" r="2" fill="#2DD4BF" />
+        <circle cx="8.5" cy="19.5" r="2" fill="var(--accent-foreground)" />
+        <circle cx="19.5" cy="8.5" r="2.15" fill="var(--bg-canvas)" />
+        <circle cx="19.5" cy="8.5" r="1.2" fill="var(--accent-route)" />
       </svg>
       {!compact && <span className="text-base">WorkSpace</span>}
     </span>

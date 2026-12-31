@@ -1,36 +1,46 @@
-# WorkSpace — Color Palette
+# WorkSpace — Color Palette (Warm Stone & Terracotta)
 
-## Light Mode (Warm Paper & Charcoal Ink)
+WorkSpace uses a calm editorial **Warm Stone & Terracotta** design system tuned to eliminate harsh cobalt-blue UI chrome while maintaining strict readability across Light and Dark modes.
 
-| Token | Hex | Contrast Role |
+---
+
+## 1. Light Mode Tokens (`:root`)
+
+| Semantic Token | Hex / Value | Role | Contrast Notes |
+| :--- | :--- | :--- | :--- |
+| `--bg-canvas` | `#F7F5F0` | Primary Warm Stone viewport & landing background | Soft warm paper canvas |
+| `--bg-sidebar` | `#F1EDE4` | Nested page tree, subtle panel backing | Subtle warm separation |
+| `--bg-header-tint` | `#F4F0E8` | `.artifact-header` window bars & keyboard pills | Gentle warm frame chrome |
+| `--bg-elevated` | `#FFFFFF` | Cards, interactive preview containers, popovers | Crisp contrast over `#F7F5F0` |
+| `--bg-muted` | `#EBE6DC` | Secondary buttons & hover states | Warm sand neutral |
+| `--text-primary` | `#1C1917` | Primary headings & editorial copy | Warm Espresso `> 14:1` vs `#F7F5F0` |
+| `--text-secondary` | `#57534E` | Descriptions, body metadata, inactive links | `> 6.5:1` AA/AAA compliant |
+| `--text-tertiary` | `#78716C` | Placeholders, timestamps, subtle captions | Grounded stone gray |
+| `--border-subtle` | `#E4DFD5` | Card hairlines & divider lines | Warm sand hairline |
+| `--border-default` | `#D6D0C4` | Input borders, `.kbd-key` outlines | Clean control boundary |
+| `--accent-primary` | `#C25934` | Primary terracotta CTAs, active highlights | Signature terracotta accent |
+| `--accent-hover` | `#A84826` | Hover fills & high-contrast accent badge ink | `> 4.9:1` on `#FAEAE4` |
+| `--accent-soft` | `#FAEAE4` | Soft terracotta tint for active pills | Calm highlight fill |
+| `--accent-foreground` | `#FFFFFF` | Primary button foreground ink | High contrast CTA ink |
+| `--accent-route` | `#2F6F58` | Deep Sage Olive for route paths & live status | Earthy non-blue companion |
+
+---
+
+## 2. Dark Mode Tokens (`.dark`, `[data-theme='dark']`)
+
+| Semantic Token | Hex / Value | Role |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#FFFFFF` | Primary page & editor background |
-| `--bg-sidebar` | `#F7F7F5` | Left workspace rail & subtle secondary surfaces |
-| `--bg-elevated` | `#FFFFFF` | Modals, cards, command menus |
-| `--bg-muted` | `#EFEFED` | Hover states, table headers, subtle badges |
-| `--text-primary` | `#18181B` | Headings & primary body copy (`16.7:1` on white) |
-| `--text-secondary` | `#52525B` | Descriptions, metadata, timestamps (`7.4:1` on white) |
-| `--text-tertiary` | `#71717A` | Placeholders & breadcrumbs (`4.8:1` on white) |
-| `--border-subtle` | `#E4E4E7` | Hairline dividers & table grids |
-| `--accent-primary` | `#2F4FDE` | Primary CTAs, active route lines, focus rings |
-| `--accent-soft` | `#EEF2FF` | Selected tree items & subtle highlights |
-| `--accent-route` | `#0D9488` | Secondary map route beacon & connected status |
-
-## Dark Mode (Deep Slate Obsidian)
-
-| Token | Hex | Contrast Role |
-| :--- | :--- | :--- |
-| `--bg-canvas` | `#111215` | Primary editor & dark landing background |
-| `--bg-sidebar` | `#17191D` | Sidebar rail & nested panels |
-| `--bg-elevated` | `#1D2026` | Cards, command palette, popovers |
-| `--bg-muted` | `#262A33` | Hover surfaces & subtle pills |
-| `--text-primary` | `#F4F4F5` | Primary copy (`15.8:1` on `#111215`) |
-| `--text-secondary` | `#A1A1AA` | Supporting text (`7.1:1` on `#111215`) |
-| `--border-subtle` | `#2A2E37` | Hairline borders |
-| `--accent-primary` | `#5C7CFA` | High-legibility dark-mode primary action |
-| `--accent-route` | `#2DD4BF` | Map route indicator & live pulse accent |
-
-## Status Colors
-- **Success:** Light `#15803D` / Dark `#4ADE80`
-- **Warning:** Light `#B45309` / Dark `#FBBF24`
-- **Danger:** Light `#B91C1C` / Dark `#F87171`
+| `--bg-canvas` | `#111110` | Warm charcoal-obsidian canvas |
+| `--bg-sidebar` | `#1B1917` | Warm dark stone panels & elevated cards |
+| `--bg-header-tint` | `#22201D` | Dark `.artifact-header` frame chrome |
+| `--bg-muted` | `#24211E` | Secondary button fills & hover surfaces |
+| `--text-primary` | `#F5F2EB` | Warm parchment primary ink |
+| `--text-secondary` | `#D6D3CD` | Secondary copy & labels |
+| `--text-tertiary` | `#A8A29E` | Captions & metadata |
+| `--border-subtle` | `#2E2B27` | Subtle stone card hairlines |
+| `--border-default` | `#3F3A34` | Control borders & dark `.kbd-key` outlines |
+| `--accent-primary` | `#DE734E` | Luminous terracotta accent for dark mode |
+| `--accent-hover` | `#EA8562` | Brightened hover state preserving AA dark ink |
+| `--accent-soft` | `rgba(222, 115, 78, 0.16)` | Soft terracotta pill surface |
+| `--accent-foreground` | `#111110` | Dark ink over luminous `#DE734E` CTA fills (`> 5.5:1`) |
+| `--accent-route` | `#5BB58F` | Muted emerald sage route stroke & live indicator |
