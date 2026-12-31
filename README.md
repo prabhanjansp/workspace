@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 7 — Full-Text Search & Command Palette (`v0.8.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 7 Spec](docs/specifications/phase-07-search/SPEC.md)
+> **Current Milestone:** Phase 8 — Sharing, Comments, Notifications & History (`v0.9.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 8 Spec](docs/specifications/phase-08-collaboration/SPEC.md)
 
 ---
 
@@ -29,8 +29,9 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 4 (Completed):** Flagship Tiptap rich-text block editor supporting all 16 block types, `/` slash commands, floating `BubbleMenu` inline formatting toolbar (Bold, Italic, Underline, Strike, Inline Code, Text Color, Background Highlight, Safe Links), custom React NodeViews (`Callout`, `Toggle`, `Bookmark`, `LinkCard`, `Image`), drag-and-drop & keyboard block reordering, PostgreSQL `blocks` persistence with `plain_text` indexing, optimistic `expectedVersion` (`409 CONFLICT`), and E2E tests.
 - **Phase 5 (Completed):** Production autosave controller (`800ms` debounce, `3000ms` `maxWait`, `AbortController` cancellation, bounded exponential backoff retry, React Router `useBlocker` + `beforeunload` navigation protection, `409` reload recovery) plus S3/MinIO presigned attachments (`GET/POST presign/confirm/download/DELETE`, 25 MB & MIME safety validation, `PageAttachmentsPanel`, and direct image block uploads).
 - **Phase 6 (Completed):** Notion-style Table & Kanban structured databases (`databases`, `database_properties`, `database_rows`, `database_cells`) across all 9 `PropertyType` values (`TEXT`, `NUMBER`, `SELECT`, `MULTI_SELECT`, `DATE`, `CHECKBOX`, `URL`, `PERSON`, `STATUS`), dynamic column management, sorting & filtering, drag-and-drop & accessible Kanban cards, and end-to-end persistence.
-- **Phase 7 (Implemented):** PostgreSQL full-text search (`tsvector`, GIN indexes, weighted trigger `A` title > `B` body, `websearch_to_tsquery`, `ts_rank_cd`, XSS-safe highlighted snippets), searching pages, database rows, and workspace members alongside recent searches, suggestions, `/search` view, and global **`Cmd/Ctrl + K`** Command Palette.
-- **Phases 8–13 (Upcoming):** Sharing, comments & version history, Socket.IO + Yjs collaboration, hardening, testing, Docker deployment, and ACL-safe `pgvector` AI features.
+- **Phase 7 (Completed):** PostgreSQL full-text search (`tsvector`, GIN indexes, weighted trigger `A` title > `B` body, `websearch_to_tsquery`, `ts_rank_cd`, XSS-safe highlighted snippets), searching pages, database rows, and workspace members alongside recent searches, suggestions, `/search` view, and global **`Cmd/Ctrl + K`** Command Palette.
+- **Phase 8 (Implemented):** Page sharing ACLs (`WORKSPACE` / `RESTRICTED` / `PUBLIC_READ` with `page_permissions` overrides & unauthenticated `/public/pages/:id`), threaded comments & `@mention` alerts, in-app `NotificationCenter` bell, ACL-filtered `ActivityLog` feed, and automatic/manual `page_versions` snapshots with LCS line diffs & one-click atomic restore.
+- **Phases 9–13 (Upcoming):** Socket.IO + Yjs real-time collaboration, security/performance hardening, full test audit, Docker deployment, and ACL-safe `pgvector` AI features.
 
 ## 4. Technology Stack
 
@@ -69,12 +70,12 @@ workspace/
 │   │   ├── config/           # Env, Logger, Prisma singleton
 │   │   ├── middleware/       # RequestId, Auth, RBAC, CSRF, Validate, RateLimit, ErrorHandler
 │   │   ├── shared/           # AppError, Crypto, Permissions, Mailer, S3 Storage, Response Envelope
-│   │   └── modules/          # health, auth, users, workspaces, pages, blocks, attachments, databases, search
+│   │   └── modules/          # health, auth, users, workspaces, pages, blocks, attachments, databases, search, collaboration
 │   └── tests/
 ├── frontend/                 # Feature-based React + Vite + Tailwind SPA
 │   └── src/
 │       ├── components/       # UI primitives & common layout utilities
-│       ├── features/         # landing, auth, settings, workspace, pages, editor, attachments, databases, search, system
+│       ├── features/         # landing, auth, settings, workspace, pages, editor, attachments, databases, search, collaboration, system
 │       ├── stores/           # Zustand UI theme store
 │       └── styles/           # CSS semantic design tokens
 ├── e2e/                      # Playwright full-stack Chromium E2E specs
@@ -150,7 +151,7 @@ Production container and environment guidelines are documented in [Deployment Gu
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7 Learning Guide](docs/guides/phase-07-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8 Learning Guide](docs/guides/phase-08-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -165,8 +166,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 4:** Block-Based Editor (Tiptap) *(Completed)*
 - **Phase 5:** Autosave Hardening & S3 Attachments *(Completed)*
 - **Phase 6:** Database & Kanban Views *(Completed)*
-- **Phase 7:** Full-Text Search & Command Palette *(Current)*
-- **Phases 8–13:** Sharing/Comments/History, Collaboration, Hardening, Testing, Deployment, AI (`pgvector`)
+- **Phase 7:** Full-Text Search & Command Palette *(Completed)*
+- **Phase 8:** Sharing, Comments, Notifications & Version History *(Current)*
+- **Phases 9–13:** Real-Time Collaboration, Hardening, Testing, Deployment, AI (`pgvector`)
 
 ## 17. License
 

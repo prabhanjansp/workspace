@@ -2,6 +2,19 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-31 — Phase 8: Sharing, Comments, Notifications & Version History
+
+### Added
+- Prisma schema & migration `20261231211000_add_page_permissions` introducing `page_permissions` (`PagePermission`) for explicit per-member ACL overrides on `RESTRICTED` pages.
+- Effective page-level ACL enforcement (`assertPageRole`, `canUserAccessPage`, `createRequireCommentRole`) across `rbac.ts`, `PagesService` trees/recents, `BlocksService`, and `SearchService` (`RESTRICTED` pages blocked with `403` and hidden from unshared members).
+- Backend `collaboration` module (`collaboration.types.ts`, `collaboration.schema.ts`, `versions.diff.ts`, `collaboration.service.ts`, `collaboration.controller.ts`, `collaboration.routes.ts`) implementing 15 REST endpoints:
+  - Page sharing (`GET/PATCH /pages/:pageId/share`, `POST /pages/:pageId/share/members`, `DELETE /pages/:pageId/share/members/:userId`) and unauthenticated `GET /public/pages/:pageId` (`PUBLIC_READ`).
+  - Threaded comments & replies (`GET/POST /pages/:pageId/comments`, `PATCH/DELETE /comments/:commentId`) with `@mention` parsing, resolution toggles, and notification dispatch.
+  - Version history (`GET/POST /pages/:pageId/versions`, `GET /versions/:versionId` with LCS line diff, `POST /versions/:versionId/restore` with pre-restore backup checkpoint) paired with automatic 30s checkpoints inside `BlocksService.syncPageContent`.
+  - Notifications (`GET /notifications`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`) and ACL-filtered workspace activity feed (`GET /workspaces/:workspaceId/activity`), plus `ROLE_CHANGE` notifications in `WorkspacesService`.
+- Frontend `collaboration` feature (`SharePageModal`, `CommentsPanel`, `VersionHistoryPanel`, `PageCollaborationPanel`, `NotificationCenter`, `PublicPageView`) integrated into `PageDetailPage`, `WorkspaceShell`, `WorkspaceDashboardPage` (`Recent Activity`), and `/public/pages/:pageId` route.
+- Tests (`versionsDiff.test.ts`, `collaboration.routes.test.ts`, `CollaborationFlows.test.tsx`, `e2e/collaboration.spec.ts`), Phase 8 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.8.0] - 2026-12-31 — Phase 7: Full-Text Search & Command Palette
 
 ### Added

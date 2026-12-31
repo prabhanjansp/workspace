@@ -765,6 +765,155 @@ paths:
       responses:
         '200':
           description: Recent searches removed
+  /pages/{pageId}/share:
+    get:
+      tags: [Collaboration]
+      summary: Get page visibility and explicit ACL overrides (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Share state and collaborators returned
+    patch:
+      tags: [Collaboration]
+      summary: Update page visibility (WORKSPACE, RESTRICTED, or PUBLIC_READ) (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page visibility updated
+  /pages/{pageId}/share/members:
+    post:
+      tags: [Collaboration]
+      summary: Grant or update explicit page permission override for a workspace member (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Collaborator role updated and PAGE_SHARED notification emitted
+  /pages/{pageId}/share/members/{userId}:
+    delete:
+      tags: [Collaboration]
+      summary: Remove explicit page permission override (Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Collaborator override removed
+  /public/pages/{pageId}:
+    get:
+      tags: [Collaboration]
+      summary: Read public read-only document snapshot without authentication (PUBLIC_READ pages only)
+      responses:
+        '200':
+          description: Public page document returned
+        '404':
+          description: Page not found, archived, or not PUBLIC_READ
+  /pages/{pageId}/comments:
+    get:
+      tags: [Collaboration]
+      summary: List threaded page comments and replies (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Threaded comments returned
+    post:
+      tags: [Collaboration]
+      summary: Post comment or reply (emits COMMENT and @mention MENTION notifications) (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Comment created
+  /comments/{commentId}:
+    patch:
+      tags: [Collaboration]
+      summary: Edit own comment or resolve/reopen thread (Author or EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Comment updated
+    delete:
+      tags: [Collaboration]
+      summary: Delete comment (Author or Page ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Comment deleted
+  /pages/{pageId}/versions:
+    get:
+      tags: [Pages]
+      summary: List historical page snapshots ordered newest first (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Snapshot list returned
+    post:
+      tags: [Pages]
+      summary: Save manual version checkpoint snapshot (Page EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Snapshot saved
+  /pages/{pageId}/versions/{versionId}:
+    get:
+      tags: [Pages]
+      summary: Inspect snapshot document and LCS line diff against current live content (Page VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Snapshot and diff stats/hunks returned
+  /pages/{pageId}/versions/{versionId}/restore:
+    post:
+      tags: [Pages]
+      summary: Atomically restore historical version while backing up current state cleanly (Page EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page content and title restored
+  /notifications:
+    get:
+      tags: [Collaboration]
+      summary: List user notifications and unread count
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notifications and unreadCount returned
+  /notifications/read-all:
+    post:
+      tags: [Collaboration]
+      summary: Mark all user notifications read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notifications marked read
+  /notifications/{notificationId}/read:
+    patch:
+      tags: [Collaboration]
+      summary: Mark a single owned notification read
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Notification marked read
+  /workspaces/{workspaceId}/activity:
+    get:
+      tags: [Collaboration]
+      summary: Retrieve workspace audit/activity feed filtered by caller page ACLs (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace activity entries returned
 components:
   securitySchemes:
     sessionCookie:
