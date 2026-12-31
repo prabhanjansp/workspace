@@ -2,6 +2,16 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-31 — Phase 1: Authentication & User Management
+
+### Added
+- PostgreSQL `password_reset_tokens` model & Prisma migration (`20261231092641_add_password_reset_tokens`).
+- Backend `auth` & `users` modules: Argon2id registration/login, `HttpOnly`/`SameSite=Lax` cookie sessions backed by SHA-256 `tokenHash`, multi-session listing/revocation, transactional password reset with Mailpit SMTP transport, profile editing, and S3/MinIO presigned avatar upload flow.
+- Security middleware: `createRequireAuth`, `requireOriginCheck` CSRF protection, and `authRateLimiter`.
+- Frontend screens: `/login`, `/register`, `/forgot-password`, `/reset-password`, protected `/workspace`, `/settings`, `RequireAuth`/`RedirectIfAuthenticated` guards, and `React.lazy()` route code-splitting.
+- Automated tests: Argon2id/Zod/CSRF unit tests, PostgreSQL Supertest integration suite (`auth.routes.test.ts`), React auth/settings component tests (`AuthFlows.test.tsx`), and Playwright Chromium E2E test (`e2e/auth.spec.ts`).
+- Phase 1 documentation: `docs/specifications/phase-01-authentication/SPEC.md`, `docs/releases/phase-01-completion-report.md`, `docs/guides/phase-01-learning-guide.md`, and expanded OpenAPI specs.
+
 ## [0.1.0] - 2026-12-31 — Phase 0: Project Foundation
 
 ### Added

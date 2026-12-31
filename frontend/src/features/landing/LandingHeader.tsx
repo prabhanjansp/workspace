@@ -40,10 +40,10 @@ export function LandingHeader() {
           <SystemStatusPill />
           <ThemeToggle />
           <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
-            <Link to="/foundation">System Check</Link>
+            <Link to="/login">Sign in</Link>
           </Button>
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <a href="#preview">Get Started</a>
+            <Link to="/register">Get Started</Link>
           </Button>
           <Button
             type="button"
@@ -77,14 +77,14 @@ export function LandingHeader() {
             ))}
             <div className="flex gap-2 pt-2">
               <Button asChild variant="outline" size="sm" className="flex-1">
-                <Link to="/foundation" onClick={() => setMobileOpen(false)}>
-                  System Check
+                <Link to="/login" onClick={() => setMobileOpen(false)}>
+                  Sign in
                 </Link>
               </Button>
               <Button asChild size="sm" className="flex-1">
-                <a href="#preview" onClick={() => setMobileOpen(false)}>
+                <Link to="/register" onClick={() => setMobileOpen(false)}>
                   Get Started
-                </a>
+                </Link>
               </Button>
             </div>
           </div>

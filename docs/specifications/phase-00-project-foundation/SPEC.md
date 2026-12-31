@@ -3,7 +3,7 @@
 **Phase Number:** 0  
 **Phase Name:** Environment Setup & Project Foundation  
 **Version:** `0.1.0`  
-**Status:** Local Foundation Verified (Remote GitHub PR & Live Docker Postgres Migration Pending)
+**Status:** Completed (`PR #2` & `PR #3` Merged into `develop`)
 
 ---
 
@@ -46,7 +46,7 @@
 - **Schema Authored:** Complete 17-table relational + `JSONB` design in [docs/database/schema.sql](../../database/schema.sql) and [backend/prisma/schema.prisma](../../../backend/prisma/schema.prisma).
 - **Tables Defined:** `users`, `sessions`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`.
 - **Validation:** `npx prisma validate` and `npx prisma generate` succeeded against Prisma `v6.12.0`.
-- **Migrations:** Live `prisma migrate dev` against Docker PostgreSQL is pending Docker daemon startup by the user.
+- **Migrations:** Initial Prisma migration `20261231085435_workspace` created and applied cleanly to local Docker PostgreSQL 16 (`pgvector/pgvector:pg16`).
 
 ---
 
@@ -161,13 +161,14 @@ Documented in [docs/guides/phase-00-learning-guide.md](../../guides/phase-00-lea
 - [x] Backend foundation (`GET /api/v1/health`) implemented and passing unit + Supertest tests
 - [x] Frontend landing page with Animated Map Route implemented and passing Vitest tests
 - [x] `typecheck`, `lint`, `test`, and `build` pass cleanly across both workspaces
-- [ ] Live Docker PostgreSQL migration (`prisma migrate dev`) — pending local Docker daemon start
-- [ ] GitHub remote push, Issue, and PR merge — pending GitHub remote linkage
+- [x] Live Docker PostgreSQL migration (`20261231085435_workspace`) executed via `npm run prisma:migrate`
+- [x] GitHub remote pushes, PR #2 (`c5b5070`), PR #3 (`f8ac240`), and all CI checks passed & merged into `develop`
 
 ---
 
 ## 16. Release Information
 
 - **Version:** `0.1.0`
-- **Local Branches:** `main`, `develop`, `feature/project-foundation`
+- **Branches:** `main`, `develop`, `feature/project-foundation`, `bugfix/docker-minio-image`
+- **Pull Requests:** PR `#2` (merged `c5b5070`), PR `#3` (merged `f8ac240`)
 - **Release Date:** 2026-12-31

@@ -39,9 +39,13 @@
 | `POST` | `/api/v1/auth/password-reset/request` | Public | Issue single-use reset token | `200`, `400`, `429` |
 | `POST` | `/api/v1/auth/password-reset/confirm` | Public | Reset password & revoke old sessions | `200`, `400`, `401` |
 | `GET` | `/api/v1/auth/sessions` | Cookie | List active sessions for current user | `200`, `401` |
+| `DELETE` | `/api/v1/auth/sessions` | Cookie | Revoke all other active sessions except current | `200`, `401` |
 | `DELETE` | `/api/v1/auth/sessions/:sessionId` | Cookie | Revoke a specific session | `200`, `401`, `404` |
 | `GET` | `/api/v1/users/me` | Cookie | Get current user profile | `200`, `401` |
 | `PATCH` | `/api/v1/users/me` | Cookie | Update display name, avatar, theme prefs | `200`, `400`, `401` |
+| `POST` | `/api/v1/users/me/avatar/presign` | Cookie | Issue presigned S3 PUT URL for avatar (`png`/`jpeg`/`webp`, `<= 5 MB`) | `201`, `400`, `401` |
+| `POST` | `/api/v1/users/me/avatar/confirm` | Cookie | Verify S3 avatar upload & update user profile | `200`, `400`, `403` |
+| `GET` | `/api/v1/users/me/avatar` | Cookie | Redirect (`302`) to presigned avatar URL | `302`, `401`, `404` |
 
 ### Workspaces & Membership (Phase 2)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |

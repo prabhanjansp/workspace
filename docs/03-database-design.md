@@ -167,3 +167,9 @@ erDiagram
 - **Columns:** `id` (UUID PK), `recipient_id` (UUID FK NOT NULL), `workspace_id` (UUID FK NULL), `actor_id` (UUID FK NULL), `type` (`NotificationType` NOT NULL), `title` (VARCHAR(255) NOT NULL), `body` (TEXT NULL), `link_path` (VARCHAR(255) NULL), `is_read` (BOOLEAN NOT NULL DEFAULT `false`), `read_at` (TIMESTAMPTZ NULL), `created_at`.
 - **Indexes:** `(recipient_id, is_read, created_at DESC)`.
 - **Delete Behavior:** `ON DELETE CASCADE` from `users` (`recipient_id`) and `workspaces`.
+
+### 18. `password_reset_tokens` *(Added in Phase 1)*
+- **Purpose:** Stores single-use, 15-minute SHA-256 hashed password reset tokens separately from user credential columns so password reset history and expiry checks stay isolated and auditable.
+- **Columns:** `id` (UUID PK), `user_id` (UUID FK -> `users.id` NOT NULL), `token_hash` (CHAR(64) UNIQUE NOT NULL), `expires_at` (TIMESTAMPTZ NOT NULL), `used_at` (TIMESTAMPTZ NULL), `created_at` (TIMESTAMPTZ NOT NULL).
+- **Indexes:** `(user_id)`, `(expires_at)`, unique `(token_hash)`.
+- **Delete Behavior:** `ON DELETE CASCADE` from `users`.
