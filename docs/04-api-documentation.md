@@ -99,17 +99,22 @@
 | `PATCH` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Update row cells / order | `200`, `400`, `403` |
 | `DELETE` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Delete row record | `200`, `403` |
 
-### Search, Comments, Attachments & Notifications (Phase 7–9)
+### Attachments (Phase 5)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/workspaces/:workspaceId/attachments` | `VIEWER+` | List `READY` attachments (optional `?pageId=`) | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/attachments/presign` | `EDITOR+` | Validate MIME/size (`<= 25 MB`) & return S3 PUT URL | `201`, `400`, `403`, `404`, `503` |
+| `POST` | `/api/v1/attachments/:attachmentId/confirm` | `EDITOR+` | Verify object in S3/MinIO & mark `READY` | `200`, `400`, `403`, `404` |
+| `GET` | `/api/v1/attachments/:attachmentId/download` | `VIEWER+` | Issue short-lived presigned GET URL (`?redirect=true` 302) | `200`, `302`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/attachments/:attachmentId` | `EDITOR+` | Delete object from S3 & remove DB metadata | `200`, `403`, `404` |
+
+### Search, Comments & Notifications (Phase 7–9)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/workspaces/:workspaceId/search` | `VIEWER+` | Full-text search (`q`, `type`, `limit`) | `200`, `400`, `403` |
 | `GET` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | List page comments | `200`, `403` |
 | `POST` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | Add page comment / reply | `201`, `400`, `403` |
 | `DELETE` | `/api/v1/comments/:commentId` | Author or `ADMIN+` | Delete comment | `200`, `403`, `404` |
-| `POST` | `/api/v1/workspaces/:workspaceId/attachments/presign` | `EDITOR+` | Validate MIME/size & return S3 PUT URL | `201`, `400`, `403`, `413` |
-| `POST` | `/api/v1/attachments/:attachmentId/confirm` | `EDITOR+` | Mark upload verified & ready | `200`, `403`, `404` |
-| `GET` | `/api/v1/attachments/:attachmentId/download` | `VIEWER+` | Issue short-lived presigned GET URL | `200`, `403`, `404` |
-| `DELETE` | `/api/v1/attachments/:attachmentId` | `EDITOR+` | Remove DB record & delete object in S3 | `200`, `403`, `404` |
 | `GET` | `/api/v1/notifications` | Cookie | List paginated user notifications | `200`, `401` |
 | `PATCH` | `/api/v1/notifications/:notificationId/read` | Cookie | Mark notification read | `200`, `401`, `404` |
 | `GET` | `/api/v1/workspaces/:workspaceId/activity` | `VIEWER+` | Workspace audit/activity feed | `200`, `403` |
