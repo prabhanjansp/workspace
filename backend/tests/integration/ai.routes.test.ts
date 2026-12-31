@@ -89,15 +89,17 @@ describe('Phase 13 AI Features & pgvector ACL-Enforced RAG (PostgreSQL)', () => 
       email: 'viewer-ai@workspace.dev',
       role: 'VIEWER',
     });
-    const inviteToken = capturedInvites[0]!.inviteUrl.split('token=')[1]!;
-    await viewer.agent.post(`/api/v1/invitations/${inviteToken}/accept`);
+    const inviteToken = new URL(capturedInvites.at(-1)!.inviteUrl).pathname.split('/').pop()!;
+    const acceptRes = await viewer.agent.post(`/api/v1/invitations/${inviteToken}/accept`);
+    expect(acceptRes.status).toBe(200);
 
     // Create public workspace page, restricted secret page, and archived page
     const pubPageRes = await owner.agent.post(`/api/v1/workspaces/${workspaceId}/pages`).send({
       title: 'Kubernetes Rollout Architecture',
     });
+    expect(pubPageRes.status).toBe(201);
     const pubPageId = pubPageRes.body.data.page.id as string;
-    await owner.agent.patch(`/api/v1/pages/${pubPageId}/content`).send({
+    const pubSaveRes = await owner.agent.patch(`/api/v1/pages/${pubPageId}/content`).send({
       expectedVersion: 1,
       document: {
         type: 'doc',
@@ -123,6 +125,7 @@ describe('Phase 13 AI Features & pgvector ACL-Enforced RAG (PostgreSQL)', () => 
         ],
       },
     });
+    expect(pubSaveRes.status).toBe(200);
 
     const restrictedRes = await owner.agent.post(`/api/v1/workspaces/${workspaceId}/pages`).send({
       title: 'Confidential Acquisition Compensation Plan',
@@ -238,14 +241,16 @@ describe('Phase 13 AI Features & pgvector ACL-Enforced RAG (PostgreSQL)', () => 
       email: 'viewer-tools@workspace.dev',
       role: 'VIEWER',
     });
-    const inviteToken = capturedInvites[0]!.inviteUrl.split('token=')[1]!;
-    await viewer.agent.post(`/api/v1/invitations/${inviteToken}/accept`);
+    const inviteToken = new URL(capturedInvites.at(-1)!.inviteUrl).pathname.split('/').pop()!;
+    const acceptRes = await viewer.agent.post(`/api/v1/invitations/${inviteToken}/accept`);
+    expect(acceptRes.status).toBe(200);
 
     const infraParent = await owner.agent.post(`/api/v1/workspaces/${workspaceId}/pages`).send({
       title: 'Infrastructure & Deployment Operations',
     });
+    expect(infraParent.status).toBe(201);
     const infraId = infraParent.body.data.page.id as string;
-    await owner.agent.patch(`/api/v1/pages/${infraId}/content`).send({
+    const infraSaveRes = await owner.agent.patch(`/api/v1/pages/${infraId}/content`).send({
       expectedVersion: 1,
       document: {
         type: 'doc',
@@ -257,12 +262,14 @@ describe('Phase 13 AI Features & pgvector ACL-Enforced RAG (PostgreSQL)', () => 
         ],
       },
     });
+    expect(infraSaveRes.status).toBe(200);
 
     const targetPage = await owner.agent.post(`/api/v1/workspaces/${workspaceId}/pages`).send({
       title: 'Database Backup Meeting Notes',
     });
+    expect(targetPage.status).toBe(201);
     const pageId = targetPage.body.data.page.id as string;
-    await owner.agent.patch(`/api/v1/pages/${pageId}/content`).send({
+    const targetSaveRes = await owner.agent.patch(`/api/v1/pages/${pageId}/content`).send({
       expectedVersion: 1,
       document: {
         type: 'doc',
@@ -297,6 +304,7 @@ describe('Phase 13 AI Features & pgvector ACL-Enforced RAG (PostgreSQL)', () => 
         ],
       },
     });
+    expect(targetSaveRes.status).toBe(200);
 
     // Summarize (meeting_notes)
     const sumRes = await viewer.agent.post(`/api/v1/pages/${pageId}/ai/summarize`).send({

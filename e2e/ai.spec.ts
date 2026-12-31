@@ -44,43 +44,91 @@ test('AI Assistant summarizes, extracts tasks, and enforces RESTRICTED ACLs in p
     const workspaceId = publicUrl.match(/\/workspace\/([0-9a-f-]+)\/pages\//)![1]!;
 
     const pubTitle = ownerPage.getByLabel('Page title');
+    const pubTitleSavePromise = ownerPage.waitForResponse(
+      (res) =>
+        /\/api\/v1\/pages\/[0-9a-f-]+$/.test(res.url()) &&
+        res.request().method() === 'PATCH' &&
+        res.status() === 200,
+    );
     await pubTitle.clear();
     await pubTitle.fill('Q3 Kubernetes Release Sync');
     await pubTitle.press('Enter');
+    await pubTitleSavePromise;
 
     const editor = ownerPage.locator('.ProseMirror');
+    await expect(editor).toBeVisible();
+    await expect(ownerPage.getByTestId('save-status')).toBeVisible();
     await editor.click();
     await editor.type(
       'Decision: Confirmed Kubernetes rollout runs pre-deploy pgvector migrations. TODO: Finalize TLS proxy check @devops by Friday',
     );
-    await expect(ownerPage.getByText(/Saved/i)).toBeVisible({ timeout: 8000 });
+    await expect(editor).toContainText('pre-deploy pgvector migrations');
+
+    const pubSavePromise = ownerPage.waitForResponse(
+      (res) =>
+        res.url().includes('/content') &&
+        res.request().method() === 'PATCH' &&
+        res.status() === 200,
+    );
+    await ownerPage.getByRole('button', { name: 'Save' }).click();
+    await pubSavePromise;
+    await expect(ownerPage.getByTestId('save-status')).toContainText(/^Saved · v/);
 
     // Open AI Assistant drawer -> Meeting Notes Summary + Task Extraction
     await ownerPage.getByRole('button', { name: 'AI Assistant' }).click();
-    await ownerPage.getByRole('button', { name: /Meeting Notes/i }).click();
-    await ownerPage.getByRole('button', { name: /Summarize Meeting/i }).click();
-    await expect(ownerPage.getByText(/pre-deploy pgvector migrations/i)).toBeVisible();
+    const drawer = ownerPage.getByLabel('Page collaboration drawer');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole('button', { name: /Meeting Notes/i }).click();
+    await drawer.getByRole('button', { name: /Summarize Meeting/i }).click();
+    await expect(drawer.getByText(/pre-deploy pgvector migrations/i).first()).toBeVisible();
 
-    await ownerPage.getByRole('button', { name: /^Tasks$/i }).click();
-    await ownerPage.getByRole('button', { name: /Extract Action Tasks/i }).click();
-    await expect(ownerPage.getByText(/Finalize TLS proxy check/i)).toBeVisible();
+    await drawer.getByRole('button', { name: /^Tasks$/i }).click();
+    await drawer.getByRole('button', { name: /Extract Action Tasks/i }).click();
+    await expect(drawer.getByText(/Finalize TLS proxy check/i).first()).toBeVisible();
 
     // 3. Owner creates a RESTRICTED secret page
     await ownerPage.goto(`/workspace/${workspaceId}`);
     await ownerPage.getByRole('button', { name: 'New page' }).click();
     await expect(ownerPage).toHaveURL(/\/pages\/[0-9a-f-]+$/);
     const secretTitle = ownerPage.getByLabel('Page title');
+    const secretTitleSavePromise = ownerPage.waitForResponse(
+      (res) =>
+        /\/api\/v1\/pages\/[0-9a-f-]+$/.test(res.url()) &&
+        res.request().method() === 'PATCH' &&
+        res.status() === 200,
+    );
     await secretTitle.clear();
     await secretTitle.fill('Confidential Payroll Allocation');
     await secretTitle.press('Enter');
+    await secretTitleSavePromise;
 
-    await ownerPage.locator('.ProseMirror').click();
-    await ownerPage.locator('.ProseMirror').type('RestrictedVectorSecret884 executive pool.');
-    await expect(ownerPage.getByText(/Saved/i)).toBeVisible({ timeout: 8000 });
+    const secretEditor = ownerPage.locator('.ProseMirror');
+    await expect(secretEditor).toBeVisible();
+    await expect(ownerPage.getByTestId('save-status')).toBeVisible();
+    await secretEditor.click();
+    await secretEditor.type('RestrictedVectorSecret884 executive pool.');
+    await expect(secretEditor).toContainText('RestrictedVectorSecret884');
+
+    const secretSavePromise = ownerPage.waitForResponse(
+      (res) =>
+        res.url().includes('/content') &&
+        res.request().method() === 'PATCH' &&
+        res.status() === 200,
+    );
+    await ownerPage.getByRole('button', { name: 'Save' }).click();
+    await secretSavePromise;
+    await expect(ownerPage.getByTestId('save-status')).toContainText(/^Saved · v/);
 
     await ownerPage.getByRole('button', { name: 'Share' }).click();
+    const shareSavePromise = ownerPage.waitForResponse(
+      (res) =>
+        res.url().includes('/share') &&
+        res.request().method() === 'PATCH' &&
+        res.status() === 200,
+    );
     await ownerPage.getByRole('button', { name: /Restricted/i }).click();
-    await ownerPage.getByRole('button', { name: /Close/i }).first().click();
+    await shareSavePromise;
+    await ownerPage.getByRole('button', { name: 'Close sharing dialog' }).click();
 
     // Invite second user as VIEWER
     const ownerUser = await prisma.user.findUniqueOrThrow({ where: { email: ownerEmail } });
@@ -116,8 +164,8 @@ test('AI Assistant summarizes, extracts tasks, and enforces RESTRICTED ACLs in p
       .getByLabel(/Ask AI question across workspace/i)
       .fill('How does Kubernetes rollout handle migrations?');
     await viewerPage.getByRole('button', { name: /^Ask AI$/i }).click();
-    await expect(viewerPage.getByText(/pre-deploy pgvector migrations/i)).toBeVisible();
-    await expect(viewerPage.getByText(/\[1\] Q3 Kubernetes Release Sync/i)).toBeVisible();
+    await expect(viewerPage.getByText(/pre-deploy pgvector migrations/i).first()).toBeVisible();
+    await expect(viewerPage.getByText(/\[1\] Q3 Kubernetes Release Sync/i).first()).toBeVisible();
 
     // Secret RESTRICTED question MUST NOT reveal secret vector chunk
     await viewerPage
