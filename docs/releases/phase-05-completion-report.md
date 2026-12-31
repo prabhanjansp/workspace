@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Version:** `0.6.0`  
-**Phase Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)
+**Phase Status:** Complete & Merged into `develop` (`PR #13`, commit `a1bab3a`)
 
 ---
 
@@ -49,7 +49,7 @@ Hardened document autosave reliability (`800ms` debounce, `3000ms` `maxWait`, si
 
 ## 13. Pull Request URL & 14. Merge Commit
 - **GitHub Issue:** https://github.com/prabhanjansp/workspace/issues/12
-- **PR:** *Pending branch push & PR creation*
+- **PR:** https://github.com/prabhanjansp/workspace/pull/13 (`a1bab3a` merged into `develop`, 5/5 CI workflows passed)
 
 ## 15. Known Issues & 16. Technical Debt
 - Background orphan cleanup worker for abandoned `PENDING` attachments older than 24 hours is deferred cleanly to storage lifecycle tuning (Phase 10/12).
@@ -66,4 +66,4 @@ Hardened document autosave reliability (`800ms` debounce, `3000ms` `maxWait`, si
 - [x] Backend & frontend S3/MinIO attachments module implemented
 - [x] Unit, PostgreSQL integration, React component, Playwright E2E, typecheck, lint, `npm audit`, and build passed
 - [x] Phase 5 `SPEC.md`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, OpenAPI updated
-- [ ] GitHub PR opened, CI green, and merged into `develop` *(Next step)*
+- [x] GitHub PR opened, CI green, and merged into `develop` (`PR #13`, commit `a1bab3a`)

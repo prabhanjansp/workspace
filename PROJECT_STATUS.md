@@ -2,8 +2,8 @@
 
 **Last Updated:** 2026-12-31  
 **Current Version:** `0.6.0`  
-**Current Phase:** Phase 5 — Autosave Hardening & S3 Attachments (Ready for PR Review & Merge)  
-**Next Milestone:** Phase 6 — Database & Kanban Views (`feature/database-views`)
+**Current Phase:** Phase 6 — Database & Kanban Views (In Progress on `feature/database-views`)  
+**Next Milestone:** Complete Phase 6 Database & Kanban Views (`feature/database-views`)
 
 ---
 
@@ -16,8 +16,8 @@
 | **Phase 2** | Workspace Management & RBAC | **Completed** (`PR #7`) | [phase-02 SPEC.md](docs/specifications/phase-02-workspace-management/SPEC.md) |
 | **Phase 3** | Page Management & Nested Navigation | **Completed** (`PR #9`) | [phase-03 SPEC.md](docs/specifications/phase-03-page-management/SPEC.md) |
 | **Phase 4** | Block-Based Editor (Tiptap) | **Completed** (`PR #11`) | [phase-04 SPEC.md](docs/specifications/phase-04-block-editor/SPEC.md) |
-| **Phase 5** | Autosave, Concurrency & Attachments | **Implemented & Tested (PR Pending)** | [phase-05 SPEC.md](docs/specifications/phase-05-autosave-persistence/SPEC.md) |
-| **Phase 6** | Database & Kanban Views | Next | — |
+| **Phase 5** | Autosave, Concurrency & Attachments | **Complete (`PR #13`, `a1bab3a`)** | [phase-05 SPEC.md](docs/specifications/phase-05-autosave-persistence/SPEC.md) |
+| **Phase 6** | Database & Kanban Views | **In Progress** | — |
 | **Phase 7** | Full-Text Search & Command Palette | Pending | — |
 | **Phase 8** | Sharing, Comments, Notifications & History | Pending | — |
 | **Phase 9** | Real-Time Collaboration | Pending | — |
@@ -36,5 +36,5 @@
 - **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), and PR `#11` (`d01a550`).
 
 ## Pending Tasks
-1. Push `feature/autosave-attachments`, open & merge Phase 5 PR (`Closes #12`) after CI checks pass.
-2. Start Phase 6 Database & Kanban Views across 9 property types.
+1. Implement Phase 6 Database & Kanban Views across all 9 property types on `feature/database-views`.
+2. Write unit, PostgreSQL integration, frontend, and Playwright E2E tests and update Phase 6 docs/specs.
