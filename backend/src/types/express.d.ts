@@ -18,6 +18,7 @@ declare global {
       sessionId?: string;
       workspaceId?: string;
       workspaceRole?: WorkspaceRole;
+      pageId?: string;
     }
   }
 }
