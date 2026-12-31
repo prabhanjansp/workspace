@@ -182,3 +182,53 @@ export function createRequireBlockRole(
     }
   };
 }
+
+/**
+ * Resolves an attachment -> workspace and enforces caller RBAC on /attachments/:attachmentId routes.
+ */
+export function createRequireAttachmentRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError('Authentication required');
+      }
+
+      const parsedId = uuidSchema.safeParse(req.params.attachmentId);
+      if (!parsedId.success) {
+        throw new ValidationError('Invalid attachment identifier');
+      }
+
+      const prisma = getPrisma();
+      if (!prisma) {
+        throw new ServiceUnavailableError('Database connection is required');
+      }
+
+      const attachment = await prisma.attachment.findUnique({
+        where: { id: parsedId.data },
+        select: { id: true, workspaceId: true },
+      });
+
+      if (!attachment) {
+        throw new NotFoundError('Attachment not found');
+      }
+
+      const role = await assertWorkspaceRole(
+        prisma,
+        attachment.workspaceId,
+        req.user.id,
+        minimumRole,
+        'You do not have permission to access this attachment',
+      );
+
+      req.attachmentId = attachment.id;
+      req.workspaceId = attachment.workspaceId;
+      req.workspaceRole = role;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}

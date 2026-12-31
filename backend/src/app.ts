@@ -13,6 +13,11 @@ import { apiRateLimiter } from './middleware/rateLimit.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import {
+  createAttachmentsRouter,
+  createWorkspaceAttachmentsRouter,
+} from './modules/attachments/attachments.routes.js';
+import { AttachmentsService } from './modules/attachments/attachments.service.js';
 import { createBlocksRouter } from './modules/blocks/blocks.routes.js';
 import { BlocksService } from './modules/blocks/blocks.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
@@ -65,6 +70,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const workspacesService = new WorkspacesService(getPrisma, mailer);
   const pagesService = new PagesService(getPrisma);
   const blocksService = new BlocksService(getPrisma);
+  const attachmentsService = new AttachmentsService(getPrisma, storage);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -75,9 +81,14 @@ export function createApp(deps: AppDependencies = {}): Express {
     '/workspaces/:workspaceId/pages',
     createWorkspacePagesRouter(pagesService, requireAuth, getPrisma),
   );
+  apiV1.use(
+    '/workspaces/:workspaceId/attachments',
+    createWorkspaceAttachmentsRouter(attachmentsService, requireAuth, getPrisma),
+  );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
   apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
   apiV1.use('/blocks', createBlocksRouter(blocksService, requireAuth, getPrisma));
+  apiV1.use('/attachments', createAttachmentsRouter(attachmentsService, requireAuth, getPrisma));
   apiV1.use('/invitations', createInvitationsRouter(workspacesService, requireAuth));
 
   app.use('/api/v1', apiV1);
