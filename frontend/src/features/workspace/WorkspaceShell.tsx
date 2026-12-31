@@ -1,13 +1,15 @@
 import {
   Check,
+  ChevronRight,
   ChevronsUpDown,
-  FileText,
   Home,
   LogOut,
   Menu,
   PanelLeftClose,
   Plus,
   Settings,
+  Star,
+  Trash2,
   UserCog,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -19,6 +21,10 @@ import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
 import { useCurrentUser, useLogoutMutation } from '../auth/useAuth';
+import type { PageBreadcrumbDto } from '../pages/pages.api';
+import { PageIcon } from '../pages/PageIcon';
+import { PageTree } from '../pages/PageTree';
+import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
 import type { WorkspaceSummaryDto } from './workspace.api';
 import { WorkspaceIcon } from './WorkspaceIcon';
@@ -27,6 +33,9 @@ interface WorkspaceShellProps {
   workspaces: WorkspaceSummaryDto[];
   activeWorkspace: WorkspaceSummaryDto | null;
   pageTitle: string;
+  activePageId?: string;
+  breadcrumbs?: PageBreadcrumbDto[];
+  headerActions?: ReactNode;
   children: ReactNode;
 }
 
@@ -34,6 +43,9 @@ export function WorkspaceShell({
   workspaces,
   activeWorkspace,
   pageTitle,
+  activePageId,
+  breadcrumbs,
+  headerActions,
   children,
 }: WorkspaceShellProps) {
   const navigate = useNavigate();
@@ -48,10 +60,27 @@ export function WorkspaceShell({
   } = useWorkspaceUiStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
+  const canEditPages =
+    activeWorkspace?.role === 'OWNER' ||
+    activeWorkspace?.role === 'ADMIN' ||
+    activeWorkspace?.role === 'EDITOR';
+
+  const pagesQuery = useWorkspacePagesQuery(activeWorkspace?.id);
+  const createPageMutation = useCreatePageMutation(activeWorkspace?.id ?? '');
+
   const handleSelectWorkspace = (ws: WorkspaceSummaryDto) => {
     setActiveWorkspaceId(ws.id);
     setSwitcherOpen(false);
     navigate(`/workspace/${ws.id}`);
+  };
+
+  const handleCreatePage = async (parentId: string | null = null) => {
+    if (!activeWorkspace) return;
+    const created = await createPageMutation.mutateAsync({
+      title: 'Untitled',
+      parentId,
+    });
+    navigate(`/workspace/${activeWorkspace.id}/pages/${created.id}`);
   };
 
   const handleLogout = async () => {
@@ -61,7 +90,6 @@ export function WorkspaceShell({
 
   return (
     <div className="flex min-h-screen bg-canvas text-ink">
-      {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <div
           aria-hidden="true"
@@ -96,7 +124,9 @@ export function WorkspaceShell({
                   {activeWorkspace?.name ?? 'Select workspace'}
                 </p>
                 <p className="text-[11px] text-ink-tertiary">
-                  {activeWorkspace ? `${activeWorkspace.role} · ${activeWorkspace.memberCount} members` : 'No workspace'}
+                  {activeWorkspace
+                    ? `${activeWorkspace.role} · ${activeWorkspace.memberCount} members`
+                    : 'No workspace'}
                 </p>
               </div>
             </div>
@@ -159,8 +189,8 @@ export function WorkspaceShell({
           )}
         </div>
 
-        {/* Navigation Links */}
-        <nav aria-label="Workspace sidebar" className="flex-1 space-y-6 overflow-y-auto p-3">
+        {/* Navigation & Nested Page Tree */}
+        <nav aria-label="Workspace sidebar" className="flex-1 space-y-5 overflow-y-auto p-3">
           <div className="space-y-1">
             {activeWorkspace && (
               <>
@@ -189,20 +219,73 @@ export function WorkspaceShell({
             </Link>
           </div>
 
-          <div>
-            <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-tertiary">
-              Pages (Phase 3)
-            </p>
-            <div className="rounded-md border border-dashed border-line-subtle bg-canvas/50 p-3 text-xs text-ink-tertiary">
-              <div className="flex items-center gap-2 font-medium text-ink-secondary">
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                Nested page tree next
-              </div>
-              <p className="mt-1">
-                Hierarchical documents &amp; breadcrumbs arrive in Phase 3.
+          {activeWorkspace && (pagesQuery.data?.favorites.length ?? 0) > 0 && (
+            <div>
+              <p className="mb-1.5 flex items-center gap-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-tertiary">
+                <Star className="h-3 w-3" aria-hidden="true" />
+                Favorites
               </p>
+              <ul className="space-y-0.5">
+                {pagesQuery.data?.favorites.map((fav) => (
+                  <li key={fav.id}>
+                    <Link
+                      to={`/workspace/${activeWorkspace.id}/pages/${fav.id}`}
+                      className={cn(
+                        'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors',
+                        fav.id === activePageId
+                          ? 'bg-accent-soft font-medium text-accent'
+                          : 'text-ink-secondary hover:bg-muted hover:text-ink',
+                      )}
+                    >
+                      <PageIcon icon={fav.icon} className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{fav.title}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          )}
+
+          {activeWorkspace && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between px-2.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-tertiary">
+                  Pages
+                </span>
+                {canEditPages && (
+                  <button
+                    type="button"
+                    aria-label="New root page"
+                    title="New page"
+                    onClick={() => void handleCreatePage(null)}
+                    className="flex h-5 w-5 items-center justify-center rounded text-ink-tertiary hover:bg-muted hover:text-ink"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <PageTree
+                workspaceId={activeWorkspace.id}
+                nodes={pagesQuery.data?.tree ?? []}
+                activePageId={activePageId}
+                canEdit={Boolean(canEditPages)}
+                onAddSubpage={(parentId) => void handleCreatePage(parentId)}
+              />
+            </div>
+          )}
+
+          {activeWorkspace && (
+            <div className="pt-2">
+              <Link
+                to={`/workspace/${activeWorkspace.id}/trash`}
+                className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-tertiary hover:bg-muted hover:text-ink"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                Trash
+              </Link>
+            </div>
+          )}
         </nav>
 
         <div className="border-t border-line-subtle p-3">
@@ -217,8 +300,8 @@ export function WorkspaceShell({
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 items-center justify-between border-b border-line-subtle bg-canvas px-4">
-          <div className="flex items-center gap-2.5">
+        <header className="flex h-12 items-center justify-between gap-3 border-b border-line-subtle bg-canvas px-4">
+          <div className="flex min-w-0 items-center gap-2">
             <Button
               type="button"
               variant="ghost"
@@ -227,17 +310,53 @@ export function WorkspaceShell({
               onClick={toggleSidebar}
             >
               {sidebarOpen ? (
-                <PanelLeftClose className="h-4 w-4 hidden md:block" />
+                <PanelLeftClose className="hidden h-4 w-4 md:block" />
               ) : (
                 <Menu className="h-4 w-4" />
               )}
               <Menu className="h-4 w-4 md:hidden" />
             </Button>
-            <span className="truncate text-sm font-medium text-ink">{pageTitle}</span>
-            {activeWorkspace && <Badge variant="accent">{activeWorkspace.role}</Badge>}
+
+            {breadcrumbs && breadcrumbs.length > 0 && activeWorkspace ? (
+              <nav aria-label="Page breadcrumbs" className="flex min-w-0 items-center gap-1 text-sm">
+                <Link
+                  to={`/workspace/${activeWorkspace.id}`}
+                  className="hidden shrink-0 text-ink-tertiary hover:text-ink sm:inline"
+                >
+                  {activeWorkspace.name}
+                </Link>
+                {breadcrumbs.map((crumb, idx) => {
+                  const isLast = idx === breadcrumbs.length - 1;
+                  return (
+                    <span key={crumb.id} className="flex min-w-0 items-center gap-1">
+                      <ChevronRight
+                        className="h-3.5 w-3.5 shrink-0 text-ink-tertiary"
+                        aria-hidden="true"
+                      />
+                      {isLast ? (
+                        <span className="truncate font-medium text-ink">{crumb.title}</span>
+                      ) : (
+                        <Link
+                          to={`/workspace/${activeWorkspace.id}/pages/${crumb.id}`}
+                          className="truncate text-ink-secondary hover:text-ink"
+                        >
+                          {crumb.title}
+                        </Link>
+                      )}
+                    </span>
+                  );
+                })}
+              </nav>
+            ) : (
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-sm font-medium text-ink">{pageTitle}</span>
+                {activeWorkspace && <Badge variant="accent">{activeWorkspace.role}</Badge>}
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {headerActions}
             <ThemeToggle />
             <Button
               type="button"

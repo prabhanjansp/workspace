@@ -36,6 +36,12 @@ const WorkspaceSettingsPage = lazy(() =>
 const AcceptInvitePage = lazy(() =>
   import('../features/workspace/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })),
 );
+const PageDetailPage = lazy(() =>
+  import('../features/pages/PageDetailPage').then((m) => ({ default: m.PageDetailPage })),
+);
+const TrashPage = lazy(() =>
+  import('../features/pages/TrashPage').then((m) => ({ default: m.TrashPage })),
+);
 
 function LazyRoute({ children }: { children: ReactNode }) {
   return (
@@ -134,6 +140,26 @@ const router = createBrowserRouter([
       <LazyRoute>
         <RequireAuth>
           <WorkspaceSettingsPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId/pages/:pageId',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <PageDetailPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId/trash',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <TrashPage />
         </RequireAuth>
       </LazyRoute>
     ),
