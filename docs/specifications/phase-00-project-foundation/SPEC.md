@@ -45,7 +45,7 @@
 
 - **Schema Authored:** Complete 17-table relational + `JSONB` design in [docs/database/schema.sql](../../database/schema.sql) and [backend/prisma/schema.prisma](../../../backend/prisma/schema.prisma).
 - **Tables Defined:** `users`, `sessions`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`.
-- **Validation:** `npx prisma validate` and `npx prisma generate` succeeded against Prisma `v6.19.3`.
+- **Validation:** `npx prisma validate` and `npx prisma generate` succeeded against Prisma `v6.12.0`.
 - **Migrations:** Live `prisma migrate dev` against Docker PostgreSQL is pending Docker daemon startup by the user.
 
 ---

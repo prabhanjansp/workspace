@@ -1,10 +1,10 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
-import type { AnyZodObject } from 'zod';
+import type { ZodType } from 'zod';
 
 interface ValidationSchemas {
-  body?: AnyZodObject;
-  params?: AnyZodObject;
-  query?: AnyZodObject;
+  body?: ZodType;
+  params?: ZodType;
+  query?: ZodType;
 }
 
 /**

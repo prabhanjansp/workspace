@@ -21,7 +21,7 @@ Separated `createApp()` from `server.ts` to enable zero-port-binding unit/Supert
 
 ## 4. Database Changes
 - Authored 17 tables (`users`, `sessions`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`) in `schema.sql` and `schema.prisma`.
-- Verified `npx prisma validate` and `npx prisma generate` (`v6.19.3`).
+- Verified `npx prisma validate` and `npx prisma generate` (`v6.12.0`).
 
 ## 5. APIs Added or Modified
 - Added `GET /api/v1/health` returning standardized `{ success, data, message, meta }` JSON (`200` healthy/unconfigured, `503` degraded).
@@ -64,7 +64,7 @@ Separated `createApp()` from `server.ts` to enable zero-port-binding unit/Supert
 ## 15. Known Issues & 16. Outstanding Technical Debt
 - Local Docker daemon was not running during Phase 0 execution, so `docker compose up -d` and `prisma migrate dev` against a live PostgreSQL instance remain pending user setup.
 - Playwright E2E test suite will be initialized in Phase 1 when interactive registration/login browser flows are implemented.
-- Root `npm install` reported npm audit notices in upstream dev tooling packages (`@eslint`/transitive deps) and npm install-script warnings; review via `npm audit` before production hardening.
+- Resolved initial `npm audit` advisories by upgrading `zod` (`^4.6.7`), `vitest` (`^5.1.2`), `jsdom` (`^31.3.0`), and pinning `prisma`/`@prisma/client` (`6.12.0`), achieving 0 reported vulnerabilities.
 
 ## 17. Lessons Learned
 - Keeping `createApp()` decoupled from port binding enables fast Supertest HTTP validation.

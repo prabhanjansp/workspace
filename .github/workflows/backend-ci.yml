@@ -34,10 +34,12 @@ jobs:
       - name: Validate Prisma schema
         env:
           DATABASE_URL: postgresql://workspace:workspace_ci@localhost:5432/workspace_ci
-        run: npx prisma validate --schema=backend/prisma/schema.prisma
+        run: npm run prisma:validate
 
       - name: Generate Prisma client
-        run: npx prisma generate --schema=backend/prisma/schema.prisma
+        env:
+          DATABASE_URL: postgresql://workspace:workspace_ci@localhost:5432/workspace_ci
+        run: npm run prisma:generate
 
       - name: TypeScript typecheck
         run: npm run typecheck --workspace=backend

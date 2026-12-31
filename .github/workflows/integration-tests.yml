@@ -48,10 +48,10 @@ jobs:
         run: npm ci
 
       - name: Generate Prisma client
-        run: npx prisma generate --schema=backend/prisma/schema.prisma
+        run: npm run prisma:generate
 
       - name: Apply PostgreSQL schema
-        run: npx prisma db push --schema=backend/prisma/schema.prisma --skip-generate
+        run: npm exec --workspace=backend -- prisma db push --skip-generate
 
       - name: Run integration tests
         run: npm run test:integration --workspace=backend
