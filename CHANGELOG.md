@@ -2,6 +2,14 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-31 — Phase 3: Page Management & Nested Navigation
+
+### Added
+- Page-level RBAC middleware (`createRequirePageRole`) resolving page -> workspace -> membership role independently.
+- Backend `pages` module (`pages.tree.ts`, `pages.service.ts`, `pages.controller.ts`, `pages.routes.ts`) supporting single-query $O(N)$ tree assembly, breadcrumbs, `lastVisitedAt` & recent lists, gap-spaced `sortOrder`, ancestor cycle prevention, recursive archive, safe root-promoting restore, archive-gated delete, and per-user `favorites`.
+- Frontend recursive `PageTree` sidebar navigation, `PageDetailPage` (breadcrumbs, cover presets, icon picker, inline title edit, Move/Reorder controls, subpages), `TrashPage`, and Dashboard recent pages cards.
+- Unit tests (`pageTree.test.ts`), PostgreSQL Supertest integration suite (`pages.routes.test.ts`), React component tests (`PagesFlows.test.tsx`), Playwright Chromium E2E test (`e2e/pages.spec.ts`), Phase 3 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.3.0] - 2026-12-31 — Phase 2: Workspace Management & RBAC
 
 ### Added
