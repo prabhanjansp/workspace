@@ -1,7 +1,7 @@
 # Phase 7 Specification: Full-Text Search & Command Palette (Module 7)
 
 **Version:** `0.8.0`  
-**Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)  
+**Status:** Complete & Merged (`PR #17`, commit `b196294` into `develop`)  
 **GitHub Issue:** [#16](https://github.com/prabhanjansp/workspace/issues/16)  
 **Feature Branch:** `feature/search`
 
@@ -139,7 +139,7 @@ Documented in [Phase 7 Learning Guide](../../guides/phase-07-learning-guide.md),
 - [x] Recent searches, suggestions, `Cmd/Ctrl + K` Command Palette, and `/search` UI implemented
 - [x] All unit (`33/33`), PostgreSQL integration (`54/54`), frontend (`21/21`), and Playwright E2E (`7/7`) tests pass
 - [x] `prisma:validate`, `typecheck`, `lint`, `build`, and `npm audit --audit-level=high` pass
-- [ ] GitHub PR review, CI checks, and merge into `develop` *(Pending push & PR merge)*
+- [x] GitHub PR review, CI checks, and merge into `develop` (`PR #17`, commit `b196294`, 5/5 workflows passed)
 
 ---
 
@@ -147,5 +147,7 @@ Documented in [Phase 7 Learning Guide](../../guides/phase-07-learning-guide.md),
 
 - **Version:** `0.8.0`
 - **Branch:** `feature/search`
+- **Pull Request:** [#17](https://github.com/prabhanjansp/workspace/pull/17)
+- **Merge Commit:** `b196294` (merged into `develop` on 2026-12-31)
 - **Related Issue:** `#16`
-- **Target Date:** 2026-12-31
+- **Release Date:** 2026-12-31
