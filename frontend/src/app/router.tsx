@@ -1,6 +1,47 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { RedirectIfAuthenticated, RequireAuth } from '../features/auth/RouteGuards';
 import { LandingPage } from '../features/landing/LandingPage';
-import { FoundationStatusPage } from '../features/system/FoundationStatusPage';
+
+const LoginPage = lazy(() =>
+  import('../features/auth/LoginPage').then((m) => ({ default: m.LoginPage })),
+);
+const RegisterPage = lazy(() =>
+  import('../features/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import('../features/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('../features/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })),
+);
+const SettingsPage = lazy(() =>
+  import('../features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
+const FoundationStatusPage = lazy(() =>
+  import('../features/system/FoundationStatusPage').then((m) => ({
+    default: m.FoundationStatusPage,
+  })),
+);
+const WorkspaceEntryPage = lazy(() =>
+  import('../features/workspace/WorkspaceEntryPage').then((m) => ({
+    default: m.WorkspaceEntryPage,
+  })),
+);
+
+function LazyRoute({ children }: { children: ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-ink-secondary">
+          Loading...
+        </div>
+      }
+    >
+      {children}
+    </Suspense>
+  );
+}
 
 const router = createBrowserRouter([
   {
@@ -9,7 +50,67 @@ const router = createBrowserRouter([
   },
   {
     path: '/foundation',
-    element: <FoundationStatusPage />,
+    element: (
+      <LazyRoute>
+        <FoundationStatusPage />
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/login',
+    element: (
+      <LazyRoute>
+        <RedirectIfAuthenticated>
+          <LoginPage />
+        </RedirectIfAuthenticated>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/register',
+    element: (
+      <LazyRoute>
+        <RedirectIfAuthenticated>
+          <RegisterPage />
+        </RedirectIfAuthenticated>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/forgot-password',
+    element: (
+      <LazyRoute>
+        <ForgotPasswordPage />
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/reset-password',
+    element: (
+      <LazyRoute>
+        <ResetPasswordPage />
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <WorkspaceEntryPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/settings',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <SettingsPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
   },
 ]);
 

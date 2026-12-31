@@ -1,4 +1,5 @@
 import { ArrowRight, CheckSquare, FileText, FolderTree, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 
@@ -23,7 +24,7 @@ export function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              <a href="#preview">Get Started</a>
+              <Link to="/register">Get Started</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
               <a href="#features">Explore Features</a>

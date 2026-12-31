@@ -104,10 +104,10 @@ export function LandingFooter() {
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
-              <Link to="/foundation">Inspect System Health</Link>
+              <Link to="/register">Create Your Account</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <a href="#route">Replay Map Route</a>
+              <Link to="/foundation">Inspect System Health</Link>
             </Button>
           </div>
         </div>
