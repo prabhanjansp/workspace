@@ -3,7 +3,7 @@
 **Phase Number:** 5  
 **Phase Name:** Autosave Hardening, Concurrency & S3 Attachments  
 **Version:** `0.6.0`  
-**Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)  
+**Status:** Complete & Merged (`PR #13`, commit `a1bab3a` into `develop`)  
 **GitHub Issue:** [#12](https://github.com/prabhanjansp/workspace/issues/12)  
 **Branch:** `feature/autosave-attachments`
 
@@ -129,7 +129,7 @@ Documented in [docs/guides/phase-05-learning-guide.md](../../guides/phase-05-lea
 - [x] Exponential retry backoff + `409` conflict guard + `beforeunload` / `useBlocker` navigation protection
 - [x] Presign, direct PUT, confirm, list, download (`200`/`302`), delete attachments & direct `ImageBlockNode` uploads
 - [x] Unit, PostgreSQL integration, React component, Playwright E2E, typecheck, lint, `npm audit`, and build passed
-- [ ] GitHub PR review, CI checks, and merge into `develop` *(Pending push & PR merge)*
+- [x] GitHub PR review, CI checks, and merge into `develop` (`PR #13`, commit `a1bab3a`, 5/5 workflows passed)
 
 ---
 
@@ -137,5 +137,7 @@ Documented in [docs/guides/phase-05-learning-guide.md](../../guides/phase-05-lea
 
 - **Version:** `0.6.0`
 - **Branch:** `feature/autosave-attachments`
+- **Pull Request:** [#13](https://github.com/prabhanjansp/workspace/pull/13)
+- **Merge Commit:** `a1bab3a` (merged into `develop` on 2026-12-31)
 - **Related Issue:** `#12`
-- **Target Date:** 2026-12-31
+- **Release Date:** 2026-12-31

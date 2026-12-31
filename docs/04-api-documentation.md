@@ -89,12 +89,14 @@
 ### Databases, Properties, Rows & Cells (Phase 6)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/workspaces/:workspaceId/databases` | `EDITOR+` | Create structured database | `201`, `400`, `403` |
-| `GET` | `/api/v1/databases/:databaseId` | `VIEWER+` | Fetch database schema, properties & rows | `200`, `403`, `404` |
-| `DELETE` | `/api/v1/databases/:databaseId` | `EDITOR+` | Delete database | `200`, `403`, `404` |
-| `POST` | `/api/v1/databases/:databaseId/properties` | `EDITOR+` | Add typed column/property | `201`, `400`, `403` |
-| `PATCH` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Rename/reconfigure property | `200`, `400`, `403` |
-| `DELETE` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Remove property & cells | `200`, `403` |
+| `GET` | `/api/v1/workspaces/:workspaceId/databases` | `VIEWER+` | List workspace databases with live counts | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/databases` | `EDITOR+` | Create structured database (default or custom columns) | `201`, `400`, `403`, `409` |
+| `GET` | `/api/v1/databases/:databaseId` | `VIEWER+` | Fetch database schema, properties & filtered/sorted rows | `200`, `400`, `403`, `404` |
+| `PATCH` | `/api/v1/databases/:databaseId` | `EDITOR+` | Update database title, description, `defaultView`, or `viewConfig` | `200`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/databases/:databaseId` | `ADMIN+` | Delete database permanently | `200`, `403`, `404` |
+| `POST` | `/api/v1/databases/:databaseId/properties` | `EDITOR+` | Add typed column/property | `201`, `400`, `403`, `409` |
+| `PATCH` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Rename/reconfigure property | `200`, `400`, `403`, `409` |
+| `DELETE` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Remove non-primary property & cells | `200`, `400`, `403`, `404` |
 | `POST` | `/api/v1/databases/:databaseId/rows` | `EDITOR+` | Add row record | `201`, `400`, `403` |
 | `PATCH` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Update row cells / order | `200`, `400`, `403` |
 | `DELETE` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Delete row record | `200`, `403` |

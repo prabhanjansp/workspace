@@ -1,10 +1,11 @@
-import { ArrowRight, Clock, FilePlus, FolderPlus, Plus, Settings, Star, Users } from 'lucide-react';
+import { ArrowRight, Clock, Database, FilePlus, FolderPlus, Plus, Settings, Star, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
+import { useWorkspaceDatabasesQuery } from '../databases/useDatabases';
 import { PageIcon } from '../pages/PageIcon';
 import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
 import { useWorkspacesQuery } from './useWorkspaces';
@@ -15,7 +16,12 @@ export function WorkspaceDashboardPage() {
   const { workspaceId } = useParams<{ workspaceId?: string }>();
   const navigate = useNavigate();
   const { data: workspaces = [], isLoading, isError } = useWorkspacesQuery();
-  const { activeWorkspaceId, setActiveWorkspaceId, setCreateModalOpen } = useWorkspaceUiStore();
+  const {
+    activeWorkspaceId,
+    setActiveWorkspaceId,
+    setCreateModalOpen,
+    setCreateDatabaseModalOpen,
+  } = useWorkspaceUiStore();
 
   const resolvedWorkspace =
     workspaces.find((w) => w.id === workspaceId) ??
@@ -35,6 +41,7 @@ export function WorkspaceDashboardPage() {
     resolvedWorkspace?.role === 'EDITOR';
 
   const pagesQuery = useWorkspacePagesQuery(resolvedWorkspace?.id);
+  const databasesQuery = useWorkspaceDatabasesQuery(resolvedWorkspace?.id);
   const createPageMutation = useCreatePageMutation(resolvedWorkspace?.id ?? '');
 
   const handleQuickCreatePage = async () => {
@@ -113,15 +120,26 @@ export function WorkspaceDashboardPage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {canEdit && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    isLoading={createPageMutation.isPending}
-                    onClick={() => void handleQuickCreatePage()}
-                    leftIcon={<FilePlus className="h-3.5 w-3.5" />}
-                  >
-                    New page
-                  </Button>
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      isLoading={createPageMutation.isPending}
+                      onClick={() => void handleQuickCreatePage()}
+                      leftIcon={<FilePlus className="h-3.5 w-3.5" />}
+                    >
+                      New page
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCreateDatabaseModalOpen(true)}
+                      leftIcon={<Database className="h-3.5 w-3.5" />}
+                    >
+                      New database
+                    </Button>
+                  </>
                 )}
                 <Button
                   type="button"
@@ -203,6 +221,51 @@ export function WorkspaceDashboardPage() {
                 )}
               </Card>
             </div>
+
+            {/* Databases Card */}
+            <Card variant="elevated" className="p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Database className="h-4 w-4 text-accent" aria-hidden="true" />
+                  Databases &amp; Boards
+                </div>
+                {canEdit && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCreateDatabaseModalOpen(true)}
+                    leftIcon={<Plus className="h-3.5 w-3.5" />}
+                  >
+                    Create database
+                  </Button>
+                )}
+              </div>
+              {(databasesQuery.data?.length ?? 0) === 0 ? (
+                <p className="mt-3 text-sm text-ink-tertiary">
+                  Track structured tasks, properties, and Kanban boards across this workspace.
+                </p>
+              ) : (
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {databasesQuery.data?.map((db) => (
+                    <Link
+                      key={db.id}
+                      to={`/workspace/${resolvedWorkspace.id}/databases/${db.id}`}
+                      className="flex items-center justify-between rounded-lg border border-line-subtle bg-canvas px-3 py-2 text-sm text-ink hover:border-accent"
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <Database className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+                        <span className="truncate font-medium">{db.title}</span>
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <Badge variant="neutral">{db.defaultView}</Badge>
+                        <span className="text-xs text-ink-tertiary">{db.rowCount} rows</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </Card>
 
             {/* Team Card */}
             <Card variant="interactive" className="p-6">
