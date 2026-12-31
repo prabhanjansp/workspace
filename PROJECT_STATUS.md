@@ -1,12 +1,12 @@
 # WorkSpace — Live Project Status
 
-**Last Updated:** 2026-12-31
+**Last Updated:** 2027-01-01
 
-**Current Version:** `0.13.0`
+**Current Version:** `1.0.0`
 
-**Current Phase:** Phase 12 — Docker, CI/CD & Production Deployment (`feature/docker-deployment` · Issue `#28`, `PR #29`)
+**Current Phase:** Phase 13 — AI Features & `pgvector` RAG (`feature/ai-pgvector` · Issue `#30`)
 
-**Next Milestone:** Review & merge `PR #29` into `develop`, then advance to **Phase 13 — AI Features & `pgvector` RAG**
+**Next Milestone:** Review & merge Phase 13 PR into `develop`, then tag production release `v1.0.0` (`develop` → `main`)
 
 ---
 
@@ -27,15 +27,14 @@
 | **Phase 10** | Security Hardening & Performance Tuning | **Complete (`PR #23`, `71be02f`)** | [phase-10 SPEC.md](docs/specifications/phase-10-security-performance/SPEC.md) |
 | **Phase 11** | Comprehensive Testing Suite | **Complete (`PR #25`, `b364300`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
 | **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Complete (`PR #27`, `532783f`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
-| **Phase 12** | Docker, CI/CD & Production Deployment | **Ready for Review (`#28`, `PR #29`)** | [phase-12 SPEC.md](docs/specifications/phase-12-deployment/SPEC.md) |
-| **Phase 13** | AI Features & `pgvector` RAG | Pending | — |
+| **Phase 12** | Docker, CI/CD & Production Deployment | **Complete (`PR #29`, `35f8857`)** | [phase-12 SPEC.md](docs/specifications/phase-12-deployment/SPEC.md) |
+| **Phase 13** | AI Features & `pgvector` RAG | **Ready for Review (`#30`)** | [phase-13 SPEC.md](docs/specifications/phase-13-ai-features/SPEC.md) |
 
 ---
 
 ## Current Architecture & Recent Changes
-- **Design & Frontend Theme (`PR #27`):** Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`) palette, `Inter` & `JetBrains Mono` typography, `.surface-card` / `.artifact-header` / `.kbd-key` utilities, and bespoke illustrations (`frontend/public/assets/`).
-- **Container & Deployment Infrastructure (`PR #29`):** Added multi-stage `backend/Dockerfile` (`migrator` + non-root `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + WebSocket `/socket.io/` proxy), `docker-compose.prod.yml` with optional Caddy TLS profile, `.dockerignore`, `.env.production.example`, `scripts/backup-db.sh`, `scripts/restore-db.sh`, `docker-ci.yml`, and `release-cd.yml`.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), PR `#25` (`b364300`), and PR `#27` (`532783f`).
+- **AI & Semantic RAG (`Phase 13`):** Added `page_chunks` (`vector(384)` + `HNSW` index), `ai_usage_logs`, pluggable `AiProvider`, SQL-boundary `RESTRICTED` ACL filtering on RAG retrieval, `AiPageAssistantPanel` (Summary/Meeting Notes, Writing Assistant, Task Extraction, Organization), and `Ask AI (RAG)` inside `SearchPage`.
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), PR `#25` (`b364300`), PR `#27` (`532783f`), and PR `#29` (`35f8857`).
 
 ## Pending Tasks
-1. Review & merge **PR #29** (`Phase 12 — Docker, CI/CD & Production Deployment`) into `develop`, then begin **Phase 13 — AI Features & `pgvector` RAG**.
+1. Review & merge **Phase 13 PR** (`#30`) into `develop`, then cut final production release `v1.0.0` (`develop` → `main`).

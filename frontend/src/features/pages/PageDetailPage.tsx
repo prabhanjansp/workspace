@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Plus,
   Share2,
+  Sparkles,
   Star,
   Trash2,
 } from 'lucide-react';
@@ -22,6 +23,8 @@ import { useWorkspaceUiStore } from '../../stores/workspace.store';
 import { useCurrentUser } from '../auth/useAuth';
 import { PageAttachmentsPanel } from '../attachments/PageAttachmentsPanel';
 import { pageAttachmentsKey } from '../attachments/useAttachments';
+import type { ExtractedTask } from '../ai/ai.api';
+import { appendAiParagraphsToDocument, appendTasksChecklistToDocument } from '../ai/useAi';
 import {
   PageCollaborationPanel,
   type CollaborationTab,
@@ -280,6 +283,33 @@ export function PageDetailPage() {
     navigate(`/workspace/${workspaceId}`, { replace: true });
   };
 
+  const applyAiDocumentUpdate = async (
+    updater: (doc: TiptapDocumentJson) => TiptapDocumentJson,
+  ) => {
+    if (!page) return;
+    const baseDoc: TiptapDocumentJson =
+      (page.document as TiptapDocumentJson | undefined) ?? {
+        type: 'doc',
+        content: [{ type: 'paragraph' }],
+      };
+    const nextDoc = updater(baseDoc);
+    const saved = await saveContent.mutateAsync({
+      expectedVersion: page.version,
+      document: nextDoc,
+    });
+    if (saved.version) {
+      handledResetVersionRef.current = saved.version;
+    }
+    await pageQuery.refetch();
+    setEditorEpoch((n) => n + 1);
+  };
+
+  const handleInsertAiParagraphs = (paragraphs: string[]) =>
+    applyAiDocumentUpdate((doc) => appendAiParagraphsToDocument(doc, paragraphs));
+
+  const handleInsertAiTasks = (tasks: ExtractedTask[]) =>
+    applyAiDocumentUpdate((doc) => appendTasksChecklistToDocument(doc, tasks));
+
   const coverPreset = COVER_PRESETS.find((p) => p.id === page?.coverUrl);
   const validDestinations = page
     ? flattenExcludingSubtree(pagesQuery.data?.tree ?? [], page.id)
@@ -326,6 +356,15 @@ export function PageDetailPage() {
               leftIcon={<History className="h-3.5 w-3.5" />}
             >
               History
+            </Button>
+            <Button
+              type="button"
+              variant={collabTab === 'ai' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setCollabTab((prev) => (prev === 'ai' ? null : 'ai'))}
+              leftIcon={<Sparkles className="h-3.5 w-3.5 text-accent" />}
+            >
+              AI Assistant
             </Button>
             <Button
               type="button"
@@ -702,6 +741,9 @@ export function PageDetailPage() {
                 }
                 setEditorEpoch((n) => n + 1);
               }}
+              onInsertAiParagraphs={handleInsertAiParagraphs}
+              onInsertAiTasks={handleInsertAiTasks}
+              onMoveSuggestedParent={handleMoveParent}
             />
           )}
 

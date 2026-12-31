@@ -47,6 +47,8 @@ import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
 import { createPagesRouter, createWorkspacePagesRouter } from './modules/pages/pages.routes.js';
 import { PagesService } from './modules/pages/pages.service.js';
+import { createPageAiRouter, createWorkspaceAiRouter } from './modules/ai/ai.routes.js';
+import { AiService } from './modules/ai/ai.service.js';
 import { createWorkspaceSearchRouter } from './modules/search/search.routes.js';
 import { SearchService } from './modules/search/search.service.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
@@ -109,6 +111,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const databasesService = new DatabasesService(getPrisma);
   const searchService = new SearchService(getPrisma);
   const collaborationService = new CollaborationService(getPrisma, realtime, cache);
+  const aiService = new AiService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -135,7 +138,15 @@ export function createApp(deps: AppDependencies = {}): Express {
     '/workspaces/:workspaceId/activity',
     createWorkspaceActivityRouter(collaborationService, requireAuth, getPrisma),
   );
+  apiV1.use(
+    '/workspaces/:workspaceId/ai',
+    createWorkspaceAiRouter(aiService, requireAuth, getPrisma),
+  );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
+  apiV1.use(
+    '/pages/:pageId/ai',
+    createPageAiRouter(aiService, requireAuth, getPrisma),
+  );
   apiV1.use(
     '/pages/:pageId',
     createPageCollaborationRouter(collaborationService, requireAuth, getPrisma),

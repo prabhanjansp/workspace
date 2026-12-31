@@ -914,6 +914,82 @@ paths:
       responses:
         '200':
           description: Workspace activity entries returned
+  /workspaces/{workspaceId}/ai/ask:
+    post:
+      tags: [AI]
+      summary: Run permission-scoped pgvector RAG Q&A across authorized workspace pages (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Grounded answer with authorized source citations and groundingScore
+        '429':
+          description: Rate limited or workspace daily AI token quota exceeded
+  /workspaces/{workspaceId}/ai/usage:
+    get:
+      tags: [AI]
+      summary: Retrieve daily AI token consumption and quota telemetry (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Usage summary returned
+  /workspaces/{workspaceId}/ai/reindex:
+    post:
+      tags: [AI]
+      summary: Rebuild vector chunk embeddings for accessible workspace pages (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Indexed page count returned
+  /pages/{pageId}/ai/index:
+    post:
+      tags: [AI]
+      summary: Synchronize pgvector chunks for a single page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page vector chunk sync status returned
+  /pages/{pageId}/ai/summarize:
+    post:
+      tags: [AI]
+      summary: Summarize document prose or structured meeting notes (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Summary, keyPoints, decisions, and openQuestions returned
+  /pages/{pageId}/ai/extract-tasks:
+    post:
+      tags: [AI]
+      summary: Extract structured action items with priority, assignee, and due hints (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Structured tasks array returned
+  /pages/{pageId}/ai/write:
+    post:
+      tags: [AI]
+      summary: Generate writing assistance (continue, rewrite, expand, shorten, grammar, tone) (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Draft paragraphs returned
+        '403':
+          description: Requires EDITOR role on page
+  /pages/{pageId}/ai/organize:
+    post:
+      tags: [AI]
+      summary: Suggest accessible parent page, topic tags, and synopsis (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Organization suggestion returned
 components:
   securitySchemes:
     sessionCookie:

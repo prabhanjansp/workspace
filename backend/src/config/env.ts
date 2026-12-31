@@ -31,6 +31,12 @@ const envSchema = z.object({
   S3_BUCKET: z.string().min(1).default('workspace-attachments'),
   S3_ACCESS_KEY_ID: z.string().min(1).optional(),
   S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+  AI_PROVIDER: z.enum(['auto', 'openai', 'anthropic', 'deterministic']).default('auto'),
+  AI_API_KEY: z.string().min(1).optional(),
+  AI_BASE_URL: z.string().url().optional(),
+  AI_CHAT_MODEL: z.string().min(1).default('gpt-4o-mini'),
+  AI_EMBEDDING_MODEL: z.string().min(1).default('text-embedding-3-small'),
+  AI_DAILY_TOKEN_LIMIT: z.coerce.number().int().min(1000).max(50_000_000).default(250_000),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

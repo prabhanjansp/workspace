@@ -1,10 +1,11 @@
-import { Clock, History, Search } from 'lucide-react';
+import { Clock, History, Search, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { cn } from '../../lib/cn';
+import { WorkspaceRagPanel } from '../ai/WorkspaceRagPanel';
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
 import { resolveSearchItemHref, SearchResultIcon } from './CommandPalette';
@@ -34,10 +35,13 @@ export function SearchPage() {
   const [draftInput, setDraftInput] = useState(initialQuery);
   const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
   const [category, setCategory] = useState<SearchCategory>(initialType);
+  const [searchMode, setSearchMode] = useState<'keyword' | 'ai'>('keyword');
 
   const workspacesQuery = useWorkspacesQuery();
   const workspaces = workspacesQuery.data ?? [];
   const activeWorkspace = workspaces.find((w) => w.id === workspaceId) ?? null;
+  const isAdmin =
+    activeWorkspace?.role === 'OWNER' || activeWorkspace?.role === 'ADMIN';
 
   const searchQuery = useWorkspaceSearchQuery(workspaceId, submittedQuery, category, true);
   const suggestionsQuery = useSearchSuggestionsQuery(workspaceId, draftInput, true);
@@ -75,15 +79,58 @@ export function SearchPage() {
       pageTitle="Workspace Search"
     >
       <div className="mx-auto max-w-4xl space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Search Workspace</h1>
-          <p className="mt-1 text-sm text-ink-secondary">
-            Full-text PostgreSQL search (`tsvector` + GIN ranking) across pages, database schemas,
-            row values, and team members.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-ink">Search Workspace</h1>
+            <p className="mt-1 text-sm text-ink-secondary">
+              Full-text PostgreSQL search (`tsvector` + GIN) and pgvector AI Q&amp;A scoped
+              strictly by workspace &amp; page permissions.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Search mode"
+            className="inline-flex rounded-lg border border-line-subtle bg-sidebar p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={searchMode === 'keyword'}
+              onClick={() => setSearchMode('keyword')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                searchMode === 'keyword'
+                  ? 'bg-canvas text-ink shadow-xs'
+                  : 'text-ink-secondary hover:text-ink',
+              )}
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              Keyword Search
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={searchMode === 'ai'}
+              onClick={() => setSearchMode('ai')}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors',
+                searchMode === 'ai'
+                  ? 'bg-accent text-accent-foreground shadow-xs'
+                  : 'text-ink-secondary hover:text-ink',
+              )}
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              Ask AI (RAG)
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
+        {searchMode === 'ai' && workspaceId ? (
+          <WorkspaceRagPanel workspaceId={workspaceId} isAdmin={isAdmin} />
+        ) : (
+          <>
+            <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
           <div className="relative min-w-[240px] flex-1">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-tertiary"
@@ -213,6 +260,8 @@ export function SearchPage() {
               </Link>
             ))}
           </div>
+        )}
+          </>
         )}
       </div>
     </WorkspaceShell>
