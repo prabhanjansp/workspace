@@ -17,6 +17,11 @@ import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
+import {
+  createInvitationsRouter,
+  createWorkspacesRouter,
+} from './modules/workspaces/workspaces.routes.js';
+import { WorkspacesService } from './modules/workspaces/workspaces.service.js';
 import { createDefaultMailer, type Mailer } from './shared/email/mailer.js';
 import { S3StorageService, type StorageService } from './shared/storage/s3.js';
 
@@ -53,12 +58,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   const requireAuth = createRequireAuth(getPrisma);
   const authService = new AuthService(getPrisma, mailer);
   const usersService = new UsersService(getPrisma, storage);
+  const workspacesService = new WorkspacesService(getPrisma, mailer);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
   apiV1.use('/health', createHealthRouter(deps.dbHealthChecker));
   apiV1.use('/auth', createAuthRouter(authService, requireAuth));
   apiV1.use('/users', createUsersRouter(usersService, requireAuth));
+  apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
+  apiV1.use('/invitations', createInvitationsRouter(workspacesService, requireAuth));
 
   app.use('/api/v1', apiV1);
   app.use(notFoundHandler);

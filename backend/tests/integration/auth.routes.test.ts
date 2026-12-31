@@ -2,7 +2,11 @@ import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
-import type { Mailer, PasswordResetEmailPayload } from '../../src/shared/email/mailer.js';
+import type {
+  Mailer,
+  PasswordResetEmailPayload,
+  WorkspaceInvitationEmailPayload,
+} from '../../src/shared/email/mailer.js';
 import type { StorageService } from '../../src/shared/storage/s3.js';
 
 const TEST_DB_URL =
@@ -12,9 +16,14 @@ const TEST_DB_URL =
 
 class InMemoryMailer implements Mailer {
   public sentEmails: PasswordResetEmailPayload[] = [];
+  public sentInvitations: WorkspaceInvitationEmailPayload[] = [];
 
   async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
     this.sentEmails.push(payload);
+  }
+
+  async sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void> {
+    this.sentInvitations.push(payload);
   }
 }
 
