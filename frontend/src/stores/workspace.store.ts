@@ -15,11 +15,13 @@ interface WorkspaceUiState {
   activeWorkspaceId: string | null;
   sidebarOpen: boolean;
   createModalOpen: boolean;
+  createDatabaseModalOpen: boolean;
   expandedPageIds: Record<string, boolean>;
   setActiveWorkspaceId: (id: string | null) => void;
   setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
   setCreateModalOpen: (open: boolean) => void;
+  setCreateDatabaseModalOpen: (open: boolean) => void;
   togglePageExpanded: (pageId: string) => void;
   setPageExpanded: (pageId: string, expanded: boolean) => void;
 }
@@ -28,6 +30,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
   activeWorkspaceId: readStoredWorkspaceId(),
   sidebarOpen: true,
   createModalOpen: false,
+  createDatabaseModalOpen: false,
   expandedPageIds: {},
   setActiveWorkspaceId: (id) => {
     try {
@@ -44,6 +47,7 @@ export const useWorkspaceUiStore = create<WorkspaceUiState>((set) => ({
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
   setCreateModalOpen: (open) => set({ createModalOpen: open }),
+  setCreateDatabaseModalOpen: (open) => set({ createDatabaseModalOpen: open }),
   togglePageExpanded: (pageId) =>
     set((state) => ({
       expandedPageIds: {

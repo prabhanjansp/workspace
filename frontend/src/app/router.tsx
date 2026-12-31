@@ -42,6 +42,11 @@ const PageDetailPage = lazy(() =>
 const TrashPage = lazy(() =>
   import('../features/pages/TrashPage').then((m) => ({ default: m.TrashPage })),
 );
+const DatabaseDetailPage = lazy(() =>
+  import('../features/databases/DatabaseDetailPage').then((m) => ({
+    default: m.DatabaseDetailPage,
+  })),
+);
 
 function LazyRoute({ children }: { children: ReactNode }) {
   return (
@@ -150,6 +155,16 @@ const router = createBrowserRouter([
       <LazyRoute>
         <RequireAuth>
           <PageDetailPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId/databases/:databaseId',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <DatabaseDetailPage />
         </RequireAuth>
       </LazyRoute>
     ),

@@ -2,6 +2,7 @@ import {
   Check,
   ChevronRight,
   ChevronsUpDown,
+  Database,
   Home,
   LogOut,
   Menu,
@@ -25,6 +26,8 @@ import type { PageBreadcrumbDto } from '../pages/pages.api';
 import { PageIcon } from '../pages/PageIcon';
 import { PageTree } from '../pages/PageTree';
 import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
+import { CreateDatabaseModal } from '../databases/CreateDatabaseModal';
+import { useWorkspaceDatabasesQuery } from '../databases/useDatabases';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
 import type { WorkspaceSummaryDto } from './workspace.api';
 import { WorkspaceIcon } from './WorkspaceIcon';
@@ -34,6 +37,7 @@ interface WorkspaceShellProps {
   activeWorkspace: WorkspaceSummaryDto | null;
   pageTitle: string;
   activePageId?: string;
+  activeDatabaseId?: string;
   breadcrumbs?: PageBreadcrumbDto[];
   headerActions?: ReactNode;
   children: ReactNode;
@@ -44,6 +48,7 @@ export function WorkspaceShell({
   activeWorkspace,
   pageTitle,
   activePageId,
+  activeDatabaseId,
   breadcrumbs,
   headerActions,
   children,
@@ -57,6 +62,8 @@ export function WorkspaceShell({
     setSidebarOpen,
     setActiveWorkspaceId,
     setCreateModalOpen,
+    createDatabaseModalOpen,
+    setCreateDatabaseModalOpen,
   } = useWorkspaceUiStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
@@ -66,6 +73,7 @@ export function WorkspaceShell({
     activeWorkspace?.role === 'EDITOR';
 
   const pagesQuery = useWorkspacePagesQuery(activeWorkspace?.id);
+  const databasesQuery = useWorkspaceDatabasesQuery(activeWorkspace?.id);
   const createPageMutation = useCreatePageMutation(activeWorkspace?.id ?? '');
 
   const handleSelectWorkspace = (ws: WorkspaceSummaryDto) => {
@@ -276,6 +284,55 @@ export function WorkspaceShell({
           )}
 
           {activeWorkspace && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between px-2.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-tertiary">
+                  Databases
+                </span>
+                {canEditPages && (
+                  <button
+                    type="button"
+                    aria-label="New database"
+                    title="New database"
+                    onClick={() => setCreateDatabaseModalOpen(true)}
+                    className="flex h-5 w-5 items-center justify-center rounded text-ink-tertiary hover:bg-muted hover:text-ink"
+                  >
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              {(databasesQuery.data?.length ?? 0) === 0 ? (
+                <p className="px-2.5 py-1 text-xs text-ink-tertiary">No databases yet</p>
+              ) : (
+                <div className="space-y-0.5">
+                  {databasesQuery.data?.map((db) => {
+                    const isActive = activeDatabaseId === db.id;
+                    return (
+                      <Link
+                        key={db.id}
+                        to={`/workspace/${activeWorkspace.id}/databases/${db.id}`}
+                        className={cn(
+                          'flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-sm transition-colors',
+                          isActive
+                            ? 'bg-accent-soft font-medium text-accent'
+                            : 'text-ink-secondary hover:bg-muted hover:text-ink',
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Database className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{db.title}</span>
+                        </span>
+                        <span className="shrink-0 text-[11px] text-ink-tertiary">{db.rowCount}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeWorkspace && (
             <div className="pt-2">
               <Link
                 to={`/workspace/${activeWorkspace.id}/trash`}
@@ -374,6 +431,13 @@ export function WorkspaceShell({
       </div>
 
       <CreateWorkspaceModal />
+      {activeWorkspace && (
+        <CreateDatabaseModal
+          workspaceId={activeWorkspace.id}
+          isOpen={createDatabaseModalOpen}
+          onClose={() => setCreateDatabaseModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
