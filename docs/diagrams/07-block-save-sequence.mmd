@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor User
+    participant Tiptap as Tiptap Editor
+    participant API as Pages/Blocks API
+    participant Svc as Document Service
+    participant DB as PostgreSQL
+
+    User->>Tiptap: Edit blocks / reorder nodes
+    Tiptap->>API: PATCH /api/v1/pages/:id/content (blocks + version: 4)
+    API->>Svc: saveDocument(pageId, blocks, expectedVersion=4)
+    Svc->>DB: BEGIN TRANSACTION
+    Svc->>DB: UPDATE pages SET version = version + 1, search_vector = ... WHERE id = :id AND version = 4
+    alt Row count == 0
+        Svc->>DB: ROLLBACK
+        Svc-->>API: Throw AppError(409, "CONFLICT")
+        API-->>Tiptap: 409 Conflict (Prompt merge/reload)
+    else Row count == 1
+        Svc->>DB: Sync normalized blocks table
+        Svc->>DB: COMMIT
+        Svc-->>Tiptap: 200 OK { version: 5, savedAt }
+    end

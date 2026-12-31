@@ -1,0 +1,130 @@
+# WorkSpace — REST API Specification (`/api/v1`)
+
+**Version:** 1.0.0  
+**Base URL:** `/api/v1`  
+**OpenAPI Spec:** [openapi.yaml](../api/openapi.yaml)
+
+---
+
+## 1. API Design Principles
+
+1. **Consistent Envelope:**
+   - **Success:** `{ "success": true, "data": <payload>, "message": "<human-readable>", "meta": { "requestId": "..." } }`
+   - **Error:** `{ "success": false, "error": { "code": "<MACHINE_CODE>", "message": "<safe summary>", "details": [] }, "meta": { "requestId": "..." } }`
+2. **HTTP Methods & Idempotency:**
+   - `GET`: Safe and idempotent reads (never mutate server state).
+   - `POST`: Non-idempotent resource creation (`201 Created`) or actions.
+   - `PUT`: Full idempotent replacement.
+   - `PATCH`: Partial update (e.g., optimistic concurrency autosave `version` check).
+   - `DELETE`: Idempotent resource removal or archival (`200 OK` or `204 No Content`).
+3. **Pagination, Filtering & Sorting:**
+   - Cursor or page/limit query params (`?page=1&limit=20&sortBy=updatedAt&sortOrder=desc&q=...`) with validated upper limits (`limit <= 100`).
+4. **Rate Limiting:** Tiered sliding-window limits (strict on `/auth/login`, `/auth/register`, `/auth/forgot-password`; moderate on standard APIs).
+
+---
+
+## 2. Complete Endpoint Catalog
+
+### Health (Phase 0)
+| Method | Endpoint | Auth | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Public | Liveness & PostgreSQL readiness check | `200`, `503` |
+
+### Authentication & Users (Phase 1)
+| Method | Endpoint | Auth | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/auth/register` | Public | Create user account & start session | `201`, `400`, `409`, `429` |
+| `POST` | `/api/v1/auth/login` | Public | Verify credentials & issue `HttpOnly` cookie | `200`, `400`, `401`, `429` |
+| `POST` | `/api/v1/auth/logout` | Cookie | Revoke current session & clear cookie | `200`, `401` |
+| `POST` | `/api/v1/auth/password-reset/request` | Public | Issue single-use reset token | `200`, `400`, `429` |
+| `POST` | `/api/v1/auth/password-reset/confirm` | Public | Reset password & revoke old sessions | `200`, `400`, `401` |
+| `GET` | `/api/v1/auth/sessions` | Cookie | List active sessions for current user | `200`, `401` |
+| `DELETE` | `/api/v1/auth/sessions/:sessionId` | Cookie | Revoke a specific session | `200`, `401`, `404` |
+| `GET` | `/api/v1/users/me` | Cookie | Get current user profile | `200`, `401` |
+| `PATCH` | `/api/v1/users/me` | Cookie | Update display name, avatar, theme prefs | `200`, `400`, `401` |
+
+### Workspaces & Membership (Phase 2)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/workspaces` | Cookie | List workspaces user belongs to | `200`, `401` |
+| `POST` | `/api/v1/workspaces` | Cookie | Create workspace (caller becomes `OWNER`) | `201`, `400`, `409` |
+| `GET` | `/api/v1/workspaces/:workspaceId` | `VIEWER+` | Get workspace details | `200`, `403`, `404` |
+| `PATCH` | `/api/v1/workspaces/:workspaceId` | `ADMIN+` | Update workspace name, icon, settings | `200`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/workspaces/:workspaceId` | `OWNER` | Permanently delete workspace | `200`, `403`, `404` |
+| `GET` | `/api/v1/workspaces/:workspaceId/members` | `VIEWER+` | List workspace members & roles | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/invitations` | `ADMIN+` | Invite user by email with role | `201`, `400`, `403`, `409` |
+| `POST` | `/api/v1/invitations/:token/accept` | Cookie | Accept workspace invitation | `200`, `400`, `403`, `404` |
+| `PATCH` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `OWNER`/`ADMIN` | Change member role | `200`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `ADMIN+` or Self | Remove member or leave workspace | `200`, `400`, `403`, `404` |
+
+### Pages & Hierarchy (Phase 3 & 10)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/workspaces/:workspaceId/pages` | `VIEWER+` | Retrieve workspace page tree & favorites | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/pages` | `EDITOR+` | Create root or nested page | `201`, `400`, `403` |
+| `GET` | `/api/v1/pages/:pageId` | `VIEWER+` | Get page metadata, breadcrumbs & blocks | `200`, `403`, `404` |
+| `PATCH` | `/api/v1/pages/:pageId` | `EDITOR+` | Rename, move parent, reorder, set icon/cover | `200`, `400`, `403`, `409` |
+| `POST` | `/api/v1/pages/:pageId/archive` | `EDITOR+` | Soft-archive page (and descendants) | `200`, `403`, `404` |
+| `POST` | `/api/v1/pages/:pageId/restore` | `EDITOR+` | Restore archived page | `200`, `403`, `404` |
+| `DELETE` | `/api/v1/pages/:pageId` | `ADMIN+` | Permanently delete archived page | `200`, `403`, `404` |
+| `POST` | `/api/v1/pages/:pageId/favorite` | `VIEWER+` | Toggle favorite for current user | `200`, `403`, `404` |
+| `GET` | `/api/v1/pages/:pageId/versions` | `VIEWER+` | List document snapshot versions | `200`, `403` |
+| `POST` | `/api/v1/pages/:pageId/versions/:versionId/restore` | `EDITOR+` | Restore historical snapshot | `200`, `403`, `404` |
+
+### Blocks & Autosave (Phase 4–5)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `PATCH` | `/api/v1/pages/:pageId/content` | `EDITOR+` | Atomic block sync with `expectedVersion` check | `200`, `400`, `403`, `409` |
+| `POST` | `/api/v1/pages/:pageId/blocks` | `EDITOR+` | Insert single block at position | `201`, `400`, `403` |
+| `PATCH` | `/api/v1/blocks/:blockId` | `EDITOR+` | Update single block content/order | `200`, `400`, `403`, `409` |
+| `DELETE` | `/api/v1/blocks/:blockId` | `EDITOR+` | Delete single block | `200`, `403`, `404` |
+
+### Databases, Properties, Rows & Cells (Phase 6)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/workspaces/:workspaceId/databases` | `EDITOR+` | Create structured database | `201`, `400`, `403` |
+| `GET` | `/api/v1/databases/:databaseId` | `VIEWER+` | Fetch database schema, properties & rows | `200`, `403`, `404` |
+| `DELETE` | `/api/v1/databases/:databaseId` | `EDITOR+` | Delete database | `200`, `403`, `404` |
+| `POST` | `/api/v1/databases/:databaseId/properties` | `EDITOR+` | Add typed column/property | `201`, `400`, `403` |
+| `PATCH` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Rename/reconfigure property | `200`, `400`, `403` |
+| `DELETE` | `/api/v1/database-properties/:propertyId` | `EDITOR+` | Remove property & cells | `200`, `403` |
+| `POST` | `/api/v1/databases/:databaseId/rows` | `EDITOR+` | Add row record | `201`, `400`, `403` |
+| `PATCH` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Update row cells / order | `200`, `400`, `403` |
+| `DELETE` | `/api/v1/database-rows/:rowId` | `EDITOR+` | Delete row record | `200`, `403` |
+
+### Search, Comments, Attachments & Notifications (Phase 7–9)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/workspaces/:workspaceId/search` | `VIEWER+` | Full-text search (`q`, `type`, `limit`) | `200`, `400`, `403` |
+| `GET` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | List page comments | `200`, `403` |
+| `POST` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | Add page comment / reply | `201`, `400`, `403` |
+| `DELETE` | `/api/v1/comments/:commentId` | Author or `ADMIN+` | Delete comment | `200`, `403`, `404` |
+| `POST` | `/api/v1/workspaces/:workspaceId/attachments/presign` | `EDITOR+` | Validate MIME/size & return S3 PUT URL | `201`, `400`, `403`, `413` |
+| `POST` | `/api/v1/attachments/:attachmentId/confirm` | `EDITOR+` | Mark upload verified & ready | `200`, `403`, `404` |
+| `GET` | `/api/v1/attachments/:attachmentId/download` | `VIEWER+` | Issue short-lived presigned GET URL | `200`, `403`, `404` |
+| `DELETE` | `/api/v1/attachments/:attachmentId` | `EDITOR+` | Remove DB record & delete object in S3 | `200`, `403`, `404` |
+| `GET` | `/api/v1/notifications` | Cookie | List paginated user notifications | `200`, `401` |
+| `PATCH` | `/api/v1/notifications/:notificationId/read` | Cookie | Mark notification read | `200`, `401`, `404` |
+| `GET` | `/api/v1/workspaces/:workspaceId/activity` | `VIEWER+` | Workspace audit/activity feed | `200`, `403` |
+
+### AI Assistant (Phase 13)
+| Method | Endpoint | Auth & Role | Purpose | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/v1/workspaces/:workspaceId/ai/ask` | `VIEWER+` | ACL-filtered RAG question answering | `200`, `400`, `403`, `429` |
+| `POST` | `/api/v1/pages/:pageId/ai/summarize` | `VIEWER+` | Summarize authorized page content | `200`, `403`, `429` |
+| `POST` | `/api/v1/pages/:pageId/ai/extract-tasks` | `EDITOR+` | Extract structured action items | `200`, `403`, `429` |
+
+---
+
+## 3. Validation & Error Codes
+
+Standard error `code` values:
+- `VALIDATION_ERROR` (`400`)
+- `UNAUTHORIZED` (`401`)
+- `FORBIDDEN` (`403`)
+- `NOT_FOUND` (`404`)
+- `CONFLICT` (`409` — duplicate slug/email or stale document `version`)
+- `PAYLOAD_TOO_LARGE` (`413`)
+- `RATE_LIMITED` (`429`)
+- `INTERNAL_ERROR` (`500`)
+- `SERVICE_UNAVAILABLE` (`503`)

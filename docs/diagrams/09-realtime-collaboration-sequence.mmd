@@ -1,0 +1,13 @@
+sequenceDiagram
+    actor Alice
+    actor Bob
+    participant WS as Socket.IO + Yjs Room
+    participant DB as PostgreSQL
+
+    Alice->>WS: Connect (Cookie Auth) & join room page:123
+    WS->>DB: Verify Alice has VIEWER+ access to page:123
+    WS-->>Bob: Broadcast presence_joined(Alice)
+    Alice->>WS: Emit yjs_update(CRDT binary delta)
+    WS->>WS: Apply delta to Y.Doc & broadcast to page:123
+    WS-->>Bob: Receive yjs_update & merge conflict-free
+    WS->>DB: Periodically persist compacted Yjs state + blocks JSON

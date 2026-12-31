@@ -1,0 +1,23 @@
+{
+  "name": "workspace-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WorkSpace — Production-Ready Notion-Inspired Productivity & Knowledge Management Platform",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
+    "typecheck": "npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend",
+    "lint": "npm run lint --workspace=backend && npm run lint --workspace=frontend",
+    "test": "npm run test --workspace=backend && npm run test --workspace=frontend",
+    "prisma:validate": "npx prisma validate --schema=backend/prisma/schema.prisma",
+    "prisma:generate": "npx prisma generate --schema=backend/prisma/schema.prisma"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

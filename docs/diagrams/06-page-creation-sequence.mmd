@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor User
+    participant UI as Sidebar / App
+    participant API as Pages Route
+    participant RBAC as Workspace Role Middleware
+    participant Svc as Page Service
+    participant DB as PostgreSQL
+
+    User->>UI: Click "+ New Page" under parent
+    UI->>API: POST /api/v1/workspaces/:wid/pages
+    API->>RBAC: Verify session & role >= EDITOR
+    RBAC-->>API: Authorized
+    API->>Svc: createPage(workspaceId, parentId, userId)
+    Svc->>DB: BEGIN TRANSACTION
+    Svc->>DB: Validate parent_id belongs to same workspace
+    Svc->>DB: INSERT INTO pages (...) RETURNING *
+    Svc->>DB: INSERT INTO activity_logs (PAGE_CREATED)
+    Svc->>DB: COMMIT
+    DB-->>Svc: Created page
+    Svc-->>UI: 201 Created { success: true, data: page }

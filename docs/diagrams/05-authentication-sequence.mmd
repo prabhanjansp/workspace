@@ -1,0 +1,17 @@
+sequenceDiagram
+    actor User
+    participant UI as React App
+    participant API as Express Auth Controller
+    participant AuthSvc as Auth Service
+    participant DB as PostgreSQL
+
+    User->>UI: Submit email & password
+    UI->>API: POST /api/v1/auth/login
+    API->>AuthSvc: Validate payload (Zod) & verify credentials
+    AuthSvc->>DB: SELECT user by email
+    DB-->>AuthSvc: User record (password_hash)
+    AuthSvc->>AuthSvc: Verify Argon2id hash (constant-time)
+    AuthSvc->>DB: INSERT session (hashed token, expires_at, ip, user_agent)
+    DB-->>AuthSvc: Session created
+    AuthSvc-->>API: User DTO + raw session token
+    API-->>UI: 200 OK + Set-Cookie: ws_session=... (HttpOnly, Secure, SameSite=Lax)
