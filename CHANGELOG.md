@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-31 — Phase 7: Full-Text Search & Command Palette
+
+### Added
+- Prisma migration `20261231185800_add_fts_indexes_and_trigger` adding PostgreSQL GIN indexes (`pages_search_vector_gin_idx`, `database_cells_value_gin_idx`), automated `pages_search_vector_update` trigger (`title` Weight `A` > `plain_text` Weight `B`), backfill SQL, and concurrency-safe idempotent CI setup in `search.fts.ts`.
+- Backend `search` module (`search.types.ts`, `search.schema.ts`, `search.ranking.ts`, `search.fts.ts`, `search.service.ts`, `search.controller.ts`, `search.routes.ts`) mounted at `/api/v1/workspaces/:workspaceId/search` (`GET /`, `GET /suggestions`, `POST /history`, `DELETE /history`).
+- Cross-workspace search across pages (`websearch_to_tsquery`, `ts_rank_cd`, XSS-safe `ts_headline` sentinel tokens, escaped `ILIKE` prefix fallback, archived Trash excluded), structured databases, typed database row cells, and workspace members/settings under strict `VIEWER+` RBAC.
+- Frontend `search` feature (`search.api.ts`, `useSearch.ts`, `HighlightedSnippet.tsx`, `CommandPalette.tsx`, `SearchPage.tsx`) integrated globally via **`Cmd/Ctrl + K`** and header/sidebar controls in `WorkspaceShell`, plus dedicated `/workspace/:workspaceId/search` route.
+- Tests (`searchRanking.test.ts`, `search.routes.test.ts`, `SearchFlows.test.tsx`, `e2e/search.spec.ts`), Phase 7 `SPEC.md`, completion report, learning guide (including PostgreSQL `EXPLAIN ANALYZE` lab), and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.7.0] - 2026-12-31 — Phase 6: Database & Kanban Views
 
 ### Added
