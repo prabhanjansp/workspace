@@ -32,7 +32,7 @@ jobs:
 
       - name: Verify no .env files committed
         run: |
-          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -Ev '\.env(\.[a-z0-9-]+)?\.example$'; then
             echo "ERROR: Environment secret file tracked in git!"
             exit 1
           fi

@@ -80,7 +80,7 @@ Compiled Node.js `dist/server.js` validates environment strictness at boot via `
 
 ## 12. Implementation Summary
 - **Created:** `.dockerignore`, `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.prod.yml`, `deploy/Caddyfile`, `.env.production.example`, `scripts/backup-db.sh`, `scripts/restore-db.sh`, `.github/workflows/docker-ci.yml`, `.github/workflows/release-cd.yml`, `backend/tests/unit/deploymentConfig.test.ts`, `docs/decisions/ADR-010-multi-stage-docker-and-release-pipeline.md`, `docs/deployment/backup-and-recovery.md`, `docs/guides/phase-12-learning-guide.md`, `docs/specifications/phase-12-deployment/SPEC.md`, `docs/releases/phase-12-completion-report.md`.
-- **Modified:** `docs/11-deployment-guide.md`, `docs/deployment/environments.md`, `docs/architecture/hosting-and-cost-analysis.md`, `docs/diagrams/10-deployment-architecture.mmd`, `docs/12-development-roadmap.md`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **Modified:** `backend/package.json` (`prisma:deploy`), `.github/workflows/security-checks.yml` (allow `.env.*.example` templates), `docs/11-deployment-guide.md`, `docs/deployment/environments.md`, `docs/architecture/hosting-and-cost-analysis.md`, `docs/diagrams/10-deployment-architecture.mmd`, `docs/12-development-roadmap.md`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
 
 ---
 

@@ -27,14 +27,17 @@ COPY backend/prisma ./backend/prisma
 COPY backend/scripts ./backend/scripts
 COPY backend/src ./backend/src
 
-RUN npx prisma generate --schema=backend/prisma/schema.prisma \
-  && npm run build --workspace=backend
+RUN npm run prisma:generate --workspace=backend \
+  && npm run build --workspace=backend \
+  && mkdir -p /app/node_modules/.prisma /app/backend/node_modules/.prisma \
+  && if [ -d /app/node_modules/.prisma/client ] && [ ! -d /app/backend/node_modules/.prisma/client ]; then cp -a /app/node_modules/.prisma/client /app/backend/node_modules/.prisma/; fi \
+  && if [ -d /app/backend/node_modules/.prisma/client ] && [ ! -d /app/node_modules/.prisma/client ]; then cp -a /app/backend/node_modules/.prisma/client /app/node_modules/.prisma/; fi
 
 FROM builder AS migrator
 WORKDIR /app
 ENV NODE_ENV=production
 USER node
-CMD ["npx", "prisma", "migrate", "deploy", "--schema=backend/prisma/schema.prisma"]
+CMD ["npm", "run", "prisma:deploy", "--workspace=backend"]
 
 FROM node:22-bookworm-slim AS prod-deps
 WORKDIR /app
@@ -44,6 +47,7 @@ COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
 
 RUN npm ci --workspace=backend --include-workspace-root --omit=dev \
+  && mkdir -p /app/backend/node_modules \
   && npm cache clean --force
 
 FROM node:22-bookworm-slim AS runner
@@ -57,8 +61,9 @@ ENV NODE_ENV=production
 ENV PORT=4000
 
 COPY --chown=node:node --from=prod-deps /app/node_modules ./node_modules
+COPY --chown=node:node --from=prod-deps /app/backend/node_modules ./backend/node_modules
 COPY --chown=node:node --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY --chown=node:node --from=builder /app/node_modules/@prisma ./node_modules/@prisma
+COPY --chown=node:node --from=builder /app/backend/node_modules/.prisma ./backend/node_modules/.prisma
 COPY --chown=node:node --from=builder /app/backend/dist ./backend/dist
 COPY --chown=node:node --from=builder /app/backend/prisma ./backend/prisma
 COPY --chown=node:node backend/package.json ./backend/package.json

@@ -49,7 +49,7 @@ describe('Phase 12 Production Configuration & Container Artifacts', () => {
       expect(backendDocker).toContain('AS runner');
       expect(backendDocker).toContain('USER node');
       expect(backendDocker).toContain('HEALTHCHECK');
-      expect(backendDocker).toContain('prisma migrate');
+      expect(backendDocker).toContain('prisma:deploy');
 
       const frontendDocker = fs.readFileSync(path.join(ROOT_DIR, 'frontend/Dockerfile'), 'utf8');
       expect(frontendDocker).toContain('nginx-unprivileged');
