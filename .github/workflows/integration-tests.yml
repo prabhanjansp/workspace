@@ -51,7 +51,7 @@ jobs:
         run: npm run prisma:generate
 
       - name: Apply PostgreSQL schema
-        run: npm exec --workspace=backend -- prisma db push --skip-generate
+        run: npm run prisma:push --workspace=backend -- --skip-generate
 
       - name: Run integration tests
         run: npm run test:integration --workspace=backend

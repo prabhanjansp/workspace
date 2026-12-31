@@ -12,8 +12,11 @@
     "test": "vitest run",
     "test:integration": "vitest run tests/integration",
     "test:watch": "vitest",
-    "prisma:validate": "prisma validate",
-    "prisma:generate": "prisma generate"
+    "prisma:validate": "node scripts/prisma.mjs validate",
+    "prisma:generate": "node scripts/prisma.mjs generate",
+    "prisma:migrate": "node scripts/prisma.mjs migrate dev",
+    "prisma:push": "node scripts/prisma.mjs db push",
+    "prisma:studio": "node scripts/prisma.mjs studio"
   },
   "dependencies": {
     "@prisma/client": "6.12.0",
