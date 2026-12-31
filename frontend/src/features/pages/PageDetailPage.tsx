@@ -2,8 +2,11 @@ import {
   ArrowDown,
   ArrowUp,
   FolderInput,
+  History,
   Image as ImageIcon,
+  MessageSquare,
   Plus,
+  Share2,
   Star,
   Trash2,
 } from 'lucide-react';
@@ -18,6 +21,11 @@ import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
 import { PageAttachmentsPanel } from '../attachments/PageAttachmentsPanel';
 import { pageAttachmentsKey } from '../attachments/useAttachments';
+import {
+  PageCollaborationPanel,
+  type CollaborationTab,
+} from '../collaboration/PageCollaborationPanel';
+import { SharePageModal } from '../collaboration/SharePageModal';
 import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
@@ -89,7 +97,13 @@ export function PageDetailPage() {
   const [showIconPicker, setShowIconPicker] = useState(false);
   const [showCoverPicker, setShowCoverPicker] = useState(false);
   const [showMovePanel, setShowMovePanel] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [collabTab, setCollabTab] = useState<CollaborationTab | null>(null);
+  const [editorEpoch, setEditorEpoch] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const isAdmin =
+    activeWorkspace?.role === 'OWNER' || activeWorkspace?.role === 'ADMIN';
 
   const page = pageQuery.data;
 
@@ -190,6 +204,33 @@ export function PageDetailPage() {
             <Button
               type="button"
               variant="ghost"
+              size="sm"
+              onClick={() => setShowShareModal(true)}
+              leftIcon={<Share2 className="h-3.5 w-3.5" />}
+            >
+              Share
+            </Button>
+            <Button
+              type="button"
+              variant={collabTab === 'comments' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setCollabTab((prev) => (prev === 'comments' ? null : 'comments'))}
+              leftIcon={<MessageSquare className="h-3.5 w-3.5" />}
+            >
+              Comments
+            </Button>
+            <Button
+              type="button"
+              variant={collabTab === 'history' ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setCollabTab((prev) => (prev === 'history' ? null : 'history'))}
+              leftIcon={<History className="h-3.5 w-3.5" />}
+            >
+              History
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
               size="icon"
               aria-label={page.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
               onClick={() => void toggleFavorite.mutateAsync(page.id)}
@@ -235,7 +276,8 @@ export function PageDetailPage() {
           Page not found or you do not have permission to view it.
         </Card>
       ) : (
-        <div className="mx-auto max-w-3xl space-y-6">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 lg:flex-row lg:items-start">
+          <div className="min-w-0 w-full flex-1 space-y-6">
           {actionError && (
             <div
               role="alert"
@@ -488,6 +530,7 @@ export function PageDetailPage() {
           {/* Block-Based Tiptap Document Editor */}
           <div className="border-t border-line-subtle pt-5">
             <WorkSpaceEditor
+              key={`${page.id}-${editorEpoch}`}
               workspaceId={workspaceId}
               pageId={page.id}
               initialVersion={page.version}
@@ -499,7 +542,9 @@ export function PageDetailPage() {
               }
               canEdit={canEdit && !page.isArchived}
               onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
-              onReloadLatest={() => void pageQuery.refetch()}
+              onReloadLatest={() => {
+                void pageQuery.refetch().then(() => setEditorEpoch((n) => n + 1));
+              }}
               onAttachmentUploaded={() => {
                 void queryClient.invalidateQueries({
                   queryKey: pageAttachmentsKey(workspaceId, pageId),
@@ -515,6 +560,31 @@ export function PageDetailPage() {
               canEdit={canEdit}
             />
           )}
+          </div>
+
+          {collabTab && (
+            <PageCollaborationPanel
+              workspaceId={workspaceId}
+              pageId={page.id}
+              activeTab={collabTab}
+              onTabChange={setCollabTab}
+              onClose={() => setCollabTab(null)}
+              canEdit={canEdit && !page.isArchived}
+              isAdmin={isAdmin}
+              onAfterRestore={async () => {
+                await pageQuery.refetch();
+                setEditorEpoch((n) => n + 1);
+              }}
+            />
+          )}
+
+          <SharePageModal
+            workspaceId={workspaceId}
+            pageId={page.id}
+            canManageShare={isAdmin || canEdit}
+            isOpen={showShareModal}
+            onClose={() => setShowShareModal(false)}
+          />
         </div>
       )}
     </WorkspaceShell>

@@ -50,6 +50,11 @@ const DatabaseDetailPage = lazy(() =>
 const SearchPage = lazy(() =>
   import('../features/search/SearchPage').then((m) => ({ default: m.SearchPage })),
 );
+const PublicPageView = lazy(() =>
+  import('../features/collaboration/PublicPageView').then((m) => ({
+    default: m.PublicPageView,
+  })),
+);
 
 function LazyRoute({ children }: { children: ReactNode }) {
   return (
@@ -179,6 +184,14 @@ const router = createBrowserRouter([
         <RequireAuth>
           <SearchPage />
         </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/public/pages/:pageId',
+    element: (
+      <LazyRoute>
+        <PublicPageView />
       </LazyRoute>
     ),
   },
