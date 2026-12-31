@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { Router, type RequestHandler } from 'express';
+import { noStoreSensitiveHeaders } from '../../middleware/security.js';
 import {
   createRequireCommentRole,
   createRequirePageRole,
@@ -40,6 +41,7 @@ export function createPageCollaborationRouter(
   // Sharing & Permissions
   router.get(
     '/share',
+    noStoreSensitiveHeaders,
     validateRequest({ params: pageIdParamsSchema }),
     requirePageViewer,
     controller.getPageShareState,

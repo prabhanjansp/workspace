@@ -1,4 +1,9 @@
 import crypto from 'node:crypto';
+import {
+  NOOP_CACHE_STORE,
+  workspacePagesCachePrefix,
+  type CacheStore,
+} from '../../shared/cache/cache.service.js';
 import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from '../realtime/realtime.types.js';
 import type { Block, Prisma, PrismaClient } from '@prisma/client';
 import {
@@ -52,6 +57,7 @@ export class BlocksService {
   constructor(
     private readonly getPrisma: () => PrismaClient | null,
     private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+    private readonly cache: CacheStore = NOOP_CACHE_STORE,
   ) {}
 
   private requireDb(): PrismaClient {
@@ -322,6 +328,7 @@ export class BlocksService {
     });
 
     this.broadcastPageSaved(payload.pageId, userId, payload.version, payload.updatedAt);
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
 
     return payload;
   }

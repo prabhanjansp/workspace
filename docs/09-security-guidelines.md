@@ -77,3 +77,16 @@ Every security control below follows the 6-part model: **What it is**, **How it 
 - **Secrets:** Stored in `.env` (gitignored) locally and platform secret vaults in production; Zod-validated at boot so missing secrets fail fast.
 - **Database Least Privilege:** Application DB user has `SELECT/INSERT/UPDATE/DELETE` on app schema only (no superuser).
 - **Audit Logging:** Security-relevant events (login failure spikes, role changes, workspace deletions, page permission changes) write structured logs + `activity_logs` without leaking tokens or passwords.
+
+---
+
+## 11. Phase 10 Hardening Controls Matrix (Implemented)
+
+| Control | Implementation Location | Verification |
+| :--- | :--- | :--- |
+| Explicit CSP (`default-src 'self'`), `X-Frame-Options: DENY`, `Referrer-Policy`, `HSTS` | `createHelmetMiddleware` in [security.ts](../../backend/src/middleware/security.ts) | Verified in [securityPerformance.routes.test.ts](../../backend/tests/integration/securityPerformance.routes.test.ts) |
+| `Permissions-Policy` & `Cache-Control: no-store` on `/auth`, `/users`, `/notifications`, `/share` | [security.ts](../../backend/src/middleware/security.ts), [app.ts](../../backend/src/app.ts) | Verified via live HTTP response header assertions |
+| `Sec-Fetch-Site: cross-site` + Origin/Referer CSRF defense | [csrf.ts](../../backend/src/middleware/csrf.ts) | Tested in [csrf.test.ts](../../backend/tests/unit/csrf.test.ts) & [securityHardening.test.ts](../../backend/tests/unit/securityHardening.test.ts) |
+| Prototype-pollution key (`__proto__`/`constructor`/`prototype`) & JSON depth guard (`<= 40`) | `inspectJsonPayloadSafety` in [security.ts](../../backend/src/middleware/security.ts) | Tested in unit + integration suites (`400 VALIDATION_ERROR`) |
+| Route-scoped rate limiters (`api`, `auth`, `search`, `upload`) + `TRUST_PROXY` | [rateLimit.ts](../../backend/src/middleware/rateLimit.ts) & [env.ts](../../backend/src/config/env.ts) | `429 RATE_LIMITED` verified cleanly via `createRateLimiter` |
+| Production `SESSION_SECRET` placeholder rejection at startup | `loadEnv` in [env.ts](../../backend/src/config/env.ts) | Unit tested against placeholder secrets in `production` |

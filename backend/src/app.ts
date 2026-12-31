@@ -1,8 +1,8 @@
 import type { PrismaClient } from '@prisma/client';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express, Router } from 'express';
-import helmet from 'helmet';
 import { env } from './config/env.js';
 import { getPrismaClient } from './config/prisma.js';
 import { createRequireAuth } from './middleware/auth.js';
@@ -11,6 +11,14 @@ import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { apiRateLimiter } from './middleware/rateLimit.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { requestTimingMiddleware } from './middleware/requestTiming.js';
+import {
+  createHelmetMiddleware,
+  noStoreSensitiveHeaders,
+  permissionsPolicyMiddleware,
+  requireSafeJsonPayload,
+} from './middleware/security.js';
+import { createDefaultCacheStore, type CacheStore } from './shared/cache/cache.service.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import {
@@ -58,6 +66,7 @@ export interface AppDependencies {
   mailer?: Mailer;
   storage?: StorageService;
   realtime?: RealtimeEmitter;
+  cache?: CacheStore;
 }
 
 /**
@@ -70,10 +79,15 @@ export function createApp(deps: AppDependencies = {}): Express {
   const mailer = deps.mailer ?? createDefaultMailer();
   const storage = deps.storage ?? new S3StorageService();
   const realtime = deps.realtime ?? NOOP_REALTIME_EMITTER;
+  const cache = deps.cache ?? createDefaultCacheStore();
 
   app.disable('x-powered-by');
+  app.set('trust proxy', env.TRUST_PROXY);
   app.use(requestIdMiddleware);
-  app.use(helmet());
+  app.use(requestTimingMiddleware);
+  app.use(createHelmetMiddleware());
+  app.use(permissionsPolicyMiddleware);
+  app.use(compression({ threshold: 1024 }));
   app.use(
     cors({
       origin: env.CORS_ORIGIN,
@@ -81,25 +95,26 @@ export function createApp(deps: AppDependencies = {}): Express {
     }),
   );
   app.use(express.json({ limit: '1mb' }));
+  app.use(requireSafeJsonPayload(40));
   app.use(cookieParser());
   app.use(requireOriginCheck);
 
   const requireAuth = createRequireAuth(getPrisma);
   const authService = new AuthService(getPrisma, mailer);
   const usersService = new UsersService(getPrisma, storage);
-  const workspacesService = new WorkspacesService(getPrisma, mailer);
-  const pagesService = new PagesService(getPrisma, realtime);
-  const blocksService = new BlocksService(getPrisma, realtime);
+  const workspacesService = new WorkspacesService(getPrisma, mailer, cache);
+  const pagesService = new PagesService(getPrisma, realtime, cache);
+  const blocksService = new BlocksService(getPrisma, realtime, cache);
   const attachmentsService = new AttachmentsService(getPrisma, storage);
   const databasesService = new DatabasesService(getPrisma);
   const searchService = new SearchService(getPrisma);
-  const collaborationService = new CollaborationService(getPrisma, realtime);
+  const collaborationService = new CollaborationService(getPrisma, realtime, cache);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
   apiV1.use('/health', createHealthRouter(deps.dbHealthChecker));
-  apiV1.use('/auth', createAuthRouter(authService, requireAuth));
-  apiV1.use('/users', createUsersRouter(usersService, requireAuth));
+  apiV1.use('/auth', noStoreSensitiveHeaders, createAuthRouter(authService, requireAuth));
+  apiV1.use('/users', noStoreSensitiveHeaders, createUsersRouter(usersService, requireAuth));
   apiV1.use(
     '/workspaces/:workspaceId/pages',
     createWorkspacePagesRouter(pagesService, requireAuth, getPrisma),
@@ -128,7 +143,11 @@ export function createApp(deps: AppDependencies = {}): Express {
   apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
   apiV1.use('/blocks', createBlocksRouter(blocksService, requireAuth, getPrisma));
   apiV1.use('/comments', createCommentsRouter(collaborationService, requireAuth, getPrisma));
-  apiV1.use('/notifications', createNotificationsRouter(collaborationService, requireAuth));
+  apiV1.use(
+    '/notifications',
+    noStoreSensitiveHeaders,
+    createNotificationsRouter(collaborationService, requireAuth),
+  );
   apiV1.use('/public/pages', createPublicPagesRouter(collaborationService));
   apiV1.use('/attachments', createAttachmentsRouter(attachmentsService, requireAuth, getPrisma));
   apiV1.use('/databases', createDatabasesRouter(databasesService, requireAuth, getPrisma));

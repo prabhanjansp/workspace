@@ -1,4 +1,5 @@
 import { Router, type RequestHandler } from 'express';
+import { uploadRateLimiter } from '../../middleware/rateLimit.js';
 import { validateRequest } from '../../middleware/validate.js';
 import {
   confirmAvatarSchema,
@@ -18,6 +19,7 @@ export function createUsersRouter(usersService: UsersService, requireAuth: Reque
   router.patch('/me', validateRequest({ body: updateProfileSchema }), controller.updateMe);
   router.post(
     '/me/avatar/presign',
+    uploadRateLimiter,
     validateRequest({ body: presignAvatarSchema }),
     controller.presignAvatar,
   );

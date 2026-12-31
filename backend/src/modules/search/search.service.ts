@@ -113,11 +113,14 @@ export class SearchService {
           )
         )
         AND (
-          COALESCE(
-            p.search_vector,
-            setweight(to_tsvector('english', COALESCE(p.title, '')), 'A') ||
-            setweight(to_tsvector('english', COALESCE(p.plain_text, '')), 'B')
-          ) @@ q.tsq
+          p.search_vector @@ q.tsq
+          OR (
+            p.search_vector IS NULL
+            AND (
+              setweight(to_tsvector('english', COALESCE(p.title, '')), 'A') ||
+              setweight(to_tsvector('english', COALESCE(p.plain_text, '')), 'B')
+            ) @@ q.tsq
+          )
           OR p.title ILIKE ${likePattern} ESCAPE '\'
           OR p.plain_text ILIKE ${likePattern} ESCAPE '\'
         )

@@ -1,6 +1,11 @@
 import crypto from 'node:crypto';
 import { Prisma, type PrismaClient, type WorkspaceRole } from '@prisma/client';
 import { env } from '../../config/env.js';
+import {
+  NOOP_CACHE_STORE,
+  workspacePagesCachePrefix,
+  type CacheStore,
+} from '../../shared/cache/cache.service.js';
 import type { Mailer } from '../../shared/email/mailer.js';
 import {
   ConflictError,
@@ -31,6 +36,7 @@ export class WorkspacesService {
   constructor(
     private readonly getPrisma: () => PrismaClient | null,
     private readonly mailer: Mailer,
+    private readonly cache: CacheStore = NOOP_CACHE_STORE,
   ) {}
 
   private requireDb(): PrismaClient {
@@ -372,6 +378,7 @@ export class WorkspacesService {
       return member;
     });
 
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     return {
       id: updated.id,
       userId: updated.user.id,
@@ -439,6 +446,8 @@ export class WorkspacesService {
         },
       });
     });
+
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
   }
 
   async listInvitations(workspaceId: string): Promise<InvitationDto[]> {
@@ -659,6 +668,7 @@ export class WorkspacesService {
       });
     });
 
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(invitation.workspaceId));
     return this.toSummaryDto(result, invitation.role);
   }
 }

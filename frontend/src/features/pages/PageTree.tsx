@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
@@ -14,7 +15,7 @@ interface PageTreeProps {
   depth?: number;
 }
 
-export function PageTree({
+export const PageTree = memo(function PageTree({
   workspaceId,
   nodes,
   activePageId,
@@ -22,7 +23,9 @@ export function PageTree({
   onAddSubpage,
   depth = 0,
 }: PageTreeProps) {
-  const { expandedPageIds, togglePageExpanded, setPageExpanded } = useWorkspaceUiStore();
+  const expandedPageIds = useWorkspaceUiStore((s) => s.expandedPageIds);
+  const togglePageExpanded = useWorkspaceUiStore((s) => s.togglePageExpanded);
+  const setPageExpanded = useWorkspaceUiStore((s) => s.setPageExpanded);
 
   if (nodes.length === 0 && depth === 0) {
     return (
@@ -106,4 +109,4 @@ export function PageTree({
       })}
     </ul>
   );
-}
+});

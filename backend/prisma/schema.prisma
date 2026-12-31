@@ -119,6 +119,7 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([userId, revokedAt, expiresAt(sort: Desc)])
   @@map("sessions")
 }
 
@@ -191,6 +192,7 @@ model Invitation {
   inviter   User      @relation("InvitationSender", fields: [inviterId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, email])
+  @@index([workspaceId, status, expiresAt])
   @@map("invitations")
 }
 
@@ -229,6 +231,8 @@ model Page {
   activityLogs ActivityLog[]
 
   @@index([workspaceId, parentId, isArchived, sortOrder])
+  @@index([workspaceId, isArchived, sortOrder])
+  @@index([workspaceId, isArchived, lastVisitedAt(sort: Desc)])
   @@index([workspaceId, updatedAt(sort: Desc)])
   @@map("pages")
 }
@@ -306,6 +310,7 @@ model Attachment {
   uploader  User?     @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId, pageId])
+  @@index([workspaceId, status, createdAt(sort: Desc)])
   @@map("attachments")
 }
 

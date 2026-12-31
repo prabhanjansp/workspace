@@ -13,6 +13,11 @@ import {
   prepareIncomingBlock,
   reconstructTiptapDocument,
 } from '../blocks/blocks.mapper.js';
+import {
+  NOOP_CACHE_STORE,
+  workspacePagesCachePrefix,
+  type CacheStore,
+} from '../../shared/cache/cache.service.js';
 import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from '../realtime/realtime.types.js';
 import type { TiptapDocumentJson, TiptapNodeJson } from '../blocks/blocks.types.js';
 import type {
@@ -60,6 +65,7 @@ export class CollaborationService {
   constructor(
     private readonly getPrisma: () => PrismaClient | null,
     private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+    private readonly cache: CacheStore = NOOP_CACHE_STORE,
   ) {}
 
   private requireDb(): PrismaClient {
@@ -151,6 +157,7 @@ export class CollaborationService {
     });
 
     const share = await this.getPageShareState(pageId);
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     this.realtime.emitShareUpdated(pageId, {
       pageId,
       visibility: share.visibility,
@@ -232,6 +239,7 @@ export class CollaborationService {
     });
 
     const share = await this.getPageShareState(pageId);
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     this.realtime.emitShareUpdated(pageId, {
       pageId,
       visibility: share.visibility,
@@ -279,6 +287,7 @@ export class CollaborationService {
     });
 
     const share = await this.getPageShareState(pageId);
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     this.realtime.emitShareUpdated(pageId, {
       pageId,
       visibility: share.visibility,
@@ -903,6 +912,7 @@ export class CollaborationService {
       };
     });
 
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     this.realtime.resetPageRoom(pageId, restored.version);
 
     return restored;

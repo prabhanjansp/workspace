@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -32,13 +32,16 @@ import {
   pageShareKey,
   workspaceActivityKey,
 } from '../collaboration/useCollaboration';
-import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
 import { PresenceAvatars } from '../realtime/PresenceAvatars';
 import {
   getPresenceColorForUserId,
   type PresenceUser,
 } from '../realtime/realtime.types';
 import { useSocket } from '../realtime/SocketContext';
+
+const LazyWorkSpaceEditor = lazy(() =>
+  import('../editor/WorkSpaceEditor').then((m) => ({ default: m.WorkSpaceEditor })),
+);
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
 import type { PageTreeNode, TiptapDocumentJson } from './pages.api';
@@ -633,37 +636,45 @@ export function PageDetailPage() {
                 Your access to this page was updated or revoked by an administrator.
               </div>
             )}
-            <WorkSpaceEditor
-              key={`${page.id}-${editorEpoch}-${socket ? 'rt' : 'local'}`}
-              workspaceId={workspaceId}
-              pageId={page.id}
-              initialVersion={page.version}
-              initialDocument={
-                (page.document as TiptapDocumentJson | undefined) ?? {
-                  type: 'doc',
-                  content: [{ type: 'paragraph' }],
-                }
+            <Suspense
+              fallback={
+                <div className="rounded-xl border border-line-subtle p-6 text-sm text-ink-secondary">
+                  Loading editor...
+                </div>
               }
-              canEdit={canEdit && !page.isArchived && !accessRevoked}
-              socket={socket}
-              collaborativeUser={collaborativeUser}
-              onPresenceChange={setPresenceUsers}
-              onRoomReset={handleRoomReset}
-              onAccessRevoked={() => {
-                setAccessRevoked(true);
-                void pageQuery.refetch();
-              }}
-              onResolveConflictVersion={handleResolveConflictVersion}
-              onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
-              onReloadLatest={() => {
-                void pageQuery.refetch().then(() => setEditorEpoch((n) => n + 1));
-              }}
-              onAttachmentUploaded={() => {
-                void queryClient.invalidateQueries({
-                  queryKey: pageAttachmentsKey(workspaceId, pageId),
-                });
-              }}
-            />
+            >
+              <LazyWorkSpaceEditor
+                key={`${page.id}-${editorEpoch}-${socket ? 'rt' : 'local'}`}
+                workspaceId={workspaceId}
+                pageId={page.id}
+                initialVersion={page.version}
+                initialDocument={
+                  (page.document as TiptapDocumentJson | undefined) ?? {
+                    type: 'doc',
+                    content: [{ type: 'paragraph' }],
+                  }
+                }
+                canEdit={canEdit && !page.isArchived && !accessRevoked}
+                socket={socket}
+                collaborativeUser={collaborativeUser}
+                onPresenceChange={setPresenceUsers}
+                onRoomReset={handleRoomReset}
+                onAccessRevoked={() => {
+                  setAccessRevoked(true);
+                  void pageQuery.refetch();
+                }}
+                onResolveConflictVersion={handleResolveConflictVersion}
+                onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
+                onReloadLatest={() => {
+                  void pageQuery.refetch().then(() => setEditorEpoch((n) => n + 1));
+                }}
+                onAttachmentUploaded={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: pageAttachmentsKey(workspaceId, pageId),
+                  });
+                }}
+              />
+            </Suspense>
           </div>
 
           {!page.isArchived && (

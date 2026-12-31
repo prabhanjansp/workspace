@@ -14,6 +14,12 @@ export function requireOriginCheck(req: Request, _res: Response, next: NextFunct
     return;
   }
 
+  const fetchSite = req.header('sec-fetch-site')?.toLowerCase();
+  if (fetchSite === 'cross-site') {
+    next(new ForbiddenError('Cross-site mutating request rejected'));
+    return;
+  }
+
   const expectedOrigin = new URL(env.CORS_ORIGIN).origin;
   const originHeader = req.header('origin');
   const refererHeader = req.header('referer');

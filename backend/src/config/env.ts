@@ -4,13 +4,19 @@ import { z } from 'zod';
 dotenv.config({ path: new URL('../../../.env', import.meta.url).pathname });
 dotenv.config();
 
+const DEFAULT_DEV_SECRET_PREFIXES = ['dev-only-', 'replace-with-'];
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
   APP_BASE_URL: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1).optional(),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(20),
+  DATABASE_POOL_TIMEOUT_SEC: z.coerce.number().int().min(1).max(60).default(15),
+  REDIS_URL: z.string().url().optional(),
   SESSION_SECRET: z
     .string()
     .min(32, 'SESSION_SECRET must be at least 32 characters')
@@ -40,6 +46,15 @@ export function loadEnv(rawEnv: Record<string, string | undefined> = process.env
       .map((issue) => `${issue.path.join('.') || 'env'}: ${issue.message}`)
       .join('; ');
     throw new Error(`Invalid environment configuration: ${formatted}`);
+  }
+
+  if (
+    parsed.data.NODE_ENV === 'production' &&
+    DEFAULT_DEV_SECRET_PREFIXES.some((prefix) => parsed.data.SESSION_SECRET.startsWith(prefix))
+  ) {
+    throw new Error(
+      'Invalid environment configuration: SESSION_SECRET must not use a development placeholder in production',
+    );
   }
 
   return parsed.data;
