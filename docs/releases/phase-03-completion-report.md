@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Version:** `0.4.0`  
-**Phase Status:** Local Implementation & All Test Suites Passed (GitHub PR Review & Merge Pending)
+**Phase Status:** Completed (`PR #9` Merged into `develop`)
 
 ---
 
@@ -43,7 +43,8 @@ Implemented hierarchical page management, nested sidebar tree navigation, intera
 
 ## 13. Pull Request URL & 14. Merge Commit
 - **GitHub Issue:** https://github.com/prabhanjansp/workspace/issues/8
-- **PR:** *Pending branch push & PR creation*
+- **PR:** https://github.com/prabhanjansp/workspace/pull/9
+- **Merge Commit:** `2d127df`
 
 ## 15. Known Issues & 16. Technical Debt
 - Document content body currently renders a Phase 4 placeholder card until Tiptap block editing (`blocks` persistence) lands in Phase 4.
@@ -59,4 +60,4 @@ Implemented hierarchical page management, nested sidebar tree navigation, intera
 - [x] Unit, PostgreSQL integration, React component, and Playwright E2E tests passed
 - [x] TypeScript, ESLint, and production build passed
 - [x] Phase 3 `SPEC.md`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md` updated
-- [ ] GitHub PR opened, CI green, and merged into `develop` *(Next step)*
+- [x] GitHub PR `#9` opened, all 5 CI checks passed, and merged into `develop` (`2d127df`)
