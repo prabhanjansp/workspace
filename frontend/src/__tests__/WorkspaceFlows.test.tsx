@@ -67,6 +67,15 @@ describe('Phase 2 Workspace Dashboard, Switcher & Settings UI', () => {
         );
       }
 
+      if (url.endsWith('/pages')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { tree: [], favorites: [], recentVisited: [], recentModified: [] },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
       if (url.endsWith('/users/me')) {
         return new Response(
           JSON.stringify({
@@ -135,6 +144,15 @@ describe('Phase 2 Workspace Dashboard, Switcher & Settings UI', () => {
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         );
       }
+      if (url.endsWith('/pages')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { tree: [], favorites: [], recentVisited: [], recentModified: [] },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
       if (url.endsWith('/members')) {
         return new Response(
           JSON.stringify({
@@ -152,6 +170,15 @@ describe('Phase 2 Workspace Dashboard, Switcher & Settings UI', () => {
                 },
               ],
             },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.endsWith('/pages')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { tree: [], favorites: [], recentVisited: [], recentModified: [] },
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         );

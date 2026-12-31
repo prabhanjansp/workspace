@@ -337,7 +337,7 @@ paths:
   /workspaces/{workspaceId}/pages:
     get:
       tags: [Pages]
-      summary: Fetch nested page tree in workspace (Phase 3)
+      summary: Fetch nested page tree, favorites, recent pages, or archived pages (VIEWER+)
       security:
         - sessionCookie: []
       parameters:
@@ -347,9 +347,80 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: archived
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
       responses:
         '200':
-          description: Workspace page list/tree
+          description: Workspace page tree or archived list
+    post:
+      tags: [Pages]
+      summary: Create root or nested page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Page created
+  /pages/{pageId}:
+    get:
+      tags: [Pages]
+      summary: Get page detail with ordered breadcrumbs and child pages (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page detail
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+    patch:
+      tags: [Pages]
+      summary: Update title, icon, cover, sortOrder, or move parentId with cycle prevention (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page updated
+        '400':
+          description: Cycle or validation error
+    delete:
+      tags: [Pages]
+      summary: Permanently delete an already-archived page (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page permanently deleted
+  /pages/{pageId}/archive:
+    post:
+      tags: [Pages]
+      summary: Recursively archive page and active descendants (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page archived
+  /pages/{pageId}/restore:
+    post:
+      tags: [Pages]
+      summary: Restore archived page and batch descendants (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page restored
+  /pages/{pageId}/favorite:
+    post:
+      tags: [Pages]
+      summary: Toggle favorite status for current user (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Favorite state toggled
   /pages/{pageId}/content:
     patch:
       tags: [Blocks]

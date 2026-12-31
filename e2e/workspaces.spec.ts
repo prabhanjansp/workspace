@@ -32,7 +32,10 @@ test('user can create workspaces, switch between them, edit settings, invite a m
   await expect(page.getByRole('heading', { name: 'Design Studio' })).toBeVisible();
 
   // Open Members & Settings, update name, invite teammate, revoke invite, delete workspace
-  await page.getByRole('main').getByRole('link', { name: /Members & Settings/i }).click();
+  await page
+    .getByRole('navigation', { name: 'Workspace sidebar' })
+    .getByRole('link', { name: /Members & Settings/i })
+    .click();
   await expect(page).toHaveURL(/\/settings$/);
 
   const wsNameInput = page.getByLabel('Workspace name');

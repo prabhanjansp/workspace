@@ -66,10 +66,10 @@
 ### Pages & Hierarchy (Phase 3 & 10)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/workspaces/:workspaceId/pages` | `VIEWER+` | Retrieve workspace page tree & favorites | `200`, `403` |
-| `POST` | `/api/v1/workspaces/:workspaceId/pages` | `EDITOR+` | Create root or nested page | `201`, `400`, `403` |
-| `GET` | `/api/v1/pages/:pageId` | `VIEWER+` | Get page metadata, breadcrumbs & blocks | `200`, `403`, `404` |
-| `PATCH` | `/api/v1/pages/:pageId` | `EDITOR+` | Rename, move parent, reorder, set icon/cover | `200`, `400`, `403`, `409` |
+| `GET` | `/api/v1/workspaces/:workspaceId/pages` | `VIEWER+` | Retrieve workspace page tree, favorites & recent pages (or `?archived=true`) | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/pages` | `EDITOR+` | Create root or nested page | `201`, `400`, `403`, `404` |
+| `GET` | `/api/v1/pages/:pageId` | `VIEWER+` | Get page metadata, breadcrumbs & child subpages | `200`, `403`, `404` |
+| `PATCH` | `/api/v1/pages/:pageId` | `EDITOR+` | Rename, move parent (cycle-safe), reorder, set icon/cover | `200`, `400`, `403`, `404` |
 | `POST` | `/api/v1/pages/:pageId/archive` | `EDITOR+` | Soft-archive page (and descendants) | `200`, `403`, `404` |
 | `POST` | `/api/v1/pages/:pageId/restore` | `EDITOR+` | Restore archived page | `200`, `403`, `404` |
 | `DELETE` | `/api/v1/pages/:pageId` | `ADMIN+` | Permanently delete archived page | `200`, `403`, `404` |

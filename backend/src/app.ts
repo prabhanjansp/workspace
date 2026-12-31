@@ -15,6 +15,8 @@ import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
+import { createPagesRouter, createWorkspacePagesRouter } from './modules/pages/pages.routes.js';
+import { PagesService } from './modules/pages/pages.service.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
 import {
@@ -59,13 +61,19 @@ export function createApp(deps: AppDependencies = {}): Express {
   const authService = new AuthService(getPrisma, mailer);
   const usersService = new UsersService(getPrisma, storage);
   const workspacesService = new WorkspacesService(getPrisma, mailer);
+  const pagesService = new PagesService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
   apiV1.use('/health', createHealthRouter(deps.dbHealthChecker));
   apiV1.use('/auth', createAuthRouter(authService, requireAuth));
   apiV1.use('/users', createUsersRouter(usersService, requireAuth));
+  apiV1.use(
+    '/workspaces/:workspaceId/pages',
+    createWorkspacePagesRouter(pagesService, requireAuth, getPrisma),
+  );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
+  apiV1.use('/pages', createPagesRouter(pagesService, requireAuth, getPrisma));
   apiV1.use('/invitations', createInvitationsRouter(workspacesService, requireAuth));
 
   app.use('/api/v1', apiV1);

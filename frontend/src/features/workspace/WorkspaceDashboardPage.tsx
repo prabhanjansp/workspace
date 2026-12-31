@@ -1,16 +1,19 @@
-import { ArrowRight, FolderPlus, Plus, Settings, Users } from 'lucide-react';
+import { ArrowRight, Clock, FilePlus, FolderPlus, Plus, Settings, Star, Users } from 'lucide-react';
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
+import { PageIcon } from '../pages/PageIcon';
+import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
 import { useWorkspacesQuery } from './useWorkspaces';
 import { WorkspaceIcon } from './WorkspaceIcon';
 import { WorkspaceShell } from './WorkspaceShell';
 
 export function WorkspaceDashboardPage() {
   const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const navigate = useNavigate();
   const { data: workspaces = [], isLoading, isError } = useWorkspacesQuery();
   const { activeWorkspaceId, setActiveWorkspaceId, setCreateModalOpen } = useWorkspaceUiStore();
 
@@ -25,6 +28,20 @@ export function WorkspaceDashboardPage() {
       setActiveWorkspaceId(resolvedWorkspace.id);
     }
   }, [resolvedWorkspace, activeWorkspaceId, setActiveWorkspaceId]);
+
+  const canEdit =
+    resolvedWorkspace?.role === 'OWNER' ||
+    resolvedWorkspace?.role === 'ADMIN' ||
+    resolvedWorkspace?.role === 'EDITOR';
+
+  const pagesQuery = useWorkspacePagesQuery(resolvedWorkspace?.id);
+  const createPageMutation = useCreatePageMutation(resolvedWorkspace?.id ?? '');
+
+  const handleQuickCreatePage = async () => {
+    if (!resolvedWorkspace) return;
+    const created = await createPageMutation.mutateAsync({ title: 'Untitled' });
+    navigate(`/workspace/${resolvedWorkspace.id}/pages/${created.id}`);
+  };
 
   if (isLoading) {
     return (
@@ -94,7 +111,18 @@ export function WorkspaceDashboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {canEdit && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    isLoading={createPageMutation.isPending}
+                    onClick={() => void handleQuickCreatePage()}
+                    leftIcon={<FilePlus className="h-3.5 w-3.5" />}
+                  >
+                    New page
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"
@@ -106,54 +134,101 @@ export function WorkspaceDashboardPage() {
                 </Button>
                 <Button
                   asChild
+                  variant="outline"
                   size="sm"
                   leftIcon={<Settings className="h-3.5 w-3.5" />}
                 >
-                  <Link to={`/workspace/${resolvedWorkspace.id}/settings`}>
-                    Members &amp; Settings
-                  </Link>
+                  <Link to={`/workspace/${resolvedWorkspace.id}/settings`}>Settings</Link>
                 </Button>
               </div>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Card variant="interactive" className="p-6">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
-                    <Users className="h-4 w-4 text-accent" aria-hidden="true" />
-                    Workspace Team
-                  </span>
-                  <Badge variant="neutral">{resolvedWorkspace.memberCount} members</Badge>
+            {/* Favorites & Recent Pages */}
+            <div className="grid gap-5 md:grid-cols-2">
+              <Card variant="elevated" className="p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
+                  Recently Visited
                 </div>
-                <p className="mt-2 text-sm text-ink-secondary">
-                  View teammates, manage OWNER/ADMIN/EDITOR/VIEWER permissions, or send email
-                  invitations.
-                </p>
-                <div className="mt-4">
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
-                  >
-                    <Link to={`/workspace/${resolvedWorkspace.id}/settings`}>
-                      Open Members &amp; Roles
-                    </Link>
-                  </Button>
-                </div>
+                {(pagesQuery.data?.recentVisited.length ?? 0) === 0 ? (
+                  <p className="mt-3 text-sm text-ink-tertiary">
+                    Open any page to track your recently visited documents here.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-1.5">
+                    {pagesQuery.data?.recentVisited.map((page) => (
+                      <li key={page.id}>
+                        <Link
+                          to={`/workspace/${resolvedWorkspace.id}/pages/${page.id}`}
+                          className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-ink hover:bg-sidebar"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <PageIcon icon={page.icon} className="h-3.5 w-3.5 shrink-0 text-ink-secondary" />
+                            <span className="truncate font-medium">{page.title}</span>
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ink-tertiary" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Card>
 
-              <Card className="p-6">
-                <Badge variant="route">Coming Next · Phase 3</Badge>
-                <h2 className="mt-3 text-base font-semibold text-ink">
-                  Nested Pages &amp; Sidebar Hierarchy
-                </h2>
-                <p className="mt-1.5 text-sm text-ink-secondary">
-                  Phase 3 introduces self-referencing page trees, breadcrumbs, icons/covers,
-                  favorites, and soft-archive recovery inside this workspace.
-                </p>
+              <Card variant="elevated" className="p-5">
+                <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Star className="h-4 w-4 text-accent-route" aria-hidden="true" />
+                  Recently Modified &amp; Favorites
+                </div>
+                {(pagesQuery.data?.recentModified.length ?? 0) === 0 ? (
+                  <p className="mt-3 text-sm text-ink-tertiary">
+                    Pages created or updated in this workspace will appear here.
+                  </p>
+                ) : (
+                  <ul className="mt-3 space-y-1.5">
+                    {pagesQuery.data?.recentModified.map((page) => (
+                      <li key={page.id}>
+                        <Link
+                          to={`/workspace/${resolvedWorkspace.id}/pages/${page.id}`}
+                          className="flex items-center justify-between rounded-md px-2.5 py-1.5 text-sm text-ink hover:bg-sidebar"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <PageIcon icon={page.icon} className="h-3.5 w-3.5 shrink-0 text-ink-secondary" />
+                            <span className="truncate font-medium">{page.title}</span>
+                          </span>
+                          {page.isFavorite && <Badge variant="route">Starred</Badge>}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Card>
             </div>
+
+            {/* Team Card */}
+            <Card variant="interactive" className="p-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Users className="h-4 w-4 text-accent" aria-hidden="true" />
+                    <span className="text-sm font-semibold text-ink">Workspace Team</span>
+                    <Badge variant="neutral">{resolvedWorkspace.memberCount} members</Badge>
+                  </div>
+                  <p className="mt-1.5 text-sm text-ink-secondary">
+                    Manage roles (`OWNER`, `ADMIN`, `EDITOR`, `VIEWER`) and invite teammates.
+                  </p>
+                </div>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                >
+                  <Link to={`/workspace/${resolvedWorkspace.id}/settings`}>
+                    Open Members &amp; Roles
+                  </Link>
+                </Button>
+              </div>
+            </Card>
           </>
         )}
       </div>
