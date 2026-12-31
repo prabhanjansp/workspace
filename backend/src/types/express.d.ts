@@ -1,3 +1,5 @@
+import type { WorkspaceRole } from '@prisma/client';
+
 export interface AuthenticatedUser {
   id: string;
   email: string;
@@ -14,6 +16,8 @@ declare global {
       requestId?: string;
       user?: AuthenticatedUser;
       sessionId?: string;
+      workspaceId?: string;
+      workspaceRole?: WorkspaceRole;
     }
   }
 }

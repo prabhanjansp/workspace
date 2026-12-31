@@ -56,9 +56,11 @@
 | `PATCH` | `/api/v1/workspaces/:workspaceId` | `ADMIN+` | Update workspace name, icon, settings | `200`, `400`, `403`, `404` |
 | `DELETE` | `/api/v1/workspaces/:workspaceId` | `OWNER` | Permanently delete workspace | `200`, `403`, `404` |
 | `GET` | `/api/v1/workspaces/:workspaceId/members` | `VIEWER+` | List workspace members & roles | `200`, `403` |
-| `POST` | `/api/v1/workspaces/:workspaceId/invitations` | `ADMIN+` | Invite user by email with role | `201`, `400`, `403`, `409` |
-| `POST` | `/api/v1/invitations/:token/accept` | Cookie | Accept workspace invitation | `200`, `400`, `403`, `404` |
-| `PATCH` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `OWNER`/`ADMIN` | Change member role | `200`, `400`, `403`, `404` |
+| `GET` | `/api/v1/workspaces/:workspaceId/invitations` | `ADMIN+` | List pending non-expired invitations | `200`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/invitations` | `ADMIN+` | Invite user by email with role (`ADMIN`/`EDITOR`/`VIEWER`) | `201`, `400`, `403`, `409` |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/invitations/:invitationId` | `ADMIN+` | Revoke pending workspace invitation | `200`, `403`, `404` |
+| `POST` | `/api/v1/invitations/:token/accept` | Cookie | Accept workspace invitation (verified email match) | `200`, `401`, `403`, `409` |
+| `PATCH` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `OWNER`/`ADMIN` | Change member role (sole-owner protected) | `200`, `400`, `403`, `404` |
 | `DELETE` | `/api/v1/workspaces/:workspaceId/members/:memberId` | `ADMIN+` or Self | Remove member or leave workspace | `200`, `400`, `403`, `404` |
 
 ### Pages & Hierarchy (Phase 3 & 10)

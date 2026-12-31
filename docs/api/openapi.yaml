@@ -223,7 +223,7 @@ paths:
   /workspaces:
     get:
       tags: [Workspaces]
-      summary: List workspaces for authenticated user (Phase 2)
+      summary: List workspaces for authenticated user
       security:
         - sessionCookie: []
       responses:
@@ -231,12 +231,109 @@ paths:
           description: List of workspaces
     post:
       tags: [Workspaces]
-      summary: Create a new workspace (Phase 2)
+      summary: Create a new workspace (caller becomes OWNER)
       security:
         - sessionCookie: []
       responses:
         '201':
           description: Workspace created
+        '409':
+          description: Duplicate explicit slug
+  /workspaces/{workspaceId}:
+    get:
+      tags: [Workspaces]
+      summary: Get workspace details (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Workspace summary
+        '403':
+          description: Forbidden
+    patch:
+      tags: [Workspaces]
+      summary: Update workspace settings (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace updated
+    delete:
+      tags: [Workspaces]
+      summary: Permanently delete workspace (OWNER only)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace deleted
+  /workspaces/{workspaceId}/members:
+    get:
+      tags: [Workspaces]
+      summary: List workspace members (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: List of members
+  /workspaces/{workspaceId}/members/{memberId}:
+    patch:
+      tags: [Workspaces]
+      summary: Update member role (ADMIN+, OWNER protected)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Role updated
+    delete:
+      tags: [Workspaces]
+      summary: Remove member or leave workspace
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Member removed
+  /workspaces/{workspaceId}/invitations:
+    get:
+      tags: [Workspaces]
+      summary: List pending invitations (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Pending invitations
+    post:
+      tags: [Workspaces]
+      summary: Send email invitation (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Invitation sent
+  /workspaces/{workspaceId}/invitations/{invitationId}:
+    delete:
+      tags: [Workspaces]
+      summary: Revoke pending invitation (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Invitation revoked
+  /invitations/{token}/accept:
+    post:
+      tags: [Workspaces]
+      summary: Accept workspace invitation (verified email match)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Joined workspace
   /workspaces/{workspaceId}/pages:
     get:
       tags: [Pages]

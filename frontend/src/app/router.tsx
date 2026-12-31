@@ -23,10 +23,18 @@ const FoundationStatusPage = lazy(() =>
     default: m.FoundationStatusPage,
   })),
 );
-const WorkspaceEntryPage = lazy(() =>
-  import('../features/workspace/WorkspaceEntryPage').then((m) => ({
-    default: m.WorkspaceEntryPage,
+const WorkspaceDashboardPage = lazy(() =>
+  import('../features/workspace/WorkspaceDashboardPage').then((m) => ({
+    default: m.WorkspaceDashboardPage,
   })),
+);
+const WorkspaceSettingsPage = lazy(() =>
+  import('../features/workspace/WorkspaceSettingsPage').then((m) => ({
+    default: m.WorkspaceSettingsPage,
+  })),
+);
+const AcceptInvitePage = lazy(() =>
+  import('../features/workspace/AcceptInvitePage').then((m) => ({ default: m.AcceptInvitePage })),
 );
 
 function LazyRoute({ children }: { children: ReactNode }) {
@@ -93,11 +101,39 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: '/invite/:token',
+    element: (
+      <LazyRoute>
+        <AcceptInvitePage />
+      </LazyRoute>
+    ),
+  },
+  {
     path: '/workspace',
     element: (
       <LazyRoute>
         <RequireAuth>
-          <WorkspaceEntryPage />
+          <WorkspaceDashboardPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <WorkspaceDashboardPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId/settings',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <WorkspaceSettingsPage />
         </RequireAuth>
       </LazyRoute>
     ),

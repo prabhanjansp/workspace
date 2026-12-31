@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -28,7 +28,9 @@ type RegisterFormValues = z.infer<typeof registerFormSchema>;
 
 export function RegisterPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const registerMutation = useRegisterMutation();
+  const destination = (location.state as { from?: string } | null)?.from ?? '/workspace';
 
   const {
     register,
@@ -42,7 +44,7 @@ export function RegisterPage() {
   const onSubmit = async (values: RegisterFormValues) => {
     try {
       await registerMutation.mutateAsync(values);
-      navigate('/workspace', { replace: true });
+      navigate(destination, { replace: true });
     } catch {
       // Handled below
     }

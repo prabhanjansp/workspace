@@ -9,8 +9,18 @@ export interface PasswordResetEmailPayload {
   expiresMinutes: number;
 }
 
+export interface WorkspaceInvitationEmailPayload {
+  to: string;
+  inviterName: string;
+  workspaceName: string;
+  role: string;
+  inviteUrl: string;
+  expiresDays: number;
+}
+
 export interface Mailer {
   sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void>;
+  sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void>;
 }
 
 export class SmtpMailer implements Mailer {
@@ -45,6 +55,23 @@ export class SmtpMailer implements Mailer {
       ].join(''),
     });
   }
+
+  async sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void> {
+    await this.transporter.sendMail({
+      from: env.SMTP_FROM,
+      to: payload.to,
+      subject: `You were invited to ${payload.workspaceName} on WorkSpace`,
+      text: [
+        `${payload.inviterName} invited you to join "${payload.workspaceName}" as ${payload.role}.`,
+        '',
+        `Accept invitation (valid for ${payload.expiresDays} days): ${payload.inviteUrl}`,
+      ].join('\n'),
+      html: [
+        `<p><strong>${payload.inviterName}</strong> invited you to join <strong>${payload.workspaceName}</strong> as <code>${payload.role}</code>.</p>`,
+        `<p><a href="${payload.inviteUrl}">Accept Invitation</a> (valid for ${payload.expiresDays} days)</p>`,
+      ].join(''),
+    });
+  }
 }
 
 export class LoggingMailer implements Mailer {
@@ -52,6 +79,13 @@ export class LoggingMailer implements Mailer {
     logger.info(
       { to: payload.to, expiresMinutes: payload.expiresMinutes },
       'SMTP_HOST not configured; password reset email logged instead of sent',
+    );
+  }
+
+  async sendWorkspaceInvitationEmail(payload: WorkspaceInvitationEmailPayload): Promise<void> {
+    logger.info(
+      { to: payload.to, workspaceName: payload.workspaceName, role: payload.role },
+      'SMTP_HOST not configured; workspace invitation email logged instead of sent',
     );
   }
 }

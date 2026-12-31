@@ -14,14 +14,14 @@ test('user can register, update profile, persist session across reload, log out,
   await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL(/\/workspace$/);
-  await expect(page.getByRole('heading', { name: /Welcome, Playwright User/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Create your first workspace/i })).toBeVisible();
 
   // Cookie session survives full browser reload
   await page.reload();
   await expect(page).toHaveURL(/\/workspace$/);
 
-  // Navigate to Settings, update display name, verify active session
-  await page.getByRole('link', { name: 'Settings' }).click();
+  // Navigate to Account Settings, update display name, verify active session
+  await page.getByRole('link', { name: 'Account Settings' }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByText('Current')).toBeVisible();
 
@@ -38,11 +38,12 @@ test('user can register, update profile, persist session across reload, log out,
   await page.goto('/workspace');
   await expect(page).toHaveURL(/\/login$/);
 
-  // Log back in and confirm updated profile persists from PostgreSQL
+  // Log back in and verify updated profile persists in Settings
   await page.getByLabel('Email address').fill(uniqueEmail);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(page).toHaveURL(/\/workspace$/);
-  await expect(page.getByRole('heading', { name: /Welcome, Updated E2E User/i })).toBeVisible();
+  await page.getByRole('link', { name: 'Account Settings' }).click();
+  await expect(page.getByLabel('Display name')).toHaveValue('Updated E2E User');
 });
