@@ -28,9 +28,68 @@ export interface PageBreadcrumbDto {
   icon: string | null;
 }
 
+export interface TiptapMarkJson {
+  type: string;
+  attrs?: Record<string, unknown>;
+}
+
+export interface TiptapNodeJson {
+  type: string;
+  attrs?: Record<string, unknown>;
+  text?: string;
+  marks?: TiptapMarkJson[];
+  content?: TiptapNodeJson[];
+}
+
+export interface TiptapDocumentJson {
+  type: 'doc';
+  content: TiptapNodeJson[];
+}
+
+export type BlockType =
+  | 'PARAGRAPH'
+  | 'HEADING_1'
+  | 'HEADING_2'
+  | 'HEADING_3'
+  | 'BULLET_LIST'
+  | 'NUMBERED_LIST'
+  | 'CHECKLIST'
+  | 'CODE_BLOCK'
+  | 'QUOTE'
+  | 'CALLOUT'
+  | 'DIVIDER'
+  | 'IMAGE'
+  | 'LINK'
+  | 'TABLE'
+  | 'TOGGLE'
+  | 'BOOKMARK';
+
+export interface BlockDto {
+  id: string;
+  pageId: string;
+  parentBlockId: string | null;
+  type: BlockType;
+  content: TiptapNodeJson;
+  sortOrder: number;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface PageDetailDto extends PageSummaryDto {
   breadcrumbs: PageBreadcrumbDto[];
   children: PageSummaryDto[];
+  blocks?: BlockDto[];
+  document?: TiptapDocumentJson;
+}
+
+export interface PageContentPayload {
+  pageId: string;
+  version: number;
+  plainText: string;
+  updatedAt: string;
+  blocks: BlockDto[];
+  document: TiptapDocumentJson;
 }
 
 export interface WorkspacePagesPayload {
@@ -106,5 +165,15 @@ export async function deletePagePermanently(pageId: string): Promise<void> {
 export async function togglePageFavorite(pageId: string): Promise<{ isFavorite: boolean }> {
   return apiFetch<{ isFavorite: boolean }>(`/pages/${pageId}/favorite`, {
     method: 'POST',
+  });
+}
+
+export async function syncPageContent(
+  pageId: string,
+  payload: { expectedVersion?: number; document: TiptapDocumentJson },
+): Promise<PageContentPayload> {
+  return apiFetch<PageContentPayload>(`/pages/${pageId}/content`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
   });
 }

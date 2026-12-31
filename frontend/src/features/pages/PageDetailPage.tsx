@@ -17,12 +17,14 @@ import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
-import type { PageTreeNode } from './pages.api';
+import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
+import type { PageTreeNode, TiptapDocumentJson } from './pages.api';
 import { COVER_PRESETS, PAGE_ICONS, PageIcon } from './PageIcon';
 import {
   useArchivePageMutation,
   useCreatePageMutation,
   usePageDetailQuery,
+  useSavePageContentMutation,
   useToggleFavoriteMutation,
   useUpdatePageMutation,
   useWorkspacePagesQuery,
@@ -74,6 +76,7 @@ export function PageDetailPage() {
   const pagesQuery = useWorkspacePagesQuery(workspaceId);
   const pageQuery = usePageDetailQuery(pageId);
   const updatePage = useUpdatePageMutation(workspaceId, pageId);
+  const saveContent = useSavePageContentMutation(workspaceId, pageId);
   const createPage = useCreatePageMutation(workspaceId);
   const archivePage = useArchivePageMutation(workspaceId);
   const toggleFavorite = useToggleFavoriteMutation(workspaceId);
@@ -478,17 +481,22 @@ export function PageDetailPage() {
             )}
           </div>
 
-          {/* Phase 4 Editor Foundation Notice */}
-          <Card className="border-dashed bg-sidebar/30 p-6">
-            <Badge variant="accent">Next Milestone · Phase 4</Badge>
-            <h2 className="mt-2.5 text-base font-semibold text-ink">
-              Notion-Style Block Editor (Tiptap)
-            </h2>
-            <p className="mt-1 text-sm text-ink-secondary">
-              In Phase 4, this document canvas becomes a full 16-block Tiptap editor with slash
-              commands (`/`), drag-and-drop blocks, inline formatting, and checklists.
-            </p>
-          </Card>
+          {/* Block-Based Tiptap Document Editor */}
+          <div className="border-t border-line-subtle pt-5">
+            <WorkSpaceEditor
+              pageId={page.id}
+              initialVersion={page.version}
+              initialDocument={
+                (page.document as TiptapDocumentJson | undefined) ?? {
+                  type: 'doc',
+                  content: [{ type: 'paragraph' }],
+                }
+              }
+              canEdit={canEdit && !page.isArchived}
+              onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
+              onReloadLatest={() => void pageQuery.refetch()}
+            />
+          </div>
         </div>
       )}
     </WorkspaceShell>
