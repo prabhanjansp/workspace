@@ -19,8 +19,8 @@
 | **Phase 5** | Autosave, Concurrency & Attachments | Weeks 10–11 | Debouncing, AbortController, Optimistic Locking (`version`), S3 Presigned URLs | Pending |
 | **Phase 6** | Database & Kanban Views | Weeks 12–13 | EAV vs JSONB modeling, Dynamic Filtering/Sorting, Table & Kanban UI | Pending |
 | **Phase 7** | Full-Text Search & Command Palette | Week 14 | `tsvector`, `tsquery`, GIN indexes, Ranking, `Cmd+K` Palette | Pending |
-| **Phase 8** | Sharing, Comments, Notifications & History | Week 15 | ACL overrides, Threaded Comments, Activity Logs, Document Snapshots | Pending |
-| **Phase 9** | Real-Time Collaboration | Week 16 | WebSockets, Socket.IO Rooms, Presence, Yjs CRDT Merging | Pending |
+| **Phase 8** | Sharing, Comments, Notifications & History | Week 15 | ACL overrides, Threaded Comments, Activity Logs, Document Snapshots | Completed |
+| **Phase 9** | Real-Time Collaboration | Week 16 | WebSockets, Socket.IO Rooms, Presence, Yjs CRDT Merging | Completed |
 | **Phase 10** | Security Hardening & Performance Tuning | Week 17 | OWASP audit, `EXPLAIN ANALYZE`, Connection pooling, Bundle splitting | Pending |
 | **Phase 11** | Comprehensive Testing Suite | Week 18 | 85–90% coverage on business logic, Playwright E2E workflows | Pending |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Week 19 | Multi-stage Dockerfiles, TLS, Managed Postgres/S3, Monitoring & Backups | Pending |

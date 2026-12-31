@@ -1,13 +1,38 @@
 sequenceDiagram
-    actor Alice
-    actor Bob
-    participant WS as Socket.IO + Yjs Room
+    actor Alice as Alice (Owner / Editor)
+    actor Bob as Bob (Editor / Viewer)
+    participant API as Express REST + RealtimeBridge
+    participant WS as Socket.IO Gateway + YjsHub
     participant DB as PostgreSQL
 
-    Alice->>WS: Connect (Cookie Auth) & join room page:123
-    WS->>DB: Verify Alice has VIEWER+ access to page:123
-    WS-->>Bob: Broadcast presence_joined(Alice)
-    Alice->>WS: Emit yjs_update(CRDT binary delta)
-    WS->>WS: Apply delta to Y.Doc & broadcast to page:123
-    WS-->>Bob: Receive yjs_update & merge conflict-free
-    WS->>DB: Periodically persist compacted Yjs state + blocks JSON
+    Alice->>WS: WebSocket Handshake (ws_session HttpOnly cookie + Origin check)
+    WS->>DB: Verify SHA-256 tokenHash session & expiration
+    WS-->>Alice: Connected (auto-join room user:aliceId)
+
+    Alice->>WS: emit page:join { pageId }
+    WS->>DB: assertPageRole(page, aliceId, VIEWER+)
+    WS-->>Alice: emit yjs:sync-state { state, shouldSeedFromDb: true, canEdit: true, presence }
+
+    Bob->>WS: emit page:join { pageId }
+    WS->>DB: assertPageRole(page, bobId, VIEWER+)
+    WS-->>Bob: emit yjs:sync-state { state, shouldSeedFromDb: false, canEdit, presence }
+    WS-->>Alice: broadcast presence:update [Alice, Bob]
+
+    Note over Alice,Bob: Single-seeder lock prevents duplicate initial blocks
+    Alice->>WS: emit yjs:update (initial prosemirrorToYXmlFragment seed bytes)
+    WS->>WS: Y.applyUpdate(room.doc) & mark room.seeded = true
+    WS-->>Bob: broadcast yjs:update -> Y.applyUpdate(remote)
+
+    Alice->>WS: emit yjs:update & awareness:update (live typing + cursor caret)
+    WS->>WS: Verify role >= EDITOR, apply to room.doc, broadcast binary delta
+    WS-->>Bob: Real-time merge + live colored caret
+
+    Alice->>API: PATCH /api/v1/pages/:id/content (debounced autosave, expectedVersion)
+    API->>DB: Save blocks & increment page.version in transaction
+    API->>WS: emitPageSaved(pageId, { version })
+    WS-->>Bob: broadcast page:saved -> update versionRef without false 409
+
+    Bob->>API: POST /api/v1/pages/:id/comments (with @Alice mention)
+    API->>DB: Persist Comment & Notification in transaction
+    API->>WS: emitCommentEvent + emitNotificationNew(aliceId)
+    WS-->>Alice: Instant comment list & notification bell refresh

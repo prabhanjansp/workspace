@@ -1,3 +1,5 @@
+import Collaboration, { isChangeOrigin } from '@tiptap/extension-collaboration';
+import CollaborationCaret from '@tiptap/extension-collaboration-caret';
 import { Placeholder } from '@tiptap/extensions';
 import Highlight from '@tiptap/extension-highlight';
 import { TableKit } from '@tiptap/extension-table';
@@ -7,11 +9,15 @@ import { BackgroundColor, Color, TextStyle } from '@tiptap/extension-text-style'
 import { EditorContent, useEditor } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
+import { prosemirrorToYXmlFragment } from '@tiptap/y-tiptap';
 import { GripVertical } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import * as Y from 'yjs';
 import { Button } from '../../components/ui/Button';
 import { ApiClientError } from '../../lib/api-client';
 import type { TiptapDocumentJson } from '../pages/pages.api';
+import type { PresenceUser, SocketClientLike } from '../realtime/realtime.types';
+import { SocketYjsProvider } from '../realtime/SocketYjsProvider';
 import { EditorToolbar, type EditorSaveState } from './EditorToolbar';
 import { EditorUploadProvider } from './EditorUploadContext';
 import {
@@ -29,6 +35,12 @@ import { UnsavedChangesPrompt } from './UnsavedChangesPrompt';
 
 const DEFAULT_RETRY_DELAYS_MS = [1000, 2000, 4000];
 
+interface CollaborativeUserConfig {
+  id: string;
+  name: string;
+  color: string;
+}
+
 interface WorkSpaceEditorProps {
   workspaceId?: string;
   pageId: string;
@@ -45,6 +57,12 @@ interface WorkSpaceEditorProps {
   debounceMs?: number;
   maxWaitMs?: number;
   retryDelaysMs?: number[];
+  socket?: SocketClientLike | null;
+  collaborativeUser?: CollaborativeUserConfig;
+  onPresenceChange?: (users: PresenceUser[]) => void;
+  onRoomReset?: (newVersion: number) => void;
+  onAccessRevoked?: () => void;
+  onResolveConflictVersion?: () => Promise<number | null>;
 }
 
 const DEFAULT_EMPTY_DOC: TiptapDocumentJson = {
@@ -64,9 +82,30 @@ export function WorkSpaceEditor({
   debounceMs = 800,
   maxWaitMs = 3000,
   retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
+  socket = null,
+  collaborativeUser,
+  onPresenceChange,
+  onRoomReset,
+  onAccessRevoked,
+  onResolveConflictVersion,
 }: WorkSpaceEditorProps) {
   const versionRef = useRef<number>(initialVersion);
   const loadedPageIdRef = useRef<string>(pageId);
+  const initialDocumentRef = useRef<TiptapDocumentJson>(initialDocument);
+  initialDocumentRef.current = initialDocument;
+
+  const collaborativeUserRef = useRef(collaborativeUser);
+  collaborativeUserRef.current = collaborativeUser;
+  const onPresenceChangeRef = useRef(onPresenceChange);
+  onPresenceChangeRef.current = onPresenceChange;
+  const onRoomResetRef = useRef(onRoomReset);
+  onRoomResetRef.current = onRoomReset;
+  const onAccessRevokedRef = useRef(onAccessRevoked);
+  onAccessRevokedRef.current = onAccessRevoked;
+
+  const [remoteCanEdit, setRemoteCanEdit] = useState<boolean>(true);
+  const effectiveCanEdit = canEdit && remoteCanEdit;
+
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const maxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -83,6 +122,61 @@ export function WorkSpaceEditor({
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [hoveredBlockIndex, setHoveredBlockIndex] = useState<number | null>(null);
   const [gripTopOffset, setGripTopOffset] = useState<number>(0);
+
+  const editorInstanceRef = useRef<ReturnType<typeof useEditor>>(null);
+  const isCollaborative = Boolean(socket && collaborativeUser);
+
+  const realtimeSession = useMemo(() => {
+    if (!socket || !collaborativeUserRef.current) {
+      return null;
+    }
+    const doc = new Y.Doc();
+    const provider = new SocketYjsProvider({
+      socket,
+      pageId,
+      doc,
+      getInitialDocument: () => initialDocumentRef.current,
+      onSeedFromDocument: (ydoc, seedDoc) => {
+        const currentEditor = editorInstanceRef.current;
+        if (!currentEditor || currentEditor.isDestroyed) return;
+        const normalizedSeed = seedDoc.content?.length ? seedDoc : DEFAULT_EMPTY_DOC;
+        try {
+          const pmDoc = currentEditor.schema.nodeFromJSON(normalizedSeed);
+          ydoc.transact(() => {
+            prosemirrorToYXmlFragment(pmDoc, ydoc.getXmlFragment('default'));
+          }, 'seed');
+        } catch {
+          currentEditor.commands.setContent(normalizedSeed, { emitUpdate: false });
+        }
+      },
+      onPresenceChange: (users) => {
+        onPresenceChangeRef.current?.(users);
+      },
+      onRemoteSaved: (payload) => {
+        versionRef.current = Math.max(versionRef.current, payload.version);
+        setDisplayVersion((prev) => Math.max(prev, payload.version));
+        if (
+          payload.savedByUserId !== collaborativeUserRef.current?.id &&
+          !dirtySinceSaveStartRef.current &&
+          !inFlightRef.current
+        ) {
+          setSaveState('saved');
+          setErrorBanner(null);
+        }
+      },
+      onRoleUpdated: (nextCanEdit) => {
+        setRemoteCanEdit(nextCanEdit);
+      },
+      onRoomReset: (payload) => {
+        onRoomResetRef.current?.(payload.version);
+      },
+      onAccessRevoked: () => {
+        onAccessRevokedRef.current?.();
+      },
+    });
+    return { doc, provider };
+    // Rebuilt cleanly per mounted pageId / socket lifecycle via WorkSpaceEditor key
+  }, [pageId, socket]);
 
   const clearScheduledTimers = useCallback(() => {
     if (debounceTimerRef.current) {
@@ -102,6 +196,7 @@ export function WorkSpaceEditor({
   const extensions = useMemo(
     () => [
       StarterKit.configure({
+        ...(realtimeSession ? { undoRedo: false } : {}),
         heading: { levels: [1, 2, 3] },
         link: {
           openOnClick: false,
@@ -132,22 +227,41 @@ export function WorkSpaceEditor({
       BookmarkNode,
       LinkCardNode,
       SlashCommandsExtension,
+      ...(realtimeSession && collaborativeUserRef.current
+        ? [
+            Collaboration.configure({
+              document: realtimeSession.doc,
+            }),
+            CollaborationCaret.configure({
+              provider: realtimeSession.provider,
+              user: {
+                name: collaborativeUserRef.current.name,
+                color: collaborativeUserRef.current.color,
+              },
+            }),
+          ]
+        : []),
     ],
-    [],
+    [realtimeSession],
   );
 
   const editor = useEditor(
     {
-      editable: canEdit,
-      content: initialDocument?.content?.length ? initialDocument : DEFAULT_EMPTY_DOC,
+      editable: effectiveCanEdit,
+      ...(isCollaborative
+        ? {}
+        : {
+            content: initialDocument?.content?.length ? initialDocument : DEFAULT_EMPTY_DOC,
+          }),
       extensions,
     },
     [],
   );
+  editorInstanceRef.current = editor;
 
   const performSave = useCallback(
     async (mode: 'auto' | 'manual' = 'manual', currentRetryIndex = 0): Promise<boolean> => {
-      if (!editor || editor.isDestroyed || !canEdit) return true;
+      if (!editor || editor.isDestroyed || !effectiveCanEdit) return true;
       clearScheduledTimers();
 
       if (inFlightRef.current) {
@@ -182,8 +296,8 @@ export function WorkSpaceEditor({
           return false;
         }
 
-        versionRef.current = saved.version;
-        setDisplayVersion(saved.version);
+        versionRef.current = Math.max(versionRef.current, saved.version);
+        setDisplayVersion((prev) => Math.max(prev, saved.version));
         setRetryAttempt(0);
 
         if (dirtySinceSaveStartRef.current || queuedFollowUpRef.current) {
@@ -206,6 +320,14 @@ export function WorkSpaceEditor({
         }
 
         if (error instanceof ApiClientError && error.status === 409) {
+          if (isCollaborative && onResolveConflictVersion && currentRetryIndex === 0) {
+            const latestVersion = await onResolveConflictVersion();
+            if (latestVersion !== null && latestVersion > snapshotVersion) {
+              versionRef.current = latestVersion;
+              setDisplayVersion(latestVersion);
+              return performSave(mode, currentRetryIndex + 1);
+            }
+          }
           setRetryAttempt(0);
           setSaveState('conflict');
           setErrorBanner(
@@ -240,10 +362,30 @@ export function WorkSpaceEditor({
         }
       }
     },
-    [canEdit, clearScheduledTimers, editor, onSaveDocument, retryDelaysMs],
+    [
+      clearScheduledTimers,
+      editor,
+      effectiveCanEdit,
+      isCollaborative,
+      onResolveConflictVersion,
+      onSaveDocument,
+      retryDelaysMs,
+    ],
   );
 
-  // Reset editor content only when navigating to a different page
+  // Connect SocketYjsProvider cleanly with React StrictMode safe lifecycle
+  useEffect(() => {
+    if (!realtimeSession || !editor || editor.isDestroyed) {
+      return;
+    }
+    realtimeSession.provider.connect();
+    realtimeSession.provider.notifyEditorReady();
+    return () => {
+      realtimeSession.provider.disconnect();
+    };
+  }, [editor, realtimeSession]);
+
+  // Reset editor content only when navigating to a different page (offline mode)
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     clearScheduledTimers();
@@ -259,12 +401,14 @@ export function WorkSpaceEditor({
       setSaveState('saved');
       setRetryAttempt(0);
       setErrorBanner(null);
-      editor.commands.setContent(
-        initialDocument?.content?.length ? initialDocument : DEFAULT_EMPTY_DOC,
-        { emitUpdate: false },
-      );
+      if (!isCollaborative) {
+        editor.commands.setContent(
+          initialDocument?.content?.length ? initialDocument : DEFAULT_EMPTY_DOC,
+          { emitUpdate: false },
+        );
+      }
     }
-  }, [clearScheduledTimers, editor, initialDocument, initialVersion, pageId]);
+  }, [clearScheduledTimers, editor, initialDocument, initialVersion, isCollaborative, pageId]);
 
   // Abort pending timers/requests on component unmount cleanly
   useEffect(() => {
@@ -277,15 +421,19 @@ export function WorkSpaceEditor({
   // Sync permission toggle without resetting unsaved edits unnecessarily
   useEffect(() => {
     if (editor && !editor.isDestroyed) {
-      editor.setEditable(canEdit);
+      editor.setEditable(effectiveCanEdit);
     }
-  }, [canEdit, editor]);
+  }, [editor, effectiveCanEdit]);
 
-  // Track edits -> mark dirty + schedule debounced save with maxWait cap
+  // Track local edits only (skip incoming Yjs remote CRDT merges) -> mark dirty + debounce save
   useEffect(() => {
-    if (!editor || !canEdit) return;
+    if (!editor || !effectiveCanEdit) return;
 
-    const onUpdate = () => {
+    const onUpdate = ({ transaction }: { transaction: Parameters<typeof isChangeOrigin>[0] }) => {
+      if (isCollaborative && isChangeOrigin(transaction)) {
+        return;
+      }
+
       dirtySinceSaveStartRef.current = true;
       setSaveState('dirty');
       setRetryAttempt(0);
@@ -314,10 +462,10 @@ export function WorkSpaceEditor({
     return () => {
       editor.off('update', onUpdate);
     };
-  }, [canEdit, debounceMs, editor, maxWaitMs, performSave]);
+  }, [debounceMs, editor, effectiveCanEdit, isCollaborative, maxWaitMs, performSave]);
 
   // Browser tab / close navigation protection when unsaved changes exist
-  const hasUnsavedChanges = canEdit && saveState !== 'saved';
+  const hasUnsavedChanges = effectiveCanEdit && saveState !== 'saved';
   useEffect(() => {
     if (!hasUnsavedChanges) return;
 
@@ -396,7 +544,7 @@ export function WorkSpaceEditor({
         onSaveAndProceed={() => performSave('manual', 0)}
       />
 
-      {canEdit && (
+      {effectiveCanEdit && (
         <EditorToolbar
           editor={editor}
           version={displayVersion}
@@ -441,7 +589,7 @@ export function WorkSpaceEditor({
         </div>
       )}
 
-      {canEdit && (
+      {effectiveCanEdit && (
         <BubbleMenu
           editor={editor}
           shouldShow={({ editor: ed }) => ed.isEditable && !ed.state.selection.empty}
@@ -455,7 +603,7 @@ export function WorkSpaceEditor({
         ref={editorWrapperRef}
         className="workspace-editor relative rounded-xl border border-line-subtle bg-canvas px-6 py-5 pl-10 transition-colors focus-within:border-line-default"
         onMouseMove={(e) => {
-          if (canEdit) updateHoveredBlockFromPointer(e.clientY);
+          if (effectiveCanEdit) updateHoveredBlockFromPointer(e.clientY);
         }}
         onMouseLeave={() => setHoveredBlockIndex(null)}
         onDragOver={(e) => {
@@ -466,7 +614,7 @@ export function WorkSpaceEditor({
         onDrop={(e) => {
           const fromIdx = draggingBlockIdxRef.current;
           draggingBlockIdxRef.current = null;
-          if (fromIdx === null || !canEdit) return;
+          if (fromIdx === null || !effectiveCanEdit) return;
           e.preventDefault();
           const targetIdx = resolveDropIndex(e.clientY);
           if (targetIdx !== null && targetIdx !== fromIdx) {
@@ -474,7 +622,7 @@ export function WorkSpaceEditor({
           }
         }}
       >
-        {canEdit && hoveredBlockIndex !== null && (
+        {effectiveCanEdit && hoveredBlockIndex !== null && (
           <button
             type="button"
             draggable

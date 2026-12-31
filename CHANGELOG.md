@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-31 — Phase 9: Real-Time Collaboration (`Socket.IO + Yjs`)
+
+### Added
+- Authenticated Socket.IO WebSocket gateway (`backend/src/modules/realtime/`) bound to the Express HTTP server (`server.ts`) validating `HttpOnly` `ws_session` cookies, enforcing CSWSH `Origin` checks, validating payloads with Zod, and enforcing `assertPageRole` (`VIEWER` minimum on `page:join`, `EDITOR+` required for `yjs:update`).
+- `YjsHub` CRDT room coordinator managing per-page `Y.Doc` binary state, single-editor DB seeding lock (`shouldSeedFromDb`), seeder failover on disconnect, room cleanup on empty exit, version-restore resets (`resetRoom`), and live permission revalidation (`revalidatePageRoom` with `page:role-updated` & `page:access-revoked` eviction).
+- `createRealtimeBridge()` hooking REST services (`BlocksService.syncPageContent`/`createBlock`/`updateBlock`/`deleteBlock`, `CollaborationService` comments/share/version restore, and `PagesService.updatePage`) to live Socket.IO room (`page:<pageId>`) and user notification (`user:<userId>`) broadcasts.
+- Frontend `realtime` module (`SocketContext.tsx`, `SocketYjsProvider.ts`, `PresenceAvatars.tsx`, `realtime.types.ts`) integrated into `App.tsx`, `WorkSpaceEditor.tsx` (`@tiptap/extension-collaboration` + `@tiptap/extension-collaboration-caret`, `isChangeOrigin` autosave skip, remote `page:saved` version synchronization), and `PageDetailPage.tsx` (presence badges, live comment/share/metadata cache invalidation, and restore reset handling).
+- Vite `/socket.io` WebSocket proxy (`ws: true`), pinned deduplicated Tiptap `3.35.3` dependency tree, ADR-007, Phase 9 sequence diagram update, Phase 9 `SPEC.md`, completion report, learning guide, and full backend/frontend/2-browser Playwright E2E test suites (`yjsRoom.test.ts`, `realtime.gateway.test.ts`, `RealtimeFlows.test.tsx`, `e2e/realtime.spec.ts`).
+
 ## [0.9.0] - 2026-12-31 — Phase 8: Sharing, Comments, Notifications & Version History
 
 ### Added

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from '../realtime/realtime.types.js';
 import type { Block, Prisma, PrismaClient } from '@prisma/client';
 import {
   ConflictError,
@@ -48,7 +49,10 @@ export function toBlockDto(block: Block): BlockDto {
 }
 
 export class BlocksService {
-  constructor(private readonly getPrisma: () => PrismaClient | null) {}
+  constructor(
+    private readonly getPrisma: () => PrismaClient | null,
+    private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+  ) {}
 
   private requireDb(): PrismaClient {
     const prisma = this.getPrisma();
@@ -56,6 +60,20 @@ export class BlocksService {
       throw new ServiceUnavailableError('Database connection is required');
     }
     return prisma;
+  }
+
+  private broadcastPageSaved(
+    pageId: string,
+    savedByUserId: string,
+    version: number,
+    updatedAt = new Date().toISOString(),
+  ): void {
+    this.realtime.emitPageSaved(pageId, {
+      pageId,
+      version,
+      savedByUserId,
+      updatedAt,
+    });
   }
 
   private async recalculatePageTextAndBumpVersion(
@@ -121,7 +139,7 @@ export class BlocksService {
     const prepared = rawNodes.map((n) => prepareIncomingBlock(n));
     const plainText = extractPlainTextFromNodes(prepared.map((b) => b.node));
 
-    return prisma.$transaction(async (tx) => {
+    const payload = await prisma.$transaction(async (tx) => {
       const page = await tx.page.findFirst({
         where: { id: pageId, workspaceId },
         select: { id: true, title: true, version: true, isArchived: true },
@@ -302,6 +320,10 @@ export class BlocksService {
         document: reconstructedDoc,
       };
     });
+
+    this.broadcastPageSaved(payload.pageId, userId, payload.version, payload.updatedAt);
+
+    return payload;
   }
 
   async createBlock(
@@ -313,7 +335,7 @@ export class BlocksService {
     const prisma = this.requireDb();
     const mapped = prepareIncomingBlock(input.node);
 
-    return prisma.$transaction(async (tx) => {
+    const payload = await prisma.$transaction(async (tx) => {
       const page = await tx.page.findFirst({
         where: { id: pageId, workspaceId },
         select: { id: true, isArchived: true },
@@ -373,6 +395,9 @@ export class BlocksService {
 
       return { block: toBlockDto(created), version };
     });
+
+    this.broadcastPageSaved(pageId, userId, payload.version);
+    return payload;
   }
 
   async updateBlock(
@@ -385,7 +410,7 @@ export class BlocksService {
     const prisma = this.requireDb();
     const mapped = input.node ? prepareIncomingBlock(input.node) : null;
 
-    return prisma.$transaction(async (tx) => {
+    const payload = await prisma.$transaction(async (tx) => {
       const existing = await tx.block.findFirst({
         where: { id: blockId, pageId, page: { workspaceId } },
         include: { page: { select: { isArchived: true } } },
@@ -425,6 +450,9 @@ export class BlocksService {
 
       return { block: toBlockDto(updated), version };
     });
+
+    this.broadcastPageSaved(pageId, userId, payload.version);
+    return payload;
   }
 
   async deleteBlock(
@@ -435,7 +463,7 @@ export class BlocksService {
   ): Promise<{ deletedBlockId: string; version: number }> {
     const prisma = this.requireDb();
 
-    return prisma.$transaction(async (tx) => {
+    const payload = await prisma.$transaction(async (tx) => {
       const existing = await tx.block.findFirst({
         where: { id: blockId, pageId, page: { workspaceId } },
         include: { page: { select: { isArchived: true } } },
@@ -452,5 +480,8 @@ export class BlocksService {
 
       return { deletedBlockId: existing.id, version };
     });
+
+    this.broadcastPageSaved(pageId, userId, payload.version);
+    return payload;
   }
 }
