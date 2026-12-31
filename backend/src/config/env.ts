@@ -9,6 +9,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   CORS_ORIGIN: z.string().url().default('http://localhost:5173'),
+  APP_BASE_URL: z.string().url().default('http://localhost:5173'),
   DATABASE_URL: z.string().min(1).optional(),
   SESSION_SECRET: z
     .string()
@@ -16,6 +17,14 @@ const envSchema = z.object({
     .default('dev-only-session-secret-change-in-production-32chars'),
   SESSION_COOKIE_NAME: z.string().min(1).default('ws_session'),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+  SMTP_FROM: z.string().min(1).default('WorkSpace <no-reply@workspace.local>'),
+  S3_ENDPOINT: z.string().url().optional(),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_BUCKET: z.string().min(1).default('workspace-attachments'),
+  S3_ACCESS_KEY_ID: z.string().min(1).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

@@ -1,9 +1,19 @@
-export {};
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  themePreference: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 declare global {
   namespace Express {
     interface Request {
       requestId?: string;
+      user?: AuthenticatedUser;
+      sessionId?: string;
     }
   }
 }

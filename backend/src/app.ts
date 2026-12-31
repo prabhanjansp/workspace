@@ -1,17 +1,30 @@
+import type { PrismaClient } from '@prisma/client';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { getPrismaClient } from './config/prisma.js';
+import { createRequireAuth } from './middleware/auth.js';
+import { requireOriginCheck } from './middleware/csrf.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { apiRateLimiter } from './middleware/rateLimit.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
+import { createUsersRouter } from './modules/users/users.routes.js';
+import { UsersService } from './modules/users/users.service.js';
+import { createDefaultMailer, type Mailer } from './shared/email/mailer.js';
+import { S3StorageService, type StorageService } from './shared/storage/s3.js';
 
 export interface AppDependencies {
   dbHealthChecker?: DatabaseHealthChecker;
+  getPrisma?: () => PrismaClient | null;
+  mailer?: Mailer;
+  storage?: StorageService;
 }
 
 /**
@@ -20,6 +33,9 @@ export interface AppDependencies {
  */
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
+  const getPrisma = deps.getPrisma ?? getPrismaClient;
+  const mailer = deps.mailer ?? createDefaultMailer();
+  const storage = deps.storage ?? new S3StorageService();
 
   app.disable('x-powered-by');
   app.use(requestIdMiddleware);
@@ -32,10 +48,17 @@ export function createApp(deps: AppDependencies = {}): Express {
   );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
+  app.use(requireOriginCheck);
+
+  const requireAuth = createRequireAuth(getPrisma);
+  const authService = new AuthService(getPrisma, mailer);
+  const usersService = new UsersService(getPrisma, storage);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
   apiV1.use('/health', createHealthRouter(deps.dbHealthChecker));
+  apiV1.use('/auth', createAuthRouter(authService, requireAuth));
+  apiV1.use('/users', createUsersRouter(usersService, requireAuth));
 
   app.use('/api/v1', apiV1);
   app.use(notFoundHandler);
