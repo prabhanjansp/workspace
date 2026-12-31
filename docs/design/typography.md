@@ -1,18 +1,26 @@
-# WorkSpace — Typography Specification
+# WorkSpace — Typography System
 
-## Font Families
-- **UI & Document Sans:** `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`
-- **Editorial Display (Hero / Page Titles optional serif accent):** `'Newsreader', Georgia, serif` (or crisp tight-tracked `Inter` for clean consistency)
-- **Code & Monospace:** `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`
+WorkSpace pairs crisp geometric UI sans-serif typography with clean developer monospace styling across editor blocks, shortcuts, and system telemetry.
 
-## Type Scale
+---
 
-| Role | Size | Line Height | Weight | Tracking |
+## 1. Font Families
+
+- **UI & Primary Reading (`--font-sans`):** `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+- **Code, Shortcuts & Database Metadata (`--font-mono`):** `JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+
+Fonts are loaded via Google Fonts in `frontend/index.html` with `preconnect` hints and graceful system font fallbacks for offline testing and instant first-paint rendering, with `-webkit-font-smoothing: antialiased` enabled globally.
+
+---
+
+## 2. Type Scale
+
+| Token / Class | Size | Line Height | Weight | Usage |
 | :--- | :--- | :--- | :--- | :--- |
-| **Landing Hero H1** | `clamp(2.25rem, 4.5vw, 3.75rem)` | `1.08` | `700` | `-0.03em` |
-| **Section H2** | `clamp(1.625rem, 3vw, 2.25rem)` | `1.18` | `650` | `-0.02em` |
-| **Page Title (Editor)** | `2.25rem` (`36px`) | `1.2` | `700` | `-0.025em` |
-| **Editor H1 / H2 / H3** | `1.875rem` / `1.5rem` / `1.25rem` | `1.28` | `600` | `-0.015em` |
-| **Body (Editor & Prose)** | `1rem` (`16px`) | `1.65` | `400` | `0` |
-| **UI Label / Controls** | `0.875rem` (`14px`) | `1.4` | `500` | `0` |
-| **Meta / Breadcrumbs / Badges** | `0.75rem` (`12px`) | `1.35` | `500` | `0.01em` |
+| `Hero Display` | `48px–54px` | `1.08` | `700` (`-0.025em`) | Landing page hero headline |
+| `H1` | `30px` | `1.25` | `700` (`-0.02em`) | Section headers & workspace page titles |
+| `H2` | `24px` | `1.3` | `600` (`-0.015em`) | Feature section headings & in-app panels |
+| `H3` | `18px` | `1.35` | `600` | Cards, Kanban columns, sidebar headers |
+| `Body UI` | `15px–16px` | `1.65` | `400` | Paragraphs, rich-text block canvas |
+| `Caption / Meta` | `12px–13px` | `1.4` | `500` | Breadcrumbs, timestamps, `.kbd-key` hints |
+| `Code / Shortcut` | `11px–13.5px` | `1.5` | `400–600` | Inline code, fenced code blocks, `.kbd-key`, API routes |

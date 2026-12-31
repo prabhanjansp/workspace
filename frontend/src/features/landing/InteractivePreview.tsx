@@ -92,7 +92,7 @@ export function InteractivePreview() {
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-                    selected ? 'bg-accent text-white' : 'text-ink-secondary hover:text-ink',
+                    selected ? 'bg-accent text-accent-foreground' : 'text-ink-secondary hover:text-ink',
                   )}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
@@ -103,43 +103,55 @@ export function InteractivePreview() {
           </div>
         </div>
 
-        <div className="mt-8 rounded-xl border border-line-subtle bg-canvas p-5 shadow-elevated sm:p-7">
-          {activeTab === 'document' && (
-            <div className="mx-auto max-w-2xl space-y-4">
-              <div className="flex items-center justify-between border-b border-line-subtle pb-3">
-                <h3 className="text-xl font-bold text-ink">Release Launch Checklist</h3>
-                <Badge variant="accent">Block Editor Preview</Badge>
-              </div>
-              <p className="text-sm leading-relaxed text-ink-secondary">
-                Click any checklist item below to test interactive state. In Phase 4–5, Tiptap
-                persists each block cleanly with debounced autosave and optimistic version checks.
-              </p>
-              <div className="space-y-2">
-                {checklist.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => toggleChecklist(item.id)}
-                    className="flex w-full items-center gap-3 rounded-md border border-line-subtle bg-sidebar/50 px-3.5 py-2.5 text-left text-sm transition-colors hover:border-line-strong"
-                  >
-                    <span
-                      className={cn(
-                        'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border',
-                        item.done
-                          ? 'border-accent bg-accent text-white'
-                          : 'border-line-strong bg-canvas',
-                      )}
+        <div className="surface-card mt-8 overflow-hidden shadow-elevated">
+          <div className="artifact-header flex flex-wrap items-center justify-between gap-2 px-5 py-3">
+            <span className="font-mono text-xs font-medium text-ink-secondary">
+              Workspace Sandbox · Interactive Mode
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs text-ink-tertiary">
+              Current view: <strong className="font-semibold text-ink">{activeTab}</strong>
+            </span>
+          </div>
+
+          <div className="p-5 sm:p-7">
+            {activeTab === 'document' && (
+              <div className="mx-auto max-w-2xl space-y-4">
+                <div className="flex items-center justify-between border-b border-line-subtle pb-3">
+                  <h3 className="text-xl font-bold text-ink">Release Launch Checklist</h3>
+                  <Badge variant="accent">
+                    {checklist.filter((item) => item.done).length}/{checklist.length} Done
+                  </Badge>
+                </div>
+                <p className="text-sm leading-relaxed text-ink-secondary">
+                  Click any checklist item below to test interactive state. Tiptap persists every
+                  block with debounced autosave and optimistic version checks.
+                </p>
+                <div className="space-y-2">
+                  {checklist.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => toggleChecklist(item.id)}
+                      className="flex w-full items-center gap-3 rounded-md border border-line-subtle bg-sidebar/50 px-3.5 py-2.5 text-left text-sm transition-colors hover:border-line-strong"
                     >
-                      {item.done && <Check className="h-3 w-3" aria-hidden="true" />}
-                    </span>
-                    <span className={cn(item.done ? 'text-ink-tertiary line-through' : 'text-ink')}>
-                      {item.label}
-                    </span>
-                  </button>
-                ))}
+                      <span
+                        className={cn(
+                          'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded border',
+                          item.done
+                            ? 'border-accent bg-accent text-accent-foreground'
+                            : 'border-line-strong bg-canvas',
+                        )}
+                      >
+                        {item.done && <Check className="h-3 w-3" aria-hidden="true" />}
+                      </span>
+                      <span className={cn(item.done ? 'text-ink-tertiary line-through' : 'text-ink')}>
+                        {item.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
           {activeTab === 'table' && (
             <div>
@@ -246,6 +258,7 @@ export function InteractivePreview() {
               </div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </section>
