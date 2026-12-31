@@ -421,10 +421,33 @@ paths:
       responses:
         '200':
           description: Favorite state toggled
+  /pages/{pageId}/blocks:
+    get:
+      tags: [Blocks]
+      summary: Retrieve ordered blocks and reconstructed Tiptap document JSON (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Page blocks and document JSON retrieved
+        '403':
+          description: Forbidden
+        '404':
+          description: Page not found
+    post:
+      tags: [Blocks]
+      summary: Insert a single validated block into the page (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Block created and page version incremented
+        '400':
+          description: Validation error or page archived
   /pages/{pageId}/content:
     patch:
       tags: [Blocks]
-      summary: Autosave document blocks with optimistic concurrency version (Phase 5)
+      summary: Atomically sync page blocks, extract plainText, and enforce optimistic expectedVersion (EDITOR+)
       security:
         - sessionCookie: []
       parameters:
@@ -436,9 +459,38 @@ paths:
             format: uuid
       responses:
         '200':
-          description: Document saved with incremented version
+          description: Document saved with incremented version and normalized blocks
+        '400':
+          description: Validation error or unsafe URL rejected
         '409':
           description: Stale version conflict detected
+  /blocks/{blockId}:
+    patch:
+      tags: [Blocks]
+      summary: Update an individual block's content or sortOrder (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Block updated
+        '400':
+          description: Validation error
+        '403':
+          description: Forbidden
+        '404':
+          description: Block not found
+    delete:
+      tags: [Blocks]
+      summary: Delete an individual block and recompute plainText (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Block deleted
+        '403':
+          description: Forbidden
+        '404':
+          description: Block not found
 components:
   securitySchemes:
     sessionCookie:

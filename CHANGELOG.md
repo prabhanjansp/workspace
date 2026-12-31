@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-31 — Phase 4: Block-Based Editor (Tiptap)
+
+### Added
+- Backend `blocks` module (`blocks.types.ts`, `blocks.mapper.ts`, `blocks.schema.ts`, `blocks.service.ts`, `blocks.controller.ts`, `blocks.routes.ts`) and `createRequireBlockRole` RBAC middleware.
+- REST endpoints for page content sync & single-block CRUD (`GET /api/v1/pages/:pageId/blocks`, `PATCH /api/v1/pages/:pageId/content`, `POST /api/v1/pages/:pageId/blocks`, `PATCH /api/v1/blocks/:blockId`, `DELETE /api/v1/blocks/:blockId`) plus enriched `GET /api/v1/pages/:pageId` returning ordered `blocks` and reconstructed Tiptap `document` JSON.
+- ProseMirror AST validation & sanitization rejecting unsupported block types, depth overflow, and `javascript:` / `data:` URLs while extracting normalized `plain_text` for PostgreSQL `tsvector` triggers and enforcing optimistic `expectedVersion` (`409 CONFLICT`).
+- Frontend Tiptap v3 (`3.35.3`) editor (`WorkSpaceEditor`, `EditorToolbar`, `InlineSelectionBar`, `SlashCommandMenu`) supporting all 16 block types (Paragraph, Heading 1–3, Bullet List, Numbered List, Checklist, Code Block, Quote, Callout, Divider, Image, Link Card, Table, Toggle Block, Bookmark), `/` slash commands, floating `BubbleMenu`, inline colors/highlights/links, drag-and-drop grip + toolbar block reordering, debounced autosave, `409` conflict recovery, and `VIEWER` read-only mode.
+- Unit tests (`blocksMapper.test.ts`), PostgreSQL Supertest integration tests (`blocks.routes.test.ts`), React component tests (`EditorFlows.test.tsx`), Playwright E2E test (`e2e/editor.spec.ts`), Phase 4 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.4.0] - 2026-12-31 — Phase 3: Page Management & Nested Navigation
 
 ### Added
