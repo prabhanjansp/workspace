@@ -100,6 +100,7 @@ model User {
   activityLogs           ActivityLog[]
   receivedNotifications  Notification[]    @relation("NotificationRecipient")
   triggeredNotifications Notification[]    @relation("NotificationActor")
+  aiUsageLogs            AiUsageLog[]
 
   @@map("users")
 }
@@ -156,6 +157,8 @@ model Workspace {
   databases     Database[]
   activityLogs  ActivityLog[]
   notifications Notification[]
+  pageChunks    PageChunk[]
+  aiUsageLogs   AiUsageLog[]
 
   @@index([ownerId])
   @@map("workspaces")
@@ -229,6 +232,7 @@ model Page {
   versions     PageVersion[]
   permissions  PagePermission[]
   activityLogs ActivityLog[]
+  chunks       PageChunk[]
 
   @@index([workspaceId, parentId, isArchived, sortOrder])
   @@index([workspaceId, isArchived, sortOrder])
@@ -459,4 +463,46 @@ model Notification {
 
   @@index([recipientId, isRead, createdAt(sort: Desc)])
   @@map("notifications")
+}
+
+model PageChunk {
+  id          String   @id @default(uuid()) @db.Uuid
+  workspaceId String   @map("workspace_id") @db.Uuid
+  pageId      String   @map("page_id") @db.Uuid
+  chunkIndex  Int      @map("chunk_index")
+  heading     String?  @db.VarChar(255)
+  content     String
+  tokenCount  Int      @map("token_count")
+  contentHash String   @map("content_hash") @db.Char(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  page      Page      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, chunkIndex])
+  @@index([workspaceId, pageId])
+  @@map("page_chunks")
+}
+
+model AiUsageLog {
+  id               String   @id @default(uuid()) @db.Uuid
+  workspaceId      String   @map("workspace_id") @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  operation        String   @db.VarChar(64)
+  provider         String   @db.VarChar(40)
+  model            String   @db.VarChar(80)
+  promptTokens     Int      @map("prompt_tokens")
+  completionTokens Int      @map("completion_tokens")
+  totalTokens      Int      @map("total_tokens")
+  estimatedCostUsd Float    @default(0) @map("estimated_cost_usd")
+  latencyMs        Int      @default(0) @map("latency_ms")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("ai_usage_logs")
 }

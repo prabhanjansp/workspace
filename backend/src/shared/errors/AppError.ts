@@ -59,6 +59,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class RateLimitError extends AppError {
+  constructor(message = 'Rate limit or quota exceeded') {
+    super(429, 'RATE_LIMITED', message);
+  }
+}
+
 export class ServiceUnavailableError extends AppError {
   constructor(message = 'Service temporarily unavailable') {
     super(503, 'SERVICE_UNAVAILABLE', message);

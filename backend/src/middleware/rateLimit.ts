@@ -59,3 +59,10 @@ export const uploadRateLimiter = createRateLimiter({
   testMax: 1000,
   message: 'Too many upload requests. Please try again shortly.',
 });
+
+export const aiRateLimiter = createRateLimiter({
+  windowMs: 5 * 60 * 1000,
+  max: 40,
+  testMax: 1000,
+  message: 'Too many AI requests. Please wait a moment before trying again.',
+});

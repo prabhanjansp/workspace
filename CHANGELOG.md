@@ -2,6 +2,16 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2027-01-01 — Phase 13: AI Features & `pgvector` Permission-Aware RAG
+
+### Added
+- PostgreSQL `pgvector` schema & migration `20270101000000_add_ai_pgvector` adding `page_chunks` (`vector(384)` + `HNSW vector_cosine_ops` index) and `ai_usage_logs` alongside concurrency-safe runtime bootstrap (`ai.vector.ts`).
+- Modular backend `ai` engine (`ai.chunking.ts`, `ai.embeddings.ts`, `ai.provider.ts`, `ai.schema.ts`, `ai.service.ts`, `ai.controller.ts`, `ai.routes.ts`) implementing pluggable `AiProvider` (`OpenAiCompatibleProvider` when `AI_API_KEY` is configured + deterministic offline NLP/embedding engine), RAG grounding evaluator, `aiRateLimiter`, and `AI_DAILY_TOKEN_LIMIT` quota enforcement (`429 RATE_LIMITED`).
+- Strict SQL-boundary `RESTRICTED` ACL & archived-Trash exclusion inside `pgvector` cosine similarity search and smart parent suggestions so unauthorized private content never reaches prompts or citations.
+- 8 REST endpoints under `/api/v1/workspaces/:workspaceId/ai/*` and `/api/v1/pages/:pageId/ai/*` synced in [docs/api/openapi.yaml](docs/api/openapi.yaml).
+- Frontend AI experience (`AiPageAssistantPanel`, `WorkspaceRagPanel`, `PageCollaborationPanel` AI tab, `PageDetailPage` `AI Assistant`, and `SearchPage` `Ask AI (RAG)` mode) supporting document/meeting summaries, writing drafts with page insertion, checklist task extraction, and one-click parent organization.
+- Comprehensive unit (`aiEngine.test.ts`), PostgreSQL `pgvector` integration (`ai.routes.test.ts`), component (`AiFlows.test.tsx`), and multi-user E2E (`e2e/ai.spec.ts`) suites plus `ADR-011`, Phase 13 `SPEC.md`, completion report, and learning guide.
+
 ## [0.13.0] - 2026-12-31 — Phase 12: Docker, CI/CD & Production Deployment
 
 ### Added

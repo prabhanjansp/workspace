@@ -291,3 +291,42 @@ CREATE TABLE notifications (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX notifications_inbox_idx ON notifications (recipient_id, is_read, created_at DESC);
+
+-- Phase 13: pgvector Extension, Vector Chunks & AI Usage Budgets
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- 18. page_chunks
+CREATE TABLE page_chunks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  page_id UUID NOT NULL REFERENCES pages(id) ON DELETE CASCADE,
+  chunk_index INTEGER NOT NULL,
+  heading VARCHAR(255),
+  content TEXT NOT NULL,
+  token_count INTEGER NOT NULL,
+  content_hash CHAR(64) NOT NULL,
+  embedding vector(384),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT page_chunks_page_chunk_uq UNIQUE (page_id, chunk_index)
+);
+CREATE INDEX page_chunks_ws_page_idx ON page_chunks (workspace_id, page_id);
+CREATE INDEX page_chunks_embedding_hnsw_idx ON page_chunks USING hnsw (embedding vector_cosine_ops);
+
+-- 19. ai_usage_logs
+CREATE TABLE ai_usage_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  operation VARCHAR(64) NOT NULL,
+  provider VARCHAR(40) NOT NULL,
+  model VARCHAR(80) NOT NULL,
+  prompt_tokens INTEGER NOT NULL,
+  completion_tokens INTEGER NOT NULL,
+  total_tokens INTEGER NOT NULL,
+  estimated_cost_usd DOUBLE PRECISION NOT NULL DEFAULT 0,
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX ai_usage_logs_ws_created_idx ON ai_usage_logs (workspace_id, created_at DESC);
+CREATE INDEX ai_usage_logs_user_created_idx ON ai_usage_logs (user_id, created_at DESC);

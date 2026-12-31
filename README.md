@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 12 — Docker, CI/CD & Production Deployment (`v0.13.0`, `PR #29`) & UI Refresh Merged (`PR #27`) · [Project Status](PROJECT_STATUS.md) · [Phase 12 Spec](docs/specifications/phase-12-deployment/SPEC.md) · [Landing UI Spec](docs/specifications/ui-landing-refresh/SPEC.md)
+> **Current Milestone:** Phase 13 — AI Features & `pgvector` RAG (`v1.0.0` Complete Roadmap) · [Project Status](PROJECT_STATUS.md) · [Phase 13 Spec](docs/specifications/phase-13-ai-features/SPEC.md) · [Landing UI Spec](docs/specifications/ui-landing-refresh/SPEC.md)
 
 ---
 
@@ -38,8 +38,8 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 9 (Completed):** Authenticated Socket.IO WebSocket gateway (`HttpOnly` cookie handshake + CSWSH Origin check), room-level `RESTRICTED` ACL enforcement & live revocation, server-coordinated `YjsHub` CRDT merging with single-editor DB seeding lock, collaborative Tiptap editing + remote collaborator cursors (`CollaborationCaret`), `<PresenceAvatars />`, and live push updates for saves, comments, sharing, restores, and notifications.
 - **Phase 10 (Completed):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
 - **Phase 11 (Completed):** `@vitest/coverage-v8` (`npm run test:coverage`), expanded backend unit & PostgreSQL/Socket.IO integration tests (`28` files / `76` tests achieving `85.57%` line coverage across `src/`), frontend guard/recovery/trash component tests (`13` files / `30` tests), and full 10-spec Playwright Chromium E2E suite adding multi-user UI RBAC & `RESTRICTED` page restriction checks (`e2e/permissions.spec.ts`).
-- **Phase 12 (Implemented):** Multi-stage rootless `backend/Dockerfile` (`migrator` + `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + `/api/` & `/socket.io/` proxy), `docker-compose.prod.yml` with Caddy HTTPS profile (`deploy/Caddyfile`), `.env.production.example`, `.dockerignore`, PostgreSQL backup & restore scripts (`scripts/backup-db.sh`, `scripts/restore-db.sh`), automated `docker-ci.yml` live Compose verification, and `release-cd.yml` GHCR publishing.
-- **Phase 13 (Upcoming):** ACL-safe `pgvector` document embeddings, summarization, and natural-language RAG search.
+- **Phase 12 (Completed):** Multi-stage rootless `backend/Dockerfile` (`migrator` + `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + `/api/` & `/socket.io/` proxy), `docker-compose.prod.yml` with Caddy HTTPS profile (`deploy/Caddyfile`), `.env.production.example`, `.dockerignore`, PostgreSQL backup & restore scripts (`scripts/backup-db.sh`, `scripts/restore-db.sh`), automated `docker-ci.yml` live Compose verification, and `release-cd.yml` GHCR publishing.
+- **Phase 13 (Implemented):** Permission-enforced PostgreSQL `pgvector` RAG knowledge search (`page_chunks` HNSW `vector(384)`, `ai_usage_logs` daily token quota), pluggable `AiProvider` (`OpenAiCompatibleProvider` + deterministic fallback), document/meeting-note summarization, AI writing assistant, task extraction with checklist insertion, smart organization, and interactive AI drawers in `PageDetailPage` & `SearchPage`.
 
 ## 4. Technology Stack
 
@@ -62,8 +62,8 @@ flowchart LR
 
 ## 6. Database Overview
 
-18 core normalized relational + `JSONB` tables defined in [docs/database/schema.sql](docs/database/schema.sql) and [backend/prisma/schema.prisma](backend/prisma/schema.prisma):
-`users`, `sessions`, `password_reset_tokens`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`.
+19 core normalized relational + `JSONB` + `pgvector` tables defined in [docs/database/schema.sql](docs/database/schema.sql) and [backend/prisma/schema.prisma](backend/prisma/schema.prisma):
+`users`, `sessions`, `password_reset_tokens`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`, `page_chunks`, `ai_usage_logs`.
 
 - Deep dive: [Database Design](docs/03-database-design.md) · [SQL Examples](docs/database/sql-examples.sql)
 
@@ -169,7 +169,7 @@ Full production container, TLS, CI/CD secrets, hosting costs, and recovery runbo
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10](docs/guides/phase-10-learning-guide.md) · [Phase 11](docs/guides/phase-11-learning-guide.md) · [Phase 12 Learning Guide](docs/guides/phase-12-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10](docs/guides/phase-10-learning-guide.md) · [Phase 11](docs/guides/phase-11-learning-guide.md) · [Phase 12](docs/guides/phase-12-learning-guide.md) · [Phase 13 Learning Guide](docs/guides/phase-13-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -189,8 +189,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 9:** Real-Time Collaboration (`Socket.IO + Yjs`) *(Completed)*
 - **Phase 10:** Security Hardening & Performance Tuning *(Completed)*
 - **Phase 11:** Comprehensive Testing Suite *(Completed)*
-- **Phase 12:** Docker, CI/CD & Production Deployment *(Current)*
-- **Phase 13:** AI Features & `pgvector` RAG *(Upcoming)*
+- **Phase 12:** Docker, CI/CD & Production Deployment *(Completed)*
+- **Phase 13:** AI Features & `pgvector` RAG *(Completed — v1.0.0)*
 
 ## 17. License
 
