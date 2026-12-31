@@ -47,6 +47,9 @@ const DatabaseDetailPage = lazy(() =>
     default: m.DatabaseDetailPage,
   })),
 );
+const SearchPage = lazy(() =>
+  import('../features/search/SearchPage').then((m) => ({ default: m.SearchPage })),
+);
 
 function LazyRoute({ children }: { children: ReactNode }) {
   return (
@@ -165,6 +168,16 @@ const router = createBrowserRouter([
       <LazyRoute>
         <RequireAuth>
           <DatabaseDetailPage />
+        </RequireAuth>
+      </LazyRoute>
+    ),
+  },
+  {
+    path: '/workspace/:workspaceId/search',
+    element: (
+      <LazyRoute>
+        <RequireAuth>
+          <SearchPage />
         </RequireAuth>
       </LazyRoute>
     ),
