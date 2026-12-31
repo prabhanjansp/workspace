@@ -13,6 +13,8 @@ import { apiRateLimiter } from './middleware/rateLimit.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
+import { createBlocksRouter } from './modules/blocks/blocks.routes.js';
+import { BlocksService } from './modules/blocks/blocks.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
 import { createPagesRouter, createWorkspacePagesRouter } from './modules/pages/pages.routes.js';
@@ -62,6 +64,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const usersService = new UsersService(getPrisma, storage);
   const workspacesService = new WorkspacesService(getPrisma, mailer);
   const pagesService = new PagesService(getPrisma);
+  const blocksService = new BlocksService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -73,7 +76,8 @@ export function createApp(deps: AppDependencies = {}): Express {
     createWorkspacePagesRouter(pagesService, requireAuth, getPrisma),
   );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
-  apiV1.use('/pages', createPagesRouter(pagesService, requireAuth, getPrisma));
+  apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
+  apiV1.use('/blocks', createBlocksRouter(blocksService, requireAuth, getPrisma));
   apiV1.use('/invitations', createInvitationsRouter(workspacesService, requireAuth));
 
   app.use('/api/v1', apiV1);

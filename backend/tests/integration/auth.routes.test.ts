@@ -59,6 +59,19 @@ describe('Auth & Users API integration (PostgreSQL)', () => {
     storage,
   });
 
+  async function cleanTestDb() {
+    await prisma.block.deleteMany();
+    await prisma.favorite.deleteMany();
+    await prisma.activityLog.deleteMany();
+    await prisma.page.deleteMany();
+    await prisma.invitation.deleteMany();
+    await prisma.workspaceMember.deleteMany();
+    await prisma.workspace.deleteMany();
+    await prisma.passwordResetToken.deleteMany();
+    await prisma.session.deleteMany();
+    await prisma.user.deleteMany();
+  }
+
   beforeAll(async () => {
     await prisma.$connect();
   });
@@ -66,15 +79,11 @@ describe('Auth & Users API integration (PostgreSQL)', () => {
   beforeEach(async () => {
     mailer.sentEmails = [];
     storage.existingKeys.clear();
-    await prisma.passwordResetToken.deleteMany();
-    await prisma.session.deleteMany();
-    await prisma.user.deleteMany();
+    await cleanTestDb();
   });
 
   afterAll(async () => {
-    await prisma.passwordResetToken.deleteMany();
-    await prisma.session.deleteMany();
-    await prisma.user.deleteMany();
+    await cleanTestDb();
     await prisma.$disconnect();
   });
 
