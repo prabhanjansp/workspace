@@ -1,4 +1,5 @@
-import type { Page, PrismaClient } from '@prisma/client';
+import { type Page, PrismaClient } from '@prisma/client';
+import { canUserAccessPage } from '../../middleware/rbac.js';
 import {
   NotFoundError,
   ServiceUnavailableError,
@@ -52,7 +53,7 @@ export class PagesService {
 
   async listArchivedPages(workspaceId: string, userId: string): Promise<PageSummaryDto[]> {
     const prisma = this.requireDb();
-    const [pages, favorites] = await Promise.all([
+    const [pages, favorites, membership, perms] = await Promise.all([
       prisma.page.findMany({
         where: { workspaceId, isArchived: true },
         orderBy: [{ archivedAt: 'desc' }, { updatedAt: 'desc' }],
@@ -61,16 +62,29 @@ export class PagesService {
         where: { userId, page: { workspaceId } },
         select: { pageId: true },
       }),
+      prisma.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId } },
+        select: { role: true },
+      }),
+      prisma.pagePermission.findMany({
+        where: { userId, page: { workspaceId } },
+        select: { pageId: true },
+      }),
     ]);
 
     const favIds = new Set(favorites.map((f) => f.pageId));
-    return pages.map((p) => this.toSummaryDto(p, favIds));
+    const permittedIds = new Set(perms.map((p) => p.pageId));
+    const role = membership?.role ?? 'VIEWER';
+
+    return pages
+      .filter((p) => canUserAccessPage(p, userId, role, permittedIds))
+      .map((p) => this.toSummaryDto(p, favIds));
   }
 
   async listWorkspacePages(workspaceId: string, userId: string): Promise<WorkspacePagesPayload> {
     const prisma = this.requireDb();
 
-    const [pages, favoriteRows] = await Promise.all([
+    const [pages, favoriteRows, membership, perms] = await Promise.all([
       prisma.page.findMany({
         where: { workspaceId, isArchived: false },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -80,10 +94,22 @@ export class PagesService {
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
         select: { pageId: true },
       }),
+      prisma.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId } },
+        select: { role: true },
+      }),
+      prisma.pagePermission.findMany({
+        where: { userId, page: { workspaceId } },
+        select: { pageId: true },
+      }),
     ]);
 
     const favoriteIds = new Set(favoriteRows.map((f) => f.pageId));
-    const dtos = pages.map((p) => this.toSummaryDto(p, favoriteIds));
+    const permittedIds = new Set(perms.map((p) => p.pageId));
+    const role = membership?.role ?? 'VIEWER';
+
+    const accessiblePages = pages.filter((p) => canUserAccessPage(p, userId, role, permittedIds));
+    const dtos = accessiblePages.map((p) => this.toSummaryDto(p, favoriteIds));
     const byId = new Map(dtos.map((d) => [d.id, d]));
 
     const favorites = favoriteRows
@@ -181,7 +207,7 @@ export class PagesService {
           data: { lastVisitedAt: now },
         });
 
-    const [workspacePages, favoriteRows, pageBlocks] = await Promise.all([
+    const [workspacePages, favoriteRows, pageBlocks, membership, perms] = await Promise.all([
       prisma.page.findMany({
         where: { workspaceId: target.workspaceId, isArchived: false },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -194,9 +220,19 @@ export class PagesService {
         where: { pageId, parentBlockId: null },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
       }),
+      prisma.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId: target.workspaceId, userId } },
+        select: { role: true },
+      }),
+      prisma.pagePermission.findMany({
+        where: { userId, page: { workspaceId: target.workspaceId } },
+        select: { pageId: true },
+      }),
     ]);
 
     const favoriteIds = new Set(favoriteRows.map((f) => f.pageId));
+    const permittedIds = new Set(perms.map((p) => p.pageId));
+    const role = membership?.role ?? 'VIEWER';
     const pageMap = new Map<
       string,
       { id: string; parentId: string | null; title: string; icon: string | null }
@@ -215,7 +251,10 @@ export class PagesService {
 
     const breadcrumbs = buildBreadcrumbs(updatedTarget.id, pageMap);
     const children = workspacePages
-      .filter((p) => p.parentId === updatedTarget.id)
+      .filter(
+        (p) =>
+          p.parentId === updatedTarget.id && canUserAccessPage(p, userId, role, permittedIds),
+      )
       .map((p) => this.toSummaryDto(p, favoriteIds));
 
     return {

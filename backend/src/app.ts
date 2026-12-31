@@ -21,6 +21,14 @@ import { AttachmentsService } from './modules/attachments/attachments.service.js
 import { createBlocksRouter } from './modules/blocks/blocks.routes.js';
 import { BlocksService } from './modules/blocks/blocks.service.js';
 import {
+  createCommentsRouter,
+  createNotificationsRouter,
+  createPageCollaborationRouter,
+  createPublicPagesRouter,
+  createWorkspaceActivityRouter,
+} from './modules/collaboration/collaboration.routes.js';
+import { CollaborationService } from './modules/collaboration/collaboration.service.js';
+import {
   createDatabasePropertiesRouter,
   createDatabaseRowsRouter,
   createDatabasesRouter,
@@ -82,6 +90,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const attachmentsService = new AttachmentsService(getPrisma, storage);
   const databasesService = new DatabasesService(getPrisma);
   const searchService = new SearchService(getPrisma);
+  const collaborationService = new CollaborationService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -104,9 +113,20 @@ export function createApp(deps: AppDependencies = {}): Express {
     '/workspaces/:workspaceId/search',
     createWorkspaceSearchRouter(searchService, requireAuth, getPrisma),
   );
+  apiV1.use(
+    '/workspaces/:workspaceId/activity',
+    createWorkspaceActivityRouter(collaborationService, requireAuth, getPrisma),
+  );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
+  apiV1.use(
+    '/pages/:pageId',
+    createPageCollaborationRouter(collaborationService, requireAuth, getPrisma),
+  );
   apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
   apiV1.use('/blocks', createBlocksRouter(blocksService, requireAuth, getPrisma));
+  apiV1.use('/comments', createCommentsRouter(collaborationService, requireAuth, getPrisma));
+  apiV1.use('/notifications', createNotificationsRouter(collaborationService, requireAuth));
+  apiV1.use('/public/pages', createPublicPagesRouter(collaborationService));
   apiV1.use('/attachments', createAttachmentsRouter(attachmentsService, requireAuth, getPrisma));
   apiV1.use('/databases', createDatabasesRouter(databasesService, requireAuth, getPrisma));
   apiV1.use(

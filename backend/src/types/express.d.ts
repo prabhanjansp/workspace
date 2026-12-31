@@ -24,6 +24,7 @@ declare global {
       databaseId?: string;
       propertyId?: string;
       rowId?: string;
+      commentId?: string;
     }
   }
 }

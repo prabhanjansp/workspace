@@ -1,10 +1,11 @@
-import { ArrowRight, Clock, Database, FilePlus, FolderPlus, Plus, Settings, Star, Users } from 'lucide-react';
+import { Activity, ArrowRight, Clock, Database, FilePlus, FolderPlus, Plus, Settings, Star, Users } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
+import { useWorkspaceActivityQuery } from '../collaboration/useCollaboration';
 import { useWorkspaceDatabasesQuery } from '../databases/useDatabases';
 import { PageIcon } from '../pages/PageIcon';
 import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
@@ -42,6 +43,7 @@ export function WorkspaceDashboardPage() {
 
   const pagesQuery = useWorkspacePagesQuery(resolvedWorkspace?.id);
   const databasesQuery = useWorkspaceDatabasesQuery(resolvedWorkspace?.id);
+  const activityQuery = useWorkspaceActivityQuery(resolvedWorkspace?.id);
   const createPageMutation = useCreatePageMutation(resolvedWorkspace?.id ?? '');
 
   const handleQuickCreatePage = async () => {
@@ -291,6 +293,42 @@ export function WorkspaceDashboardPage() {
                   </Link>
                 </Button>
               </div>
+            </Card>
+
+            {/* Activity Feed Card */}
+            <Card variant="elevated" className="p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Activity className="h-4 w-4 text-accent" aria-hidden="true" />
+                Recent Activity
+              </div>
+              {(activityQuery.data?.length ?? 0) === 0 ? (
+                <p className="mt-3 text-sm text-ink-tertiary">
+                  Edits, shares, comments, and restores will appear here.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {activityQuery.data?.slice(0, 6).map((entry) => (
+                    <li
+                      key={entry.id}
+                      className="flex items-center justify-between gap-3 rounded-md border border-line-subtle bg-canvas px-3 py-2 text-xs"
+                    >
+                      <span className="min-w-0 truncate text-ink">
+                        <strong className="font-medium">
+                          {entry.actor?.displayName ?? 'System'}
+                        </strong>{' '}
+                        · {entry.action.toLowerCase().replace(/_/g, ' ')}
+                        {entry.pageTitle ? ` — "${entry.pageTitle}"` : ''}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-ink-tertiary">
+                        {new Date(entry.createdAt).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
           </>
         )}

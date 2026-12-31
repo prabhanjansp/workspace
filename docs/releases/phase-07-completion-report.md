@@ -1,7 +1,7 @@
 # Phase 7 Completion Report — Full-Text Search & Command Palette
 
 **Release Version:** `0.8.0`  
-**Phase Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)  
+**Phase Status:** Complete & Merged into `develop` (`PR #17`, commit `b196294`)  
 **Completion Date:** 2026-12-31
 
 ---
@@ -50,7 +50,7 @@ Added `HighlightedSnippet`, `CommandPalette`, and `SearchPage`; updated `Workspa
 ## 13 & 14. Pull Request & Merge Information
 - **GitHub Issue:** https://github.com/prabhanjansp/workspace/issues/16
 - **Branch:** `feature/search`
-- **PR:** *Pending branch push & PR creation*
+- **PR:** https://github.com/prabhanjansp/workspace/pull/17 (`b196294` merged into `develop`, 5/5 CI workflows passed)
 
 ## 15 & 16. Known Issues & Technical Debt
 - Database record value matching inspects up to 400 recent rows in service memory using normalized display values (`PERSON` member names & `SELECT` labels); dedicated materialized/indexed FTS vectors on database rows would further accelerate workspaces with tens of thousands of rows.
@@ -63,4 +63,4 @@ Added `HighlightedSnippet`, `CommandPalette`, and `SearchPage`; updated `Workspa
 - [x] PostgreSQL FTS migration, GIN index & weighted trigger implemented
 - [x] All unit, PostgreSQL integration, component, and E2E tests pass (`0` failures)
 - [x] SPEC, API docs, README, CHANGELOG, PROJECT_STATUS, and learning guide updated
-- [ ] GitHub PR opened, CI green, and merged into `develop` *(Next step)*
+- [x] GitHub PR opened, CI green, and merged into `develop` (`PR #17`, commit `b196294`)

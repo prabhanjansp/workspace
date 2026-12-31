@@ -351,6 +351,24 @@ export class WorkspacesService {
         },
       });
 
+      if (target.userId !== actorId) {
+        const ws = await tx.workspace.findUnique({
+          where: { id: workspaceId },
+          select: { name: true },
+        });
+        await tx.notification.create({
+          data: {
+            recipientId: target.userId,
+            workspaceId,
+            actorId,
+            type: 'ROLE_CHANGE',
+            title: `Role updated in "${ws?.name ?? 'Workspace'}"`,
+            body: `Your role changed from ${target.role} to ${nextRole}.`,
+            linkPath: `/workspace/${workspaceId}/settings`,
+          },
+        });
+      }
+
       return member;
     });
 

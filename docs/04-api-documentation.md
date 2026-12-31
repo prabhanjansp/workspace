@@ -75,7 +75,9 @@
 | `DELETE` | `/api/v1/pages/:pageId` | `ADMIN+` | Permanently delete archived page | `200`, `403`, `404` |
 | `POST` | `/api/v1/pages/:pageId/favorite` | `VIEWER+` | Toggle favorite for current user | `200`, `403`, `404` |
 | `GET` | `/api/v1/pages/:pageId/versions` | `VIEWER+` | List document snapshot versions | `200`, `403` |
-| `POST` | `/api/v1/pages/:pageId/versions/:versionId/restore` | `EDITOR+` | Restore historical snapshot | `200`, `403`, `404` |
+| `POST` | `/api/v1/pages/:pageId/versions` | `EDITOR+` | Save manual page version snapshot checkpoint | `201`, `400`, `403` |
+| `GET` | `/api/v1/pages/:pageId/versions/:versionId` | `VIEWER+` | View snapshot content and LCS diff vs current page | `200`, `403`, `404` |
+| `POST` | `/api/v1/pages/:pageId/versions/:versionId/restore` | `EDITOR+` | Backup current state & restore historical snapshot | `200`, `403`, `404` |
 
 ### Blocks & Autosave (Phase 4–5)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
@@ -110,19 +112,26 @@
 | `GET` | `/api/v1/attachments/:attachmentId/download` | `VIEWER+` | Issue short-lived presigned GET URL (`?redirect=true` 302) | `200`, `302`, `400`, `403`, `404` |
 | `DELETE` | `/api/v1/attachments/:attachmentId` | `EDITOR+` | Delete object from S3 & remove DB metadata | `200`, `403`, `404` |
 
-### Search, Comments & Notifications (Phase 7–9)
+### Sharing, Comments, Notifications & Activity (Phase 8–9)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/workspaces/:workspaceId/search` | `VIEWER+` | PostgreSQL `tsvector` + GIN search across pages, databases, rows & members (`q`, `type`, `limit`, `includeArchived`, `recordHistory`) | `200`, `400`, `403` |
 | `GET` | `/api/v1/workspaces/:workspaceId/search/suggestions` | `VIEWER+` | Recent user searches, prefix suggestions, recent pages & active databases | `200`, `400`, `403` |
 | `POST` | `/api/v1/workspaces/:workspaceId/search/history` | `VIEWER+` | Record an explicit search entry in `activity_logs` | `201`, `400`, `403` |
 | `DELETE` | `/api/v1/workspaces/:workspaceId/search/history` | `VIEWER+` | Clear current user's recent searches in workspace | `200`, `403` |
-| `GET` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | List page comments | `200`, `403` |
-| `POST` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | Add page comment / reply | `201`, `400`, `403` |
+| `GET` | `/api/v1/pages/:pageId/share` | `VIEWER+` | Inspect page visibility & collaborator overrides | `200`, `403`, `404` |
+| `PATCH` | `/api/v1/pages/:pageId/share` | `ADMIN+` / Creator | Update visibility (`WORKSPACE`, `RESTRICTED`, `PUBLIC_READ`) | `200`, `400`, `403`, `404` |
+| `POST` | `/api/v1/pages/:pageId/share/members` | `ADMIN+` / Creator | Grant/update per-page member permission & notify user | `200`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/pages/:pageId/share/members/:userId` | `ADMIN+` / Creator | Remove explicit collaborator permission | `200`, `403`, `404` |
+| `GET` | `/api/v1/public/pages/:pageId` | Public | Read `PUBLIC_READ` unarchived snapshot without auth | `200`, `404` |
+| `GET` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | List threaded page comments and replies | `200`, `403` |
+| `POST` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | Add comment / reply & emit `@mention` notifications | `201`, `400`, `403` |
+| `PATCH` | `/api/v1/comments/:commentId` | Author / `EDITOR+` | Edit comment body (author) or resolve thread (`EDITOR+`) | `200`, `400`, `403`, `404` |
 | `DELETE` | `/api/v1/comments/:commentId` | Author or `ADMIN+` | Delete comment | `200`, `403`, `404` |
-| `GET` | `/api/v1/notifications` | Cookie | List paginated user notifications | `200`, `401` |
-| `PATCH` | `/api/v1/notifications/:notificationId/read` | Cookie | Mark notification read | `200`, `401`, `404` |
-| `GET` | `/api/v1/workspaces/:workspaceId/activity` | `VIEWER+` | Workspace audit/activity feed | `200`, `403` |
+| `GET` | `/api/v1/notifications` | Cookie | List user notifications & unread count | `200`, `401` |
+| `PATCH` | `/api/v1/notifications/:notificationId/read` | Cookie | Mark notification read | `200`, `403`, `404` |
+| `POST` | `/api/v1/notifications/read-all` | Cookie | Mark all notifications read | `200`, `401` |
+| `GET` | `/api/v1/workspaces/:workspaceId/activity` | `VIEWER+` | ACL-filtered workspace audit/activity feed | `200`, `403` |
 
 ### AI Assistant (Phase 13)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |

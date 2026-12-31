@@ -29,6 +29,7 @@ import { PageTree } from '../pages/PageTree';
 import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
 import { CreateDatabaseModal } from '../databases/CreateDatabaseModal';
 import { useWorkspaceDatabasesQuery } from '../databases/useDatabases';
+import { NotificationCenter } from '../collaboration/NotificationCenter';
 import { CommandPalette } from '../search/CommandPalette';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
 import type { WorkspaceSummaryDto } from './workspace.api';
@@ -456,6 +457,7 @@ export function WorkspaceShell({
               </Button>
             )}
             {headerActions}
+            <NotificationCenter />
             <ThemeToggle />
             <Button
               type="button"

@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client';
+import { canUserAccessPage } from '../../middleware/rbac.js';
 import { ServiceUnavailableError } from '../../shared/errors/AppError.js';
 import { normalizeStoredCellValue, parsePropertyOptions } from '../databases/databases.validation.js';
 import { ensureFtsInfrastructure } from './search.fts.js';
@@ -55,6 +56,7 @@ export class SearchService {
   private async searchPages(
     prisma: PrismaClient,
     workspaceId: string,
+    userId: string,
     query: string,
     limit: number,
     includeArchived: boolean,
@@ -95,6 +97,21 @@ export class SearchService {
       CROSS JOIN q
       WHERE p.workspace_id = ${workspaceId}::uuid
         AND (${includeArchived}::boolean = true OR p.is_archived = false)
+        AND (
+          p.visibility <> 'RESTRICTED'
+          OR p.created_by_id = ${userId}::uuid
+          OR EXISTS (
+            SELECT 1 FROM workspace_members wm
+            WHERE wm.workspace_id = p.workspace_id
+              AND wm.user_id = ${userId}::uuid
+              AND wm.role = 'OWNER'
+          )
+          OR EXISTS (
+            SELECT 1 FROM page_permissions pp
+            WHERE pp.page_id = p.id
+              AND pp.user_id = ${userId}::uuid
+          )
+        )
         AND (
           COALESCE(
             p.search_vector,
@@ -332,7 +349,7 @@ export class SearchService {
 
     const [pages, databases, records, workspaceHits] = await Promise.all([
       type === 'all' || type === 'pages'
-        ? this.searchPages(prisma, workspaceId, input.q, limit, includeArchived)
+        ? this.searchPages(prisma, workspaceId, userId, input.q, limit, includeArchived)
         : Promise.resolve([]),
       type === 'all' || type === 'databases'
         ? this.searchDatabases(prisma, workspaceId, input.q, limit)
@@ -417,7 +434,7 @@ export class SearchService {
     const prisma = this.requireDb();
     const prefix = input.q.trim().toLowerCase();
 
-    const [historyLogs, pages, databases] = await Promise.all([
+    const [historyLogs, pages, databases, membership, perms] = await Promise.all([
       prisma.activityLog.findMany({
         where: {
           workspaceId,
@@ -433,9 +450,16 @@ export class SearchService {
           isArchived: false,
           ...(prefix ? { title: { contains: prefix, mode: 'insensitive' } } : {}),
         },
-        select: { id: true, title: true, icon: true, updatedAt: true },
+        select: {
+          id: true,
+          title: true,
+          icon: true,
+          visibility: true,
+          createdById: true,
+          updatedAt: true,
+        },
         orderBy: [{ lastVisitedAt: 'desc' }, { updatedAt: 'desc' }],
-        take: 5,
+        take: 15,
       }),
       prisma.database.findMany({
         where: {
@@ -448,7 +472,21 @@ export class SearchService {
         orderBy: { updatedAt: 'desc' },
         take: 5,
       }),
+      prisma.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId } },
+        select: { role: true },
+      }),
+      prisma.pagePermission.findMany({
+        where: { userId, page: { workspaceId } },
+        select: { pageId: true },
+      }),
     ]);
+
+    const role = membership?.role ?? 'VIEWER';
+    const permittedIds = new Set(perms.map((p) => p.pageId));
+    const accessiblePages = pages
+      .filter((p) => canUserAccessPage(p, userId, role, permittedIds))
+      .slice(0, 5);
 
     const seenQueries = new Set<string>();
     const recentSearches: Array<{ query: string; searchedAt: string }> = [];
@@ -473,7 +511,7 @@ export class SearchService {
 
     return {
       recentSearches,
-      suggestedPages: pages.map((p) => ({
+      suggestedPages: accessiblePages.map((p) => ({
         id: p.id,
         title: p.title,
         icon: p.icon,
