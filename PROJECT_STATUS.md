@@ -2,8 +2,8 @@
 
 **Last Updated:** 2026-12-31  
 **Current Version:** `0.1.0`  
-**Current Phase:** Phase 0 — Environment Setup & Project Foundation  
-**Next Milestone:** Phase 1 — Authentication & User Management
+**Current Phase:** Phase 1 — Authentication & User Management (Design & Kickoff)  
+**Next Milestone:** Implement Phase 1 Backend Auth & Users API (`feature/authentication`)
 
 ---
 
@@ -11,8 +11,8 @@
 
 | Phase | Name | Status | Spec Document |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | Environment Setup & Project Foundation | **Local Foundation Verified (PR & Live DB Pending)** | [phase-00 SPEC.md](docs/specifications/phase-00-project-foundation/SPEC.md) |
-| **Phase 1** | Authentication & User Management | Pending | — |
+| **Phase 0** | Environment Setup & Project Foundation | **Completed** (`PR #2`, `PR #3`) | [phase-00 SPEC.md](docs/specifications/phase-00-project-foundation/SPEC.md) |
+| **Phase 1** | Authentication & User Management | **In Progress (Design & Kickoff)** | — |
 | **Phase 2** | Workspace Management & RBAC | Pending | — |
 | **Phase 3** | Page Management & Nested Navigation | Pending | — |
 | **Phase 4** | Block-Based Editor (Tiptap) | Pending | — |
@@ -30,10 +30,10 @@
 
 ## Current Architecture & Recent Changes
 - **Architecture:** Modular monolith (`backend/`) + feature-based SPA (`frontend/`) backed by PostgreSQL 16 + Prisma ORM.
-- **Latest Database Changes:** Initial 17-table relational + `JSONB` schema authored in `backend/prisma/schema.prisma` and `docs/database/schema.sql`.
+- **Latest Database Changes:** Initial PostgreSQL Prisma migration `20261231085435_workspace` applied across all 17 core tables; Docker Compose updated to `cgr.dev/chainguard/minio:latest`.
 - **Latest API Changes:** Implemented `GET /api/v1/health` with standard `{ success, data, message, meta }` envelope and DB readiness check.
 - **Latest UI Changes:** Implemented semantic design tokens (`tokens.css`), reusable UI primitives (`Button`, `Badge`, `Card`, `ThemeToggle`), and the Landing Page featuring the interactive SVG Animated Map Route Visualization.
+- **Last Completed PRs:** PR `#2` (`feature/project-foundation` -> `develop`, `c5b5070`) and PR `#3` (`bugfix/docker-minio-image` -> `develop`, `f8ac240`).
 
 ## Pending Tasks
-1. User completes Phase 0 hands-on exercises and confirms readiness to start Phase 1 (`feature/authentication`).
-2. Start local Docker PostgreSQL + MinIO containers when ready to run DB migrations (`npx prisma migrate dev`).
+1. Teach and implement Phase 1 Authentication & User Management on `feature/authentication` (`users`, `sessions`, `password_reset_tokens`, Argon2id, `HttpOnly` cookies, CSRF protection, Auth & Profile UI).

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Version:** `0.1.0`  
-**Phase Status:** Local Implementation & Verification Passed · Remote GitHub PR & Docker DB Migration Pending
+**Phase Status:** Completed (`PR #2` & `PR #3` Merged into `develop`)
 
 ---
 
@@ -58,11 +58,11 @@ Separated `createApp()` from `server.ts` to enable zero-port-binding unit/Supert
 - Authored complete initial [README.md](../../README.md) covering architecture, stack, folder layout, installation, testing, and roadmap.
 
 ## 13. Pull Request URL & 14. Merge Commit
-- **Local Git Workflow:** Prepared on local branches (`main`, `develop`, `feature/project-foundation`).
-- **Remote GitHub PR / Issue:** *Pending* — no remote GitHub repository is attached in this local environment yet.
+- **PR #2:** https://github.com/prabhanjansp/workspace/pull/2 — Merge commit `c5b5070` (`feature/project-foundation` -> `develop`)
+- **PR #3:** https://github.com/prabhanjansp/workspace/pull/3 — Merge commit `f8ac240` (`bugfix/docker-minio-image` -> `develop`)
 
 ## 15. Known Issues & 16. Outstanding Technical Debt
-- Local Docker daemon was not running during Phase 0 execution, so `docker compose up -d` and `prisma migrate dev` against a live PostgreSQL instance remain pending user setup.
+- Docker infrastructure (`pgvector/pgvector:pg16`, `cgr.dev/chainguard/minio:latest`, `axllent/mailpit:latest`) verified running and initial Prisma migration `20261231085435_workspace` applied.
 - Playwright E2E test suite will be initialized in Phase 1 when interactive registration/login browser flows are implemented.
 - Resolved initial `npm audit` advisories by upgrading `zod` (`^4.6.7`), `vitest` (`^5.1.2`), `jsdom` (`^31.3.0`), and pinning `prisma`/`@prisma/client` (`6.12.0`), achieving 0 reported vulnerabilities.
 
@@ -71,7 +71,7 @@ Separated `createApp()` from `server.ts` to enable zero-port-binding unit/Supert
 - Placing `<button>` inside semantic `<ul><li>` elements preserves both list semantics and accessible button naming for screen readers and Testing Library queries.
 
 ## 18. Next Phase Objectives (Phase 1: Authentication & User Management)
-- Start Docker PostgreSQL & run initial Prisma migration.
+- Add `password_reset_tokens` model/migration if separated from `users` for single-use reset tracking.
 - Implement `users` & `sessions` services/controllers/routes (`/api/v1/auth/register`, `/login`, `/logout`, `/password-reset/*`, `/sessions`, `/users/me`).
 - Build Registration, Login, Forgot Password, and Profile/Sessions UI with React Hook Form + Zod.
 
@@ -79,5 +79,5 @@ Separated `createApp()` from `server.ts` to enable zero-port-binding unit/Supert
 - [x] Blueprint & Phase 0 code implemented
 - [x] TypeScript, ESLint, unit tests, integration tests, and production builds passed
 - [x] Phase 0 `SPEC.md` and completion report generated
-- [ ] Live Docker PostgreSQL migration executed *(Pending Docker startup)*
-- [ ] GitHub remote issue, PR review, and remote CI run *(Pending GitHub remote connection)*
+- [x] Live Docker PostgreSQL migration (`20261231085435_workspace`) executed
+- [x] GitHub remote PR #2 & PR #3 CI checks passed and merged into `develop`
