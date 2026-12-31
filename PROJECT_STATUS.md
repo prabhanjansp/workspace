@@ -2,11 +2,11 @@
 
 **Last Updated:** 2026-12-31
 
-**Current Version:** `0.11.1`
+**Current Version:** `0.12.1`
 
 **Current Milestone:** UI & Landing Page Refresh (`feature/landing-ui-refresh` · Issue `#26`)
 
-**Next Milestone:** Review & merge PR for UI & Landing Page Refresh (alongside Phase 11 `PR #25`), then proceed to **Phase 12 — Docker, CI/CD & Production Deployment**
+**Next Milestone:** Merge UI & Landing Page Refresh (`PR #27`) into `develop`, then advance **Phase 12 — Docker, CI/CD & Production Deployment**
 
 ---
 
@@ -25,8 +25,8 @@
 | **Phase 8** | Sharing, Comments, Notifications & History | **Complete (`PR #19`, `19386d4`)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
 | **Phase 9** | Real-Time Collaboration | **Complete (`PR #21`, `1e541e2`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
 | **Phase 10** | Security Hardening & Performance Tuning | **Complete (`PR #23`, `71be02f`)** | [phase-10 SPEC.md](docs/specifications/phase-10-security-performance/SPEC.md) |
-| **Phase 11** | Comprehensive Testing Suite | **PR Open (`PR #25`, Issue `#24`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
-| **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Ready for PR Review (`#26`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
+| **Phase 11** | Comprehensive Testing Suite | **Complete (`PR #25`, `b364300`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
+| **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Ready for Review (`#26`, `PR #27`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
 | **Phase 13** | AI Features & `pgvector` RAG | Pending | — |
 
@@ -34,8 +34,8 @@
 
 ## Current Architecture & Recent Changes
 - **Design & Frontend Theme:** Replaced cool cobalt-blue chrome with the curated **Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`)** palette, `Inter` & `JetBrains Mono` font stacks, tactile `.surface-card` / `.artifact-header` / `.kbd-key` utilities, and bespoke illustrations (`frontend/public/assets/`).
-- **Landing Experience:** Upgraded `HeroSection`, `AnimatedMapRoute`, `FeatureShowcase`, `InteractivePreview`, `HowItWorksAndFooter`, `AuthLayout`, and `FoundationStatusPage`, eliminating stale `"Phase 0"` copy.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), and PR `#23` (`71be02f`).
+- **Landing Experience & Testing:** Upgraded `HeroSection`, `AnimatedMapRoute`, `FeatureShowcase`, `InteractivePreview`, `HowItWorksAndFooter`, `AuthLayout`, and `FoundationStatusPage`, building atop Phase 11's V8 coverage & multi-browser RBAC E2E baseline (`PR #25`, `b364300`).
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), and PR `#25` (`b364300`).
 
 ## Pending Tasks
-1. Merge **PR #25** (`Phase 11`) and review/merge the **UI & Landing Page Refresh** PR (`#26`) into `develop`, then begin **Phase 12 — Docker, CI/CD & Production Deployment**.
+1. Merge **PR #27** (`feature/landing-ui-refresh` into `develop`) and advance **Phase 12 — Docker, CI/CD & Production Deployment**.

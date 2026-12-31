@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 10 Merged (`v0.11.0`) + UI & Landing Refresh (`v0.11.1`) · [Project Status](PROJECT_STATUS.md) · [Phase 10 Spec](docs/specifications/phase-10-security-performance/SPEC.md) · [Landing UI Spec](docs/specifications/ui-landing-refresh/SPEC.md)
+> **Current Milestone:** Phase 11 Merged (`v0.12.0`) + UI & Landing Refresh (`PR #27`) · [Project Status](PROJECT_STATUS.md) · [Phase 11 Spec](docs/specifications/phase-11-testing/SPEC.md) · [Landing UI Spec](docs/specifications/ui-landing-refresh/SPEC.md)
 
 ---
 
@@ -36,8 +36,9 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 7 (Completed):** PostgreSQL full-text search (`tsvector`, GIN indexes, weighted trigger `A` title > `B` body, `websearch_to_tsquery`, `ts_rank_cd`, XSS-safe highlighted snippets), searching pages, database rows, and workspace members alongside recent searches, suggestions, `/search` view, and global **`Cmd/Ctrl + K`** Command Palette.
 - **Phase 8 (Completed):** Page sharing ACLs (`WORKSPACE` / `RESTRICTED` / `PUBLIC_READ` with `page_permissions` overrides & unauthenticated `/public/pages/:id`), threaded comments & `@mention` alerts, in-app `NotificationCenter` bell, ACL-filtered `ActivityLog` feed, and automatic/manual `page_versions` snapshots with LCS line diffs & one-click atomic restore.
 - **Phase 9 (Completed):** Authenticated Socket.IO WebSocket gateway (`HttpOnly` cookie handshake + CSWSH Origin check), room-level `RESTRICTED` ACL enforcement & live revocation, server-coordinated `YjsHub` CRDT merging with single-editor DB seeding lock, collaborative Tiptap editing + remote collaborator cursors (`CollaborationCaret`), `<PresenceAvatars />`, and live push updates for saves, comments, sharing, restores, and notifications.
-- **Phase 10 (Implemented):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
-- **Phases 11–13 (Upcoming):** Comprehensive coverage/regression expansion, Docker production deployment, and ACL-safe `pgvector` AI features.
+- **Phase 10 (Completed):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
+- **Phase 11 (Implemented):** `@vitest/coverage-v8` (`npm run test:coverage`), expanded backend unit & PostgreSQL/Socket.IO integration tests (`28` files / `76` tests achieving `85.57%` line coverage across `src/`), frontend guard/recovery/trash component tests (`13` files / `30` tests), and full 10-spec Playwright Chromium E2E suite adding multi-user UI RBAC & `RESTRICTED` page restriction checks (`e2e/permissions.spec.ts`).
+- **Phases 12–13 (Upcoming):** Docker production packaging & deployment guide, followed by ACL-safe `pgvector` AI features.
 
 ## 4. Technology Stack
 
@@ -136,6 +137,7 @@ npm run dev:frontend
 npm run typecheck
 npm run lint
 npm run test
+npm run test:coverage
 npm run test:e2e
 ```
 
@@ -157,7 +159,7 @@ Production container and environment guidelines are documented in [Deployment Gu
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10 Learning Guide](docs/guides/phase-10-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10](docs/guides/phase-10-learning-guide.md) · [Phase 11 Learning Guide](docs/guides/phase-11-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -175,8 +177,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 7:** Full-Text Search & Command Palette *(Completed)*
 - **Phase 8:** Sharing, Comments, Notifications & Version History *(Completed)*
 - **Phase 9:** Real-Time Collaboration (`Socket.IO + Yjs`) *(Completed)*
-- **Phase 10:** Security Hardening & Performance Tuning *(Current)*
-- **Phases 11–13:** Comprehensive Testing Suite, Docker/CI Deployment, AI (`pgvector`)
+- **Phase 10:** Security Hardening & Performance Tuning *(Completed)*
+- **Phase 11:** Comprehensive Testing Suite *(Current)*
+- **Phases 12–13:** Docker/CI Deployment, AI (`pgvector`)
 
 ## 17. License
 

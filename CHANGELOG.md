@@ -2,7 +2,7 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
-## [0.11.1] - 2026-12-31 — UI & Landing Page Refresh (`Warm Stone & Terracotta`)
+## [0.12.1] - 2026-12-31 — UI & Landing Page Refresh (`Warm Stone & Terracotta`)
 
 ### Changed
 - Replaced the legacy blue accent palette (`#2F4FDE` / `#5C7CFA`) and cool slate tokens across `frontend/src/styles/tokens.css`, `frontend/src/styles/globals.css`, `Button.tsx`, `Badge.tsx`, `Card.tsx`, `Logo.tsx`, `PageIcon.tsx`, `AuthLayout.tsx`, and `FoundationStatusPage.tsx` with the curated **Warm Stone & Terracotta** design system (`#F7F5F0` / `#C25934` / `#A84826` light, `#111110` / `#1B1917` / `#DE734E` / `#EA8562` dark, `--accent-foreground`, and earthy `#2F6F58` / `#5BB58F` route indicators).
@@ -13,6 +13,16 @@ All notable changes to **WorkSpace** are documented in this file following [Keep
 - Three bespoke editorial visual assets stored in `frontend/public/assets/` and `docs/design/artifacts/` (`hero-studio-illustration.jpg`, `cover-warm-terracotta.jpg`, `collaboration-nodes-visual.jpg`) plus rendered screenshots in `public/screenshots/`.
 - Automated browser visual/interaction verification in `e2e/landing.spec.ts` and updated `LandingPage.test.tsx`.
 - Documentation updates: `ADR-009`, `docs/specifications/ui-landing-refresh/SPEC.md`, `docs/releases/ui-landing-refresh-completion-report.md`, and synchronized `docs/design/` system guides.
+
+## [0.12.0] - 2026-12-31 — Phase 11: Comprehensive Testing Suite
+
+### Added
+- V8 coverage instrumentation via `@vitest/coverage-v8@5.1.2` across `backend`, `frontend`, and root (`npm run test:coverage`).
+- Backend error, infrastructure & schema edge-case unit suite ([errorAndInfra.test.ts](backend/tests/unit/errorAndInfra.test.ts)) lifting `errorHandler.ts` to `100%`, `s3.ts` to `93.54%`, and `mailer.ts` to `87.5%` line coverage.
+- PostgreSQL + live Socket.IO invariant integration suite ([edgeCases.routes.test.ts](backend/tests/integration/edgeCases.routes.test.ts)) verifying sole-`OWNER` deletion/demotion guards, `OWNER` transfer, email-mismatched invite denial, page cycle rejection, block CRUD ordering, archive/restore root-promotion, dynamic `VIEWER -> EDITOR` promotion, and mid-seed failover (raising backend overall coverage to `85.57%` Lines / `87.72%` Functions across `28` files / `76` tests).
+- Frontend coverage expansion suite ([Phase11CoverageFlows.test.tsx](frontend/src/__tests__/Phase11CoverageFlows.test.tsx)) testing `ErrorBoundary`, `RequireAuth`/`RedirectIfAuthenticated`, `ForgotPasswordPage`, `ResetPasswordPage`, `AcceptInvitePage`, `TrashPage`, and Zustand stores (`13` files / `30` tests).
+- Multi-browser RBAC Playwright Chromium E2E test ([permissions.spec.ts](e2e/permissions.spec.ts)) bringing total E2E specs to `10/10` (`VIEWER` read-only enforcement & `RESTRICTED` denial -> explicit share unlock).
+- Updated [docs/10-testing-strategy.md](docs/10-testing-strategy.md), Phase 11 `SPEC.md`, completion report, and learning guide.
 
 ## [0.11.0] - 2026-12-31 — Phase 10: Security Hardening & Performance Tuning
 
