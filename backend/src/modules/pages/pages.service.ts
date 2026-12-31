@@ -4,6 +4,8 @@ import {
   ServiceUnavailableError,
   ValidationError,
 } from '../../shared/errors/AppError.js';
+import { reconstructTiptapDocument } from '../blocks/blocks.mapper.js';
+import { toBlockDto } from '../blocks/blocks.service.js';
 import type { CreatePageInput, UpdatePageInput } from './pages.schema.js';
 import {
   buildBreadcrumbs,
@@ -179,7 +181,7 @@ export class PagesService {
           data: { lastVisitedAt: now },
         });
 
-    const [workspacePages, favoriteRows] = await Promise.all([
+    const [workspacePages, favoriteRows, pageBlocks] = await Promise.all([
       prisma.page.findMany({
         where: { workspaceId: target.workspaceId, isArchived: false },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -187,6 +189,10 @@ export class PagesService {
       prisma.favorite.findMany({
         where: { userId, page: { workspaceId: target.workspaceId } },
         select: { pageId: true },
+      }),
+      prisma.block.findMany({
+        where: { pageId, parentBlockId: null },
+        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
       }),
     ]);
 
@@ -216,6 +222,8 @@ export class PagesService {
       ...this.toSummaryDto(updatedTarget, favoriteIds),
       breadcrumbs,
       children,
+      blocks: pageBlocks.map(toBlockDto),
+      document: reconstructTiptapDocument(pageBlocks),
     };
   }
 

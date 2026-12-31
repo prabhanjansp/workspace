@@ -6,7 +6,10 @@ import {
   fetchArchivedPages,
   fetchPageDetail,
   fetchWorkspacePages,
+  type PageDetailDto,
   restorePage,
+  syncPageContent,
+  type TiptapDocumentJson,
   togglePageFavorite,
   updatePage,
 } from './pages.api';
@@ -111,6 +114,28 @@ export function useToggleFavoriteMutation(workspaceId: string) {
     onSuccess: (_res, pageId) => {
       void queryClient.invalidateQueries({ queryKey: workspacePagesKey(workspaceId) });
       void queryClient.invalidateQueries({ queryKey: pageDetailKey(pageId) });
+    },
+  });
+}
+
+export function useSavePageContentMutation(workspaceId: string, pageId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: { expectedVersion?: number; document: TiptapDocumentJson }) =>
+      syncPageContent(pageId, payload),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<PageDetailDto | undefined>(pageDetailKey(pageId), (prev) =>
+        prev
+          ? {
+              ...prev,
+              version: saved.version,
+              updatedAt: saved.updatedAt,
+              blocks: saved.blocks,
+              document: saved.document,
+            }
+          : prev,
+      );
+      void queryClient.invalidateQueries({ queryKey: workspacePagesKey(workspaceId) });
     },
   });
 }

@@ -1,9 +1,9 @@
 # WorkSpace — Live Project Status
 
 **Last Updated:** 2026-12-31  
-**Current Version:** `0.1.0`  
-**Current Phase:** Phase 3 — Page Management & Nested Navigation (Ready for PR Review & Merge)  
-**Next Milestone:** Phase 4 — Block-Based Editor (`feature/block-editor`)
+**Current Version:** `0.5.0`  
+**Current Phase:** Phase 4 — Block-Based Editor (Tiptap) (Ready for PR Review & Merge)  
+**Next Milestone:** Phase 5 — Autosave Hardening & S3 Attachments (`feature/autosave-attachments`)
 
 ---
 
@@ -14,9 +14,9 @@
 | **Phase 0** | Environment Setup & Project Foundation | **Completed** (`PR #2`, `PR #3`) | [phase-00 SPEC.md](docs/specifications/phase-00-project-foundation/SPEC.md) |
 | **Phase 1** | Authentication & User Management | **Completed** (`PR #5`) | [phase-01 SPEC.md](docs/specifications/phase-01-authentication/SPEC.md) |
 | **Phase 2** | Workspace Management & RBAC | **Completed** (`PR #7`) | [phase-02 SPEC.md](docs/specifications/phase-02-workspace-management/SPEC.md) |
-| **Phase 3** | Page Management & Nested Navigation | **Implemented & Tested (PR Pending)** | [phase-03 SPEC.md](docs/specifications/phase-03-page-management/SPEC.md) |
-| **Phase 4** | Block-Based Editor (Tiptap) | Next | — |
-| **Phase 5** | Autosave, Concurrency & Attachments | Pending | — |
+| **Phase 3** | Page Management & Nested Navigation | **Completed** (`PR #9`) | [phase-03 SPEC.md](docs/specifications/phase-03-page-management/SPEC.md) |
+| **Phase 4** | Block-Based Editor (Tiptap) | **Implemented & Tested (PR Pending)** | [phase-04 SPEC.md](docs/specifications/phase-04-block-editor/SPEC.md) |
+| **Phase 5** | Autosave, Concurrency & Attachments | Next | — |
 | **Phase 6** | Database & Kanban Views | Pending | — |
 | **Phase 7** | Full-Text Search & Command Palette | Pending | — |
 | **Phase 8** | Sharing, Comments, Notifications & History | Pending | — |
@@ -30,11 +30,11 @@
 
 ## Current Architecture & Recent Changes
 - **Architecture:** Modular monolith (`backend/`) + feature-based SPA (`frontend/`) backed by PostgreSQL 16 + Prisma ORM.
-- **Latest Database Changes:** Phase 3 leverages `pages`, `favorites`, and `activity_logs` from initial schema (`0` extra migrations).
-- **Latest API Changes:** Implemented 8 page management endpoints with page RBAC, cycle prevention, breadcrumbs, favorites, and recursive archive/restore.
-- **Latest UI Changes:** Implemented recursive sidebar `PageTree`, `PageDetailPage`, `TrashPage`, breadcrumbs topbar, and recent pages Dashboard cards.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), and PR `#7` (`12a060b`).
+- **Latest Database Changes:** Phase 4 persists ordered Tiptap blocks directly to `blocks`, maintains `pages.plain_text` + `search_vector`, and increments `pages.version` cleanly (`0` additional migrations needed).
+- **Latest API Changes:** Implemented `GET /pages/:pageId/blocks`, `PATCH /pages/:pageId/content`, `POST /pages/:pageId/blocks`, `PATCH /blocks/:blockId`, `DELETE /blocks/:blockId`, and enriched `GET /pages/:pageId`.
+- **Latest UI Changes:** Implemented `WorkSpaceEditor` with Tiptap v3 (`3.35.3`), 16 block types, `/` slash commands, floating `BubbleMenu`, drag-and-drop block reordering, inline formatting, debounced autosave, and `409` conflict recovery inside `PageDetailPage`.
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), and PR `#9` (`2d127df`).
 
 ## Pending Tasks
-1. Push `feature/nested-pages`, open & merge Phase 3 PR (`Closes #8`) after CI checks pass.
-2. Start Phase 4 Block-Based Editor (Tiptap 16 block types & slash commands).
+1. Push `feature/block-editor`, open & merge Phase 4 PR (`Closes #10`) after CI checks pass.
+2. Start Phase 5 Autosave Hardening, Conflict Diff UI & S3 Attachments.

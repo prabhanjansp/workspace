@@ -19,6 +19,7 @@ declare global {
       workspaceId?: string;
       workspaceRole?: WorkspaceRole;
       pageId?: string;
+      blockId?: string;
     }
   }
 }

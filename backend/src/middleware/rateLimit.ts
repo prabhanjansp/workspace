@@ -5,7 +5,7 @@ import type { ApiErrorResponse } from '../shared/types/api.js';
 function createRateLimitResponse(message: string) {
   return rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 300,
+    max: env.NODE_ENV === 'test' ? 5000 : 300,
     standardHeaders: true,
     legacyHeaders: false,
     handler: (req, res) => {

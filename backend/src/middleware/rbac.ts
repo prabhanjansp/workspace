@@ -12,6 +12,29 @@ import { hasMinimumRole } from '../shared/security/permissions.js';
 
 const uuidSchema = z.string().uuid();
 
+async function assertWorkspaceRole(
+  prisma: PrismaClient,
+  workspaceId: string,
+  userId: string,
+  minimumRole: WorkspaceRole,
+  forbiddenMessage: string,
+): Promise<WorkspaceRole> {
+  const membership = await prisma.workspaceMember.findUnique({
+    where: {
+      workspaceId_userId: {
+        workspaceId,
+        userId,
+      },
+    },
+  });
+
+  if (!membership || !hasMinimumRole(membership.role, minimumRole)) {
+    throw new ForbiddenError(forbiddenMessage);
+  }
+
+  return membership.role;
+}
+
 /**
  * Verifies workspace membership and minimum role independently on every protected route.
  * Returns 403 Forbidden for both non-members and under-privileged members so private
@@ -27,8 +50,7 @@ export function createRequireWorkspaceRole(
         throw new UnauthorizedError('Authentication required');
       }
 
-      const rawWorkspaceId = req.params.workspaceId;
-      const parsedId = uuidSchema.safeParse(rawWorkspaceId);
+      const parsedId = uuidSchema.safeParse(req.params.workspaceId);
       if (!parsedId.success) {
         throw new ValidationError('Invalid workspace identifier');
       }
@@ -38,25 +60,16 @@ export function createRequireWorkspaceRole(
         throw new ServiceUnavailableError('Database connection is required');
       }
 
-      const membership = await prisma.workspaceMember.findUnique({
-        where: {
-          workspaceId_userId: {
-            workspaceId: parsedId.data,
-            userId: req.user.id,
-          },
-        },
-      });
-
-      if (!membership) {
-        throw new ForbiddenError('You do not have access to this workspace');
-      }
-
-      if (!hasMinimumRole(membership.role, minimumRole)) {
-        throw new ForbiddenError('Insufficient permissions in this workspace');
-      }
+      const role = await assertWorkspaceRole(
+        prisma,
+        parsedId.data,
+        req.user.id,
+        minimumRole,
+        'You do not have sufficient permissions in this workspace',
+      );
 
       req.workspaceId = parsedId.data;
-      req.workspaceRole = membership.role;
+      req.workspaceRole = role;
       next();
     } catch (error) {
       next(error);
@@ -78,8 +91,7 @@ export function createRequirePageRole(
         throw new UnauthorizedError('Authentication required');
       }
 
-      const rawPageId = req.params.pageId;
-      const parsedId = uuidSchema.safeParse(rawPageId);
+      const parsedId = uuidSchema.safeParse(req.params.pageId);
       if (!parsedId.success) {
         throw new ValidationError('Invalid page identifier');
       }
@@ -98,22 +110,72 @@ export function createRequirePageRole(
         throw new NotFoundError('Page not found');
       }
 
-      const membership = await prisma.workspaceMember.findUnique({
-        where: {
-          workspaceId_userId: {
-            workspaceId: page.workspaceId,
-            userId: req.user.id,
-          },
-        },
-      });
-
-      if (!membership || !hasMinimumRole(membership.role, minimumRole)) {
-        throw new ForbiddenError('You do not have permission to access this page');
-      }
+      const role = await assertWorkspaceRole(
+        prisma,
+        page.workspaceId,
+        req.user.id,
+        minimumRole,
+        'You do not have permission to access this page',
+      );
 
       req.pageId = page.id;
       req.workspaceId = page.workspaceId;
-      req.workspaceRole = membership.role;
+      req.workspaceRole = role;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+/**
+ * Resolves a block -> page -> workspace and enforces caller RBAC on /blocks/:blockId routes.
+ */
+export function createRequireBlockRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError('Authentication required');
+      }
+
+      const parsedId = uuidSchema.safeParse(req.params.blockId);
+      if (!parsedId.success) {
+        throw new ValidationError('Invalid block identifier');
+      }
+
+      const prisma = getPrisma();
+      if (!prisma) {
+        throw new ServiceUnavailableError('Database connection is required');
+      }
+
+      const block = await prisma.block.findUnique({
+        where: { id: parsedId.data },
+        select: {
+          id: true,
+          pageId: true,
+          page: { select: { workspaceId: true } },
+        },
+      });
+
+      if (!block) {
+        throw new NotFoundError('Block not found');
+      }
+
+      const role = await assertWorkspaceRole(
+        prisma,
+        block.page.workspaceId,
+        req.user.id,
+        minimumRole,
+        'You do not have permission to modify this block',
+      );
+
+      req.blockId = block.id;
+      req.pageId = block.pageId;
+      req.workspaceId = block.page.workspaceId;
+      req.workspaceRole = role;
       next();
     } catch (error) {
       next(error);

@@ -68,7 +68,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/workspaces/:workspaceId/pages` | `VIEWER+` | Retrieve workspace page tree, favorites & recent pages (or `?archived=true`) | `200`, `403` |
 | `POST` | `/api/v1/workspaces/:workspaceId/pages` | `EDITOR+` | Create root or nested page | `201`, `400`, `403`, `404` |
-| `GET` | `/api/v1/pages/:pageId` | `VIEWER+` | Get page metadata, breadcrumbs & child subpages | `200`, `403`, `404` |
+| `GET` | `/api/v1/pages/:pageId` | `VIEWER+` | Get page metadata, breadcrumbs, child subpages, `blocks` & `document` JSON | `200`, `403`, `404` |
 | `PATCH` | `/api/v1/pages/:pageId` | `EDITOR+` | Rename, move parent (cycle-safe), reorder, set icon/cover | `200`, `400`, `403`, `404` |
 | `POST` | `/api/v1/pages/:pageId/archive` | `EDITOR+` | Soft-archive page (and descendants) | `200`, `403`, `404` |
 | `POST` | `/api/v1/pages/:pageId/restore` | `EDITOR+` | Restore archived page | `200`, `403`, `404` |
@@ -80,10 +80,11 @@
 ### Blocks & Autosave (Phase 4–5)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `PATCH` | `/api/v1/pages/:pageId/content` | `EDITOR+` | Atomic block sync with `expectedVersion` check | `200`, `400`, `403`, `409` |
-| `POST` | `/api/v1/pages/:pageId/blocks` | `EDITOR+` | Insert single block at position | `201`, `400`, `403` |
-| `PATCH` | `/api/v1/blocks/:blockId` | `EDITOR+` | Update single block content/order | `200`, `400`, `403`, `409` |
-| `DELETE` | `/api/v1/blocks/:blockId` | `EDITOR+` | Delete single block | `200`, `403`, `404` |
+| `GET` | `/api/v1/pages/:pageId/blocks` | `VIEWER+` | List ordered page blocks & reconstructed Tiptap `document` JSON | `200`, `403`, `404` |
+| `PATCH` | `/api/v1/pages/:pageId/content` | `EDITOR+` | Atomic document/block sync, `plainText` update & `expectedVersion` check | `200`, `400`, `403`, `409` |
+| `POST` | `/api/v1/pages/:pageId/blocks` | `EDITOR+` | Insert single validated block (`afterBlockId` / `sortOrder`) | `201`, `400`, `403`, `404` |
+| `PATCH` | `/api/v1/blocks/:blockId` | `EDITOR+` | Update single block content/order (`createRequireBlockRole`) | `200`, `400`, `403`, `404` |
+| `DELETE` | `/api/v1/blocks/:blockId` | `EDITOR+` | Delete single block & bump `page.version` | `200`, `400`, `403`, `404` |
 
 ### Databases, Properties, Rows & Cells (Phase 6)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |

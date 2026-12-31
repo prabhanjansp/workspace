@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 3 — Page Management & Nested Navigation (`v0.4.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 3 Spec](docs/specifications/phase-03-page-management/SPEC.md)
+> **Current Milestone:** Phase 4 — Block-Based Editor (Tiptap) (`v0.5.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 4 Spec](docs/specifications/phase-04-block-editor/SPEC.md)
 
 ---
 
@@ -25,14 +25,14 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 0 (Completed):** Modular Express API (`/api/v1/health`), Zod env validation, centralized error envelope, PostgreSQL & Prisma schema, Design System tokens, reusable UI primitives, and Landing Page with Animated Map Route.
 - **Phase 1 (Completed):** `HttpOnly` cookie session auth (Argon2id), multi-session management & revocation, transactional password reset (Mailpit SMTP in dev), user profile & S3 presigned avatar uploads, CSRF origin checks, Auth/Settings UI, and Playwright E2E tests.
 - **Phase 2 (Completed):** Multi-tenant workspaces (`workspaces`, `workspace_members`, `invitations`, `activity_logs`), backend-enforced RBAC (`OWNER`/`ADMIN`/`EDITOR`/`VIEWER`), email-verified invitations, Workspace Switcher, Members & Settings UI, and full integration + E2E tests.
-- **Phase 3 (Implemented):** Infinite self-referencing `pages` hierarchy, $O(N)$ tree assembly, cycle-safe reparenting, gap-spaced sibling ordering, breadcrumbs, favorites, recent visited/modified lists, recursive Trash archive/restore, and E2E tests.
-- **Phase 4 (Upcoming):** 16-block Tiptap rich-text editor with slash commands, inline formatting, drag-and-drop blocks, and JSON persistence.
-- **Phases 4–6 (Upcoming):** 16-block Tiptap editor, debounced autosave with optimistic `version` locking, S3 presigned attachments, Table & Kanban databases.
+- **Phase 3 (Completed):** Infinite self-referencing `pages` hierarchy, $O(N)$ tree assembly, cycle-safe reparenting, gap-spaced sibling ordering, breadcrumbs, favorites, recent visited/modified lists, recursive Trash archive/restore, and E2E tests.
+- **Phase 4 (Implemented):** Flagship Tiptap rich-text block editor supporting all 16 block types, `/` slash commands, floating `BubbleMenu` inline formatting toolbar (Bold, Italic, Underline, Strike, Inline Code, Text Color, Background Highlight, Safe Links), custom React NodeViews (`Callout`, `Toggle`, `Bookmark`, `LinkCard`, `Image`), drag-and-drop & keyboard block reordering, PostgreSQL `blocks` persistence with `plain_text` indexing, optimistic `expectedVersion` (`409 CONFLICT`), and E2E tests.
+- **Phases 5–6 (Upcoming):** Advanced debounced autosave retries, conflict resolution diff/merge, S3 presigned attachments, Table & Kanban databases.
 - **Phases 7–13 (Upcoming):** PostgreSQL `tsvector` search, comments & version history, Socket.IO + Yjs collaboration, Docker deployment, and ACL-safe `pgvector` AI features.
 
 ## 4. Technology Stack
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Radix UI Slot, React Hook Form, Zod, Zustand, TanStack Query, React Router, Lucide Icons
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Tiptap v3 (ProseMirror), Radix UI Slot, React Hook Form, Zod, Zustand, TanStack Query, React Router, Lucide Icons
 - **Backend:** Node.js, TypeScript, Express, Prisma ORM, Argon2id, Nodemailer, AWS SDK S3 Presigner, Zod, Pino, Helmet, CORS, Express Rate Limit
 - **Database & Infra:** PostgreSQL 16 (`pgvector/pgvector:pg16`), MinIO (`cgr.dev/chainguard/minio`), Mailpit, Docker Compose
 - **Testing & Quality:** Vitest, Supertest, Testing Library, Playwright, ESLint, Prettier, GitHub Actions
@@ -67,12 +67,12 @@ workspace/
 │   │   ├── config/           # Env, Logger, Prisma singleton
 │   │   ├── middleware/       # RequestId, Auth, RBAC, CSRF, Validate, RateLimit, ErrorHandler
 │   │   ├── shared/           # AppError, Crypto, Permissions, Mailer, S3 Storage, Response Envelope
-│   │   └── modules/          # health, auth, users, workspaces, pages
+│   │   └── modules/          # health, auth, users, workspaces, pages, blocks
 │   └── tests/
 ├── frontend/                 # Feature-based React + Vite + Tailwind SPA
 │   └── src/
 │       ├── components/       # UI primitives & common layout utilities
-│       ├── features/         # landing, auth, settings, workspace, pages, system
+│       ├── features/         # landing, auth, settings, workspace, pages, editor, system
 │       ├── stores/           # Zustand UI theme store
 │       └── styles/           # CSS semantic design tokens
 ├── e2e/                      # Playwright full-stack Chromium E2E specs
@@ -148,7 +148,7 @@ Production container and environment guidelines are documented in [Deployment Gu
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3 Learning Guide](docs/guides/phase-03-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4 Learning Guide](docs/guides/phase-04-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -159,9 +159,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 0:** Foundation, Architecture, Design System, Landing Page *(Completed)*
 - **Phase 1:** Authentication & User Management *(Completed)*
 - **Phase 2:** Workspace Management & RBAC *(Completed)*
-- **Phase 3:** Page Management & Nested Navigation *(Current)*
-- **Phase 4:** Block-Based Editor (Tiptap) *(Next)*
-- **Phases 5–13:** Autosave, Databases/Kanban, Search, Sharing/Collaboration, Hardening, Testing, Deployment, AI (`pgvector`)
+- **Phase 3:** Page Management & Nested Navigation *(Completed)*
+- **Phase 4:** Block-Based Editor (Tiptap) *(Current)*
+- **Phases 5–13:** Autosave/Attachments, Databases/Kanban, Search, Sharing/Collaboration, Hardening, Testing, Deployment, AI (`pgvector`)
 
 ## 17. License
 

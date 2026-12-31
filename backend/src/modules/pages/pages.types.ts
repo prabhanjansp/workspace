@@ -1,4 +1,5 @@
 import type { PageVisibility } from '@prisma/client';
+import type { BlockDto, TiptapDocumentJson } from '../blocks/blocks.types.js';
 
 export interface PageSummaryDto {
   id: string;
@@ -31,6 +32,8 @@ export interface PageBreadcrumbDto {
 export interface PageDetailDto extends PageSummaryDto {
   breadcrumbs: PageBreadcrumbDto[];
   children: PageSummaryDto[];
+  blocks: BlockDto[];
+  document: TiptapDocumentJson;
 }
 
 export interface WorkspacePagesPayload {

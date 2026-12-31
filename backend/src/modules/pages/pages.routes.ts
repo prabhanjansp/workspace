@@ -5,6 +5,9 @@ import {
   createRequireWorkspaceRole,
 } from '../../middleware/rbac.js';
 import { validateRequest } from '../../middleware/validate.js';
+import { BlocksController } from '../blocks/blocks.controller.js';
+import { createBlockSchema, syncPageContentSchema } from '../blocks/blocks.schema.js';
+import type { BlocksService } from '../blocks/blocks.service.js';
 import { workspaceIdParamsSchema } from '../workspaces/workspaces.schema.js';
 import { PagesController } from './pages.controller.js';
 import {
@@ -46,11 +49,13 @@ export function createWorkspacePagesRouter(
 
 export function createPagesRouter(
   pagesService: PagesService,
+  blocksService: BlocksService,
   requireAuth: RequestHandler,
   getPrisma: () => PrismaClient | null,
 ): Router {
   const router = Router();
   const controller = new PagesController(pagesService);
+  const blocksController = new BlocksController(blocksService);
 
   const requirePageViewer = createRequirePageRole(getPrisma, 'VIEWER');
   const requirePageEditor = createRequirePageRole(getPrisma, 'EDITOR');
@@ -93,6 +98,24 @@ export function createPagesRouter(
     validateRequest({ params: pageIdParamsSchema }),
     requirePageViewer,
     controller.toggleFavorite,
+  );
+  router.get(
+    '/:pageId/blocks',
+    validateRequest({ params: pageIdParamsSchema }),
+    requirePageViewer,
+    blocksController.getPageBlocks,
+  );
+  router.patch(
+    '/:pageId/content',
+    validateRequest({ params: pageIdParamsSchema, body: syncPageContentSchema }),
+    requirePageEditor,
+    blocksController.syncPageContent,
+  );
+  router.post(
+    '/:pageId/blocks',
+    validateRequest({ params: pageIdParamsSchema, body: createBlockSchema }),
+    requirePageEditor,
+    blocksController.createBlock,
   );
 
   return router;
