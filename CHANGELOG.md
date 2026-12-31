@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-31 — Phase 2: Workspace Management & RBAC
+
+### Added
+- Backend RBAC permission engine (`shared/security/permissions.ts`), `createRequireWorkspaceRole` middleware (`middleware/rbac.ts`), and `workspaces` module (`/api/v1/workspaces/*` and `/api/v1/invitations/:token/accept`) with atomic transactions and `activity_logs` audit events.
+- Email-verified workspace invitations (`SmtpMailer.sendWorkspaceInvitationEmail`) with strict recipient email verification and sole-`OWNER` protection.
+- Frontend `WorkspaceShell`, `CreateWorkspaceModal`, Workspace Switcher, `WorkspaceDashboardPage`, `WorkspaceSettingsPage` (Members, Invitations, Danger Zone), and `AcceptInvitePage` (`/invite/:token`).
+- Unit tests (`permissions.test.ts`), PostgreSQL Supertest integration tests (`workspaces.routes.test.ts`), React component tests (`WorkspaceFlows.test.tsx`), and Playwright E2E test (`e2e/workspaces.spec.ts`).
+- Phase 2 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.2.0] - 2026-12-31 — Phase 1: Authentication & User Management
 
 ### Added
