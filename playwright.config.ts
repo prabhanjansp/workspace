@@ -13,7 +13,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://localhost:5179',
     trace: 'on-first-retry',
   },
   projects: [
@@ -25,21 +25,24 @@ export default defineConfig({
   webServer: [
     {
       command: 'node backend/dist/server.js',
-      url: 'http://localhost:4000/api/v1/health',
-      reuseExistingServer: !process.env.CI,
+      url: 'http://localhost:4100/api/v1/health',
+      reuseExistingServer: false,
       env: {
         NODE_ENV: 'test',
-        PORT: '4000',
+        PORT: '4100',
         DATABASE_URL: TEST_DB_URL,
-        CORS_ORIGIN: 'http://localhost:5173',
-        APP_BASE_URL: 'http://localhost:5173',
+        CORS_ORIGIN: 'http://localhost:5179',
+        APP_BASE_URL: 'http://localhost:5179',
         SESSION_SECRET: 'playwright-e2e-test-session-secret-at-least-32-chars',
       },
     },
     {
-      command: 'npm run preview --workspace=frontend -- --port 5173 --strictPort',
-      url: 'http://localhost:5173',
-      reuseExistingServer: !process.env.CI,
+      command: 'npm run preview --workspace=frontend -- --port 5179 --strictPort',
+      url: 'http://localhost:5179',
+      reuseExistingServer: false,
+      env: {
+        VITE_API_PROXY_TARGET: 'http://localhost:4100',
+      },
     },
   ],
 });
