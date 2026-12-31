@@ -1,4 +1,4 @@
-import type { PrismaClient, WorkspaceRole } from '@prisma/client';
+import type { PageVisibility, PrismaClient, WorkspaceRole } from '@prisma/client';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { z } from 'zod';
 import {
@@ -33,6 +33,89 @@ async function assertWorkspaceRole(
   }
 
   return membership.role;
+}
+
+/**
+ * Pure filter for workspace page trees and search results honoring RESTRICTED page ACLs.
+ */
+export function canUserAccessPage(
+  page: { id: string; visibility: PageVisibility; createdById: string | null },
+  userId: string,
+  workspaceRole: WorkspaceRole,
+  explicitlyPermittedPageIds: ReadonlySet<string>,
+): boolean {
+  if (page.visibility !== 'RESTRICTED') {
+    return true;
+  }
+  if (workspaceRole === 'OWNER' || page.createdById === userId) {
+    return true;
+  }
+  return explicitlyPermittedPageIds.has(page.id);
+}
+
+/**
+ * Evaluates workspace membership paired with optional RESTRICTED page ACL overrides.
+ */
+export async function assertPageRole(
+  prisma: PrismaClient,
+  page: { id: string; workspaceId: string; visibility: PageVisibility; createdById: string | null },
+  userId: string,
+  minimumRole: WorkspaceRole,
+  forbiddenMessage: string,
+): Promise<WorkspaceRole> {
+  const membership = await prisma.workspaceMember.findUnique({
+    where: {
+      workspaceId_userId: {
+        workspaceId: page.workspaceId,
+        userId,
+      },
+    },
+  });
+
+  if (!membership) {
+    throw new ForbiddenError(forbiddenMessage);
+  }
+
+  let effectiveRole: WorkspaceRole = membership.role;
+
+  if (page.visibility === 'RESTRICTED' && membership.role !== 'OWNER') {
+    if (page.createdById === userId) {
+      effectiveRole = hasMinimumRole(membership.role, 'ADMIN') ? membership.role : 'ADMIN';
+    } else {
+      const explicitPerm = await prisma.pagePermission.findUnique({
+        where: {
+          pageId_userId: {
+            pageId: page.id,
+            userId,
+          },
+        },
+        select: { role: true },
+      });
+      if (!explicitPerm) {
+        throw new ForbiddenError('This page is restricted to invited collaborators');
+      }
+      effectiveRole = explicitPerm.role;
+    }
+  } else if (page.visibility !== 'RESTRICTED') {
+    const explicitPerm = await prisma.pagePermission.findUnique({
+      where: {
+        pageId_userId: {
+          pageId: page.id,
+          userId,
+        },
+      },
+      select: { role: true },
+    });
+    if (explicitPerm && hasMinimumRole(explicitPerm.role, effectiveRole)) {
+      effectiveRole = explicitPerm.role;
+    }
+  }
+
+  if (!hasMinimumRole(effectiveRole, minimumRole)) {
+    throw new ForbiddenError(forbiddenMessage);
+  }
+
+  return effectiveRole;
 }
 
 /**
@@ -103,16 +186,16 @@ export function createRequirePageRole(
 
       const page = await prisma.page.findUnique({
         where: { id: parsedId.data },
-        select: { id: true, workspaceId: true },
+        select: { id: true, workspaceId: true, visibility: true, createdById: true },
       });
 
       if (!page) {
         throw new NotFoundError('Page not found');
       }
 
-      const role = await assertWorkspaceRole(
+      const role = await assertPageRole(
         prisma,
-        page.workspaceId,
+        page,
         req.user.id,
         minimumRole,
         'You do not have permission to access this page',
@@ -156,7 +239,9 @@ export function createRequireBlockRole(
         select: {
           id: true,
           pageId: true,
-          page: { select: { workspaceId: true } },
+          page: {
+            select: { id: true, workspaceId: true, visibility: true, createdById: true },
+          },
         },
       });
 
@@ -164,9 +249,9 @@ export function createRequireBlockRole(
         throw new NotFoundError('Block not found');
       }
 
-      const role = await assertWorkspaceRole(
+      const role = await assertPageRole(
         prisma,
-        block.page.workspaceId,
+        block.page,
         req.user.id,
         minimumRole,
         'You do not have permission to modify this block',
@@ -367,4 +452,61 @@ export function createRequireDatabaseRowRole(
       req.databaseId = row.databaseId;
     },
   });
+}
+
+/**
+ * Resolves a comment -> page -> workspace and enforces caller page RBAC.
+ */
+export function createRequireCommentRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError('Authentication required');
+      }
+
+      const parsedId = uuidSchema.safeParse(req.params.commentId);
+      if (!parsedId.success) {
+        throw new ValidationError('Invalid comment identifier');
+      }
+
+      const prisma = getPrisma();
+      if (!prisma) {
+        throw new ServiceUnavailableError('Database connection is required');
+      }
+
+      const comment = await prisma.comment.findUnique({
+        where: { id: parsedId.data },
+        select: {
+          id: true,
+          pageId: true,
+          page: {
+            select: { id: true, workspaceId: true, visibility: true, createdById: true },
+          },
+        },
+      });
+
+      if (!comment) {
+        throw new NotFoundError('Comment not found');
+      }
+
+      const role = await assertPageRole(
+        prisma,
+        comment.page,
+        req.user.id,
+        minimumRole,
+        'You do not have permission to access this comment',
+      );
+
+      req.commentId = comment.id;
+      req.pageId = comment.pageId;
+      req.workspaceId = comment.page.workspaceId;
+      req.workspaceRole = role;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 }

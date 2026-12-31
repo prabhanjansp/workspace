@@ -95,6 +95,8 @@ model User {
   attachments            Attachment[]
   createdDatabaseRows    DatabaseRow[]
   createdPageVersions    PageVersion[]
+  pagePermissions        PagePermission[]  @relation("PagePermissionUser")
+  grantedPagePermissions PagePermission[]  @relation("PagePermissionGranter")
   activityLogs           ActivityLog[]
   receivedNotifications  Notification[]    @relation("NotificationRecipient")
   triggeredNotifications Notification[]    @relation("NotificationActor")
@@ -223,6 +225,7 @@ model Page {
   attachments  Attachment[]
   database     Database?
   versions     PageVersion[]
+  permissions  PagePermission[]
   activityLogs ActivityLog[]
 
   @@index([workspaceId, parentId, isArchived, sortOrder])
@@ -392,6 +395,24 @@ model PageVersion {
   @@unique([pageId, versionNumber])
   @@index([pageId, versionNumber(sort: Desc)])
   @@map("page_versions")
+}
+
+model PagePermission {
+  id          String        @id @default(uuid()) @db.Uuid
+  pageId      String        @map("page_id") @db.Uuid
+  userId      String        @map("user_id") @db.Uuid
+  grantedById String?       @map("granted_by_id") @db.Uuid
+  role        WorkspaceRole @default(VIEWER)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  page      Page  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  user      User  @relation("PagePermissionUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User? @relation("PagePermissionGranter", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@unique([pageId, userId])
+  @@index([userId])
+  @@map("page_permissions")
 }
 
 model ActivityLog {

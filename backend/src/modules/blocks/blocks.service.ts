@@ -124,7 +124,7 @@ export class BlocksService {
     return prisma.$transaction(async (tx) => {
       const page = await tx.page.findFirst({
         where: { id: pageId, workspaceId },
-        select: { id: true, version: true, isArchived: true },
+        select: { id: true, title: true, version: true, isArchived: true },
       });
 
       if (!page) {
@@ -253,7 +253,7 @@ export class BlocksService {
         },
       });
 
-      const [updatedPage, savedRows] = await Promise.all([
+      const [updatedPage, savedRows, latestSnapshot] = await Promise.all([
         tx.page.findUniqueOrThrow({
           where: { id: pageId },
           select: { id: true, version: true, plainText: true, updatedAt: true },
@@ -262,7 +262,36 @@ export class BlocksService {
           where: { pageId, parentBlockId: null },
           orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
         }),
+        tx.pageVersion.findFirst({
+          where: { pageId },
+          orderBy: { versionNumber: 'desc' },
+          select: { versionNumber: true, createdAt: true },
+        }),
       ]);
+
+      const reconstructedDoc = reconstructTiptapDocument(savedRows);
+      const shouldCreateCheckpoint =
+        !latestSnapshot || Date.now() - latestSnapshot.createdAt.getTime() >= 30_000;
+
+      if (shouldCreateCheckpoint) {
+        const snapshotVersion = Math.max(
+          updatedPage.version,
+          (latestSnapshot?.versionNumber ?? 0) + 1,
+        );
+        await tx.pageVersion.create({
+          data: {
+            pageId,
+            versionNumber: snapshotVersion,
+            title: page.title,
+            snapshot: {
+              title: page.title,
+              blocks: reconstructedDoc.content,
+              plainText: updatedPage.plainText,
+            } as unknown as Prisma.InputJsonValue,
+            createdById: userId,
+          },
+        });
+      }
 
       return {
         pageId: updatedPage.id,
@@ -270,7 +299,7 @@ export class BlocksService {
         plainText: updatedPage.plainText,
         updatedAt: updatedPage.updatedAt.toISOString(),
         blocks: savedRows.map(toBlockDto),
-        document: reconstructTiptapDocument(savedRows),
+        document: reconstructedDoc,
       };
     });
   }
