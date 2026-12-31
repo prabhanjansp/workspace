@@ -4,18 +4,28 @@ import {
   type ReactNodeViewProps,
   ReactNodeViewRenderer,
 } from '@tiptap/react';
-import { Image as ImageIcon } from 'lucide-react';
-import { useState } from 'react';
+import { Image as ImageIcon, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Button } from '../../../components/ui/Button';
+import { ApiClientError } from '../../../lib/api-client';
+import {
+  ALLOWED_IMAGE_UPLOAD_MIMES,
+  uploadWorkspaceAttachment,
+} from '../../attachments/attachments.api';
+import { useEditorUploadTarget } from '../EditorUploadContext';
 import { isSafeEditorUrl } from '../editor.utils';
 import { interactiveNodeViewOptions } from './nodeViewHelpers';
 
 function ImageBlockNodeView({ node, editor, updateAttributes }: ReactNodeViewProps) {
+  const uploadTarget = useEditorUploadTarget();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
   const src = typeof node.attrs.src === 'string' ? node.attrs.src : '';
   const alt = typeof node.attrs.alt === 'string' ? node.attrs.alt : '';
   const caption = typeof node.attrs.caption === 'string' ? node.attrs.caption : '';
 
   const [isEditing, setIsEditing] = useState(!src && editor.isEditable);
+  const [isUploading, setIsUploading] = useState(false);
   const [srcDraft, setSrcDraft] = useState(src);
   const [altDraft, setAltDraft] = useState(alt);
   const [captionDraft, setCaptionDraft] = useState(caption);
@@ -36,6 +46,35 @@ function ImageBlockNodeView({ node, editor, updateAttributes }: ReactNodeViewPro
     setIsEditing(false);
   };
 
+  const handleUploadFile = async (file: File | undefined) => {
+    if (!file || !uploadTarget) return;
+    setError(null);
+    setIsUploading(true);
+    try {
+      const { attachment, stableUrl } = await uploadWorkspaceAttachment({
+        workspaceId: uploadTarget.workspaceId,
+        pageId: uploadTarget.pageId,
+        file,
+      });
+      uploadTarget.onAttachmentUploaded?.();
+      updateAttributes({
+        src: stableUrl,
+        alt: altDraft.trim() || attachment.fileName,
+        caption: captionDraft.trim(),
+      });
+      setSrcDraft(stableUrl);
+      setIsEditing(false);
+    } catch (err) {
+      setError(
+        err instanceof ApiClientError
+          ? err.message
+          : 'Unable to upload image to object storage',
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <NodeViewWrapper
       data-type="image"
@@ -45,14 +84,37 @@ function ImageBlockNodeView({ node, editor, updateAttributes }: ReactNodeViewPro
     >
       {isEditing && editor.isEditable ? (
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
               <ImageIcon className="h-3.5 w-3.5" />
-              Embed Image
+              Embed or Upload Image
             </span>
-            <span className="text-[11px] text-ink-tertiary">
-              Direct S3 uploads arrive in Phase 5
-            </span>
+            {uploadTarget && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  aria-label="Upload image file"
+                  accept={ALLOWED_IMAGE_UPLOAD_MIMES.join(',')}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const selected = e.target.files?.[0];
+                    void handleUploadFile(selected);
+                    e.target.value = '';
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  isLoading={isUploading}
+                  onClick={() => fileInputRef.current?.click()}
+                  leftIcon={<Upload className="h-3.5 w-3.5" />}
+                >
+                  Upload image file
+                </Button>
+              </>
+            )}
           </div>
           <input
             aria-label="Image URL"

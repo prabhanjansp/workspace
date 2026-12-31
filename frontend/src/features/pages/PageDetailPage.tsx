@@ -7,6 +7,7 @@ import {
   Star,
   Trash2,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
@@ -15,9 +16,11 @@ import { Card } from '../../components/ui/Card';
 import { ApiClientError } from '../../lib/api-client';
 import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
+import { PageAttachmentsPanel } from '../attachments/PageAttachmentsPanel';
+import { pageAttachmentsKey } from '../attachments/useAttachments';
+import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
-import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
 import type { PageTreeNode, TiptapDocumentJson } from './pages.api';
 import { COVER_PRESETS, PAGE_ICONS, PageIcon } from './PageIcon';
 import {
@@ -64,6 +67,7 @@ function findSiblings(nodes: PageTreeNode[], parentId: string | null): PageTreeN
 export function PageDetailPage() {
   const { workspaceId = '', pageId = '' } = useParams<{ workspaceId: string; pageId: string }>();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const setPageExpanded = useWorkspaceUiStore((s) => s.setPageExpanded);
 
   const { data: workspaces = [] } = useWorkspacesQuery();
@@ -484,6 +488,7 @@ export function PageDetailPage() {
           {/* Block-Based Tiptap Document Editor */}
           <div className="border-t border-line-subtle pt-5">
             <WorkSpaceEditor
+              workspaceId={workspaceId}
               pageId={page.id}
               initialVersion={page.version}
               initialDocument={
@@ -495,8 +500,21 @@ export function PageDetailPage() {
               canEdit={canEdit && !page.isArchived}
               onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
               onReloadLatest={() => void pageQuery.refetch()}
+              onAttachmentUploaded={() => {
+                void queryClient.invalidateQueries({
+                  queryKey: pageAttachmentsKey(workspaceId, pageId),
+                });
+              }}
             />
           </div>
+
+          {!page.isArchived && (
+            <PageAttachmentsPanel
+              workspaceId={workspaceId}
+              pageId={page.id}
+              canEdit={canEdit}
+            />
+          )}
         </div>
       )}
     </WorkspaceShell>

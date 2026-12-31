@@ -491,6 +491,61 @@ paths:
           description: Forbidden
         '404':
           description: Block not found
+  /workspaces/{workspaceId}/attachments:
+    get:
+      tags: [Attachments]
+      summary: List verified READY attachments in workspace (optional pageId filter, VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachments list retrieved
+        '403':
+          description: Forbidden
+  /workspaces/{workspaceId}/attachments/presign:
+    post:
+      tags: [Attachments]
+      summary: Validate file MIME/size and generate presigned S3 PUT URL (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: PENDING attachment created with presigned PUT URL
+        '400':
+          description: Disallowed MIME or size limit exceeded
+        '503':
+          description: Object storage unconfigured
+  /attachments/{attachmentId}/confirm:
+    post:
+      tags: [Attachments]
+      summary: Verify S3 object existence and promote attachment status to READY (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachment confirmed READY
+        '400':
+          description: Object missing from storage
+  /attachments/{attachmentId}/download:
+    get:
+      tags: [Attachments]
+      summary: Generate short-lived presigned S3 GET URL or 302 redirect (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Presigned download URL payload returned
+        '302':
+          description: Redirected to presigned S3 object URL when redirect=true
+  /attachments/{attachmentId}:
+    delete:
+      tags: [Attachments]
+      summary: Delete object from S3 storage and remove attachment metadata (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Attachment deleted
 components:
   securitySchemes:
     sessionCookie:

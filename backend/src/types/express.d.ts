@@ -20,6 +20,7 @@ declare global {
       workspaceRole?: WorkspaceRole;
       pageId?: string;
       blockId?: string;
+      attachmentId?: string;
     }
   }
 }

@@ -45,6 +45,10 @@ class StubStorageService implements StorageService {
   async verifyObjectExists(objectKey: string): Promise<boolean> {
     return this.existingKeys.has(objectKey);
   }
+
+  async deleteObject(objectKey: string): Promise<void> {
+    this.existingKeys.delete(objectKey);
+  }
 }
 
 describe('Auth & Users API integration (PostgreSQL)', () => {
@@ -60,6 +64,7 @@ describe('Auth & Users API integration (PostgreSQL)', () => {
   });
 
   async function cleanTestDb() {
+    await prisma.attachment.deleteMany();
     await prisma.block.deleteMany();
     await prisma.favorite.deleteMany();
     await prisma.activityLog.deleteMany();

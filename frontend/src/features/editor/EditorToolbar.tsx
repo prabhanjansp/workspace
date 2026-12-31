@@ -22,12 +22,20 @@ import {
 } from './editor.utils';
 import { InlineFormattingControls } from './InlineSelectionBar';
 
-export type EditorSaveState = 'saved' | 'dirty' | 'saving' | 'conflict' | 'error';
+export type EditorSaveState =
+  | 'saved'
+  | 'dirty'
+  | 'saving'
+  | 'retrying'
+  | 'conflict'
+  | 'error';
 
 interface EditorToolbarProps {
   editor: Editor;
   version: number;
   saveState: EditorSaveState;
+  retryAttempt?: number;
+  maxRetries?: number;
   onSaveNow: () => void;
 }
 
@@ -47,6 +55,8 @@ export function EditorToolbar({
   editor,
   version,
   saveState,
+  retryAttempt = 0,
+  maxRetries = 3,
   onSaveNow,
 }: EditorToolbarProps) {
   const [showInsertMenu, setShowInsertMenu] = useState(false);
@@ -234,6 +244,11 @@ export function EditorToolbar({
           {saveState === 'saving' && (
             <Badge variant="accent" data-testid="save-status">
               Saving...
+            </Badge>
+          )}
+          {saveState === 'retrying' && (
+            <Badge variant="warning" data-testid="save-status">
+              Retrying ({retryAttempt}/{maxRetries})...
             </Badge>
           )}
           {saveState === 'conflict' && (

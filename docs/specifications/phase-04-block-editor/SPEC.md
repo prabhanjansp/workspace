@@ -3,7 +3,7 @@
 **Phase Number:** 4  
 **Phase Name:** Block-Based Editor (Tiptap)  
 **Version:** `0.5.0`  
-**Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)  
+**Status:** Completed (`PR #11` Merged)  
 **GitHub Issue:** [#10](https://github.com/prabhanjansp/workspace/issues/10)  
 **Branch:** `feature/block-editor`
 
@@ -149,7 +149,7 @@ Documented in [docs/guides/phase-04-learning-guide.md](../../guides/phase-04-lea
 - [x] Slash commands (`/`), inline formatting (`BubbleMenu` + toolbar), drag-and-drop & keyboard block reordering
 - [x] Optimistic concurrency (`expectedVersion` -> `409`) and URL/RBAC security enforcement
 - [x] Unit, PostgreSQL integration, React component, Playwright E2E, typecheck, lint, `npm audit`, and build checks passed
-- [ ] GitHub PR review, CI checks, and merge into `develop` *(Pending push & PR merge)*
+- [x] GitHub PR `#11` reviewed, all 5 CI checks passed, and merged into `develop` (`d01a550`)
 
 ---
 
@@ -157,5 +157,7 @@ Documented in [docs/guides/phase-04-learning-guide.md](../../guides/phase-04-lea
 
 - **Version:** `0.5.0`
 - **Branch:** `feature/block-editor`
+- **Pull Request:** [#11](https://github.com/prabhanjansp/workspace/pull/11)
+- **Merge Commit:** `d01a550`
 - **Related Issue:** `#10`
-- **Target Date:** 2026-12-31
+- **Release Date:** 2026-12-31

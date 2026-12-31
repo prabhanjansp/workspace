@@ -121,8 +121,16 @@ export function useToggleFavoriteMutation(workspaceId: string) {
 export function useSavePageContentMutation(workspaceId: string, pageId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload: { expectedVersion?: number; document: TiptapDocumentJson }) =>
-      syncPageContent(pageId, payload),
+    mutationFn: (payload: {
+      expectedVersion?: number;
+      document: TiptapDocumentJson;
+      signal?: AbortSignal;
+    }) =>
+      syncPageContent(
+        pageId,
+        { expectedVersion: payload.expectedVersion, document: payload.document },
+        { signal: payload.signal },
+      ),
     onSuccess: (saved) => {
       queryClient.setQueryData<PageDetailDto | undefined>(pageDetailKey(pageId), (prev) =>
         prev

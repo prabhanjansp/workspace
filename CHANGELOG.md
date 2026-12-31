@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-31 — Phase 5: Autosave Hardening & S3 Attachments
+
+### Added
+- Autosave controller hardening in `WorkSpaceEditor` & `EditorToolbar`: `800ms` debounce paired with `3000ms` `maxWait`, single-flight serialization with follow-up queueing, `AbortController` request cancellation (`Ctrl/Cmd+S` supersede, page switch, unmount), bounded exponential retry backoff on transient errors, and `beforeunload` + React Router `useBlocker` (`UnsavedChangesPrompt`) navigation protection.
+- Backend `attachments` module (`attachments.schema.ts`, `attachments.service.ts`, `attachments.controller.ts`, `attachments.routes.ts`), `createRequireAttachmentRole` RBAC middleware, and `S3StorageService.deleteObject`.
+- REST endpoints (`GET /workspaces/:id/attachments`, `POST /workspaces/:id/attachments/presign`, `POST /attachments/:id/confirm`, `GET /attachments/:id/download`, `DELETE /attachments/:id`) enforcing strict MIME allowlist (excluding SVG/HTML XSS vectors), 25 MB limit, filename sanitization, and workspace RBAC.
+- Frontend `PageAttachmentsPanel` and direct image file uploads inside `ImageBlockNode` via `EditorUploadContext`.
+- Tests (`attachments.schema.test.ts`, `attachments.routes.test.ts`, `AutosaveFlows.test.tsx`, `AttachmentsFlows.test.tsx`, `e2e/autosave-navigation.spec.ts`), Phase 5 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.5.0] - 2026-12-31 — Phase 4: Block-Based Editor (Tiptap)
 
 ### Added

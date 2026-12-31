@@ -1,5 +1,6 @@
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
@@ -15,6 +16,7 @@ export interface StorageService {
   createPresignedPutUrl(objectKey: string, contentType: string): Promise<string>;
   createPresignedGetUrl(objectKey: string): Promise<string>;
   verifyObjectExists(objectKey: string): Promise<boolean>;
+  deleteObject(objectKey: string): Promise<void>;
 }
 
 export class S3StorageService implements StorageService {
@@ -92,5 +94,10 @@ export class S3StorageService implements StorageService {
     } catch {
       return false;
     }
+  }
+
+  async deleteObject(objectKey: string): Promise<void> {
+    const client = this.getClient();
+    await client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: objectKey }));
   }
 }

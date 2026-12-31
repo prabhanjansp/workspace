@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Version:** `0.5.0`  
-**Phase Status:** Local Implementation & All Automated Tests Passed (GitHub PR Review & Merge Pending)
+**Phase Status:** Completed (`PR #11` Merged into `develop`)
 
 ---
 
@@ -46,7 +46,8 @@ Delivered WorkSpace's flagship Notion-inspired rich-text block editor powered by
 
 ## 13. Pull Request URL & 14. Merge Commit
 - **GitHub Issue:** https://github.com/prabhanjansp/workspace/issues/10
-- **PR:** *Pending branch push & PR creation*
+- **PR:** https://github.com/prabhanjansp/workspace/pull/11
+- **Merge Commit:** `d01a550`
 
 ## 15. Known Issues & 16. Technical Debt
 - Direct local image file binary upload to MinIO S3 (`attachments` presigned PUT/GET) is scoped to Phase 5 alongside retry backoff and advanced conflict diffing; Image blocks currently accept validated external/relative image URLs.
@@ -63,4 +64,4 @@ Delivered WorkSpace's flagship Notion-inspired rich-text block editor powered by
 - [x] Unit, PostgreSQL integration, React component, and Playwright E2E tests passed
 - [x] TypeScript, ESLint, `npm audit`, and production build passed
 - [x] Phase 4 `SPEC.md`, `README.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, OpenAPI updated
-- [ ] GitHub PR opened, CI green, and merged into `develop` *(Next step)*
+- [x] GitHub PR `#11` opened, all 5 CI checks passed, and merged into `develop` (`d01a550`)

@@ -171,9 +171,11 @@ export async function togglePageFavorite(pageId: string): Promise<{ isFavorite: 
 export async function syncPageContent(
   pageId: string,
   payload: { expectedVersion?: number; document: TiptapDocumentJson },
+  options?: { signal?: AbortSignal },
 ): Promise<PageContentPayload> {
   return apiFetch<PageContentPayload>(`/pages/${pageId}/content`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
+    signal: options?.signal,
   });
 }
