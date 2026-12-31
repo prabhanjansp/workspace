@@ -13,6 +13,7 @@ import { Button } from '../../components/ui/Button';
 import { ApiClientError } from '../../lib/api-client';
 import type { TiptapDocumentJson } from '../pages/pages.api';
 import { EditorToolbar, type EditorSaveState } from './EditorToolbar';
+import { EditorUploadProvider } from './EditorUploadContext';
 import {
   isSafeEditorUrl,
   moveTopLevelBlock,
@@ -24,8 +25,12 @@ import { ImageBlockNode } from './extensions/ImageBlockNode';
 import { SlashCommandsExtension } from './extensions/SlashCommands';
 import { ToggleNode } from './extensions/ToggleNode';
 import { InlineFormattingControls } from './InlineSelectionBar';
+import { UnsavedChangesPrompt } from './UnsavedChangesPrompt';
+
+const DEFAULT_RETRY_DELAYS_MS = [1000, 2000, 4000];
 
 interface WorkSpaceEditorProps {
+  workspaceId?: string;
   pageId: string;
   initialVersion: number;
   initialDocument: TiptapDocumentJson;
@@ -33,8 +38,13 @@ interface WorkSpaceEditorProps {
   onSaveDocument: (payload: {
     expectedVersion: number;
     document: TiptapDocumentJson;
+    signal?: AbortSignal;
   }) => Promise<{ version: number; document: TiptapDocumentJson }>;
   onReloadLatest: () => void;
+  onAttachmentUploaded?: () => void;
+  debounceMs?: number;
+  maxWaitMs?: number;
+  retryDelaysMs?: number[];
 }
 
 const DEFAULT_EMPTY_DOC: TiptapDocumentJson = {
@@ -43,31 +53,51 @@ const DEFAULT_EMPTY_DOC: TiptapDocumentJson = {
 };
 
 export function WorkSpaceEditor({
+  workspaceId,
   pageId,
   initialVersion,
   initialDocument,
   canEdit,
   onSaveDocument,
   onReloadLatest,
+  onAttachmentUploaded,
+  debounceMs = 800,
+  maxWaitMs = 3000,
+  retryDelaysMs = DEFAULT_RETRY_DELAYS_MS,
 }: WorkSpaceEditorProps) {
   const versionRef = useRef<number>(initialVersion);
   const loadedPageIdRef = useRef<string>(pageId);
-  const autosaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const maxWaitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const inFlightRef = useRef<boolean>(false);
+  const queuedFollowUpRef = useRef<boolean>(false);
+  const dirtySinceSaveStartRef = useRef<boolean>(false);
   const editorWrapperRef = useRef<HTMLDivElement | null>(null);
   const draggingBlockIdxRef = useRef<number | null>(null);
 
   const [displayVersion, setDisplayVersion] = useState(initialVersion);
   const [saveState, setSaveState] = useState<EditorSaveState>('saved');
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [hoveredBlockIndex, setHoveredBlockIndex] = useState<number | null>(null);
   const [gripTopOffset, setGripTopOffset] = useState<number>(0);
 
-  const clearAutosaveTimer = () => {
-    if (autosaveTimerRef.current) {
-      clearTimeout(autosaveTimerRef.current);
-      autosaveTimerRef.current = null;
+  const clearScheduledTimers = useCallback(() => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = null;
     }
-  };
+    if (maxWaitTimerRef.current) {
+      clearTimeout(maxWaitTimerRef.current);
+      maxWaitTimerRef.current = null;
+    }
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+  }, []);
 
   const extensions = useMemo(
     () => [
@@ -115,52 +145,134 @@ export function WorkSpaceEditor({
     [],
   );
 
-  const performSave = useCallback(async () => {
-    if (!editor || !canEdit) return;
-    clearAutosaveTimer();
+  const performSave = useCallback(
+    async (mode: 'auto' | 'manual' = 'manual', currentRetryIndex = 0): Promise<boolean> => {
+      if (!editor || editor.isDestroyed || !canEdit) return true;
+      clearScheduledTimers();
 
-    const json = editor.getJSON() as TiptapDocumentJson;
-    setSaveState('saving');
-    setErrorBanner(null);
+      if (inFlightRef.current) {
+        if (mode === 'auto') {
+          queuedFollowUpRef.current = true;
+          return false;
+        }
+        // Manual Save / Cmd+S supersedes stalled network save using AbortController
+        abortControllerRef.current?.abort();
+      }
 
-    try {
-      const saved = await onSaveDocument({
-        expectedVersion: versionRef.current,
-        document: json,
-      });
-      versionRef.current = saved.version;
-      setDisplayVersion(saved.version);
-      setSaveState('saved');
-    } catch (error) {
-      if (error instanceof ApiClientError && error.status === 409) {
-        setSaveState('conflict');
-        setErrorBanner(
-          'This page was updated elsewhere. Reload the latest version before saving new changes.',
-        );
-      } else {
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      inFlightRef.current = true;
+      queuedFollowUpRef.current = false;
+      dirtySinceSaveStartRef.current = false;
+
+      const snapshotVersion = versionRef.current;
+      const json = editor.getJSON() as TiptapDocumentJson;
+
+      setSaveState('saving');
+      setErrorBanner(null);
+
+      try {
+        const saved = await onSaveDocument({
+          expectedVersion: snapshotVersion,
+          document: json,
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) {
+          return false;
+        }
+
+        versionRef.current = saved.version;
+        setDisplayVersion(saved.version);
+        setRetryAttempt(0);
+
+        if (dirtySinceSaveStartRef.current || queuedFollowUpRef.current) {
+          setSaveState('dirty');
+          queueMicrotask(() => {
+            void performSave('auto', 0);
+          });
+          return false;
+        }
+
+        setSaveState('saved');
+        return true;
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          (error instanceof DOMException && error.name === 'AbortError') ||
+          (error instanceof Error && error.name === 'AbortError')
+        ) {
+          return false;
+        }
+
+        if (error instanceof ApiClientError && error.status === 409) {
+          setRetryAttempt(0);
+          setSaveState('conflict');
+          setErrorBanner(
+            'This page was updated elsewhere. Reload the latest version before saving new changes.',
+          );
+          return false;
+        }
+
+        const isNonRetryableClientError =
+          error instanceof ApiClientError && error.status >= 400 && error.status < 500;
+
+        if (!isNonRetryableClientError && currentRetryIndex < retryDelaysMs.length) {
+          const nextAttempt = currentRetryIndex + 1;
+          const delay = retryDelaysMs[currentRetryIndex] ?? 1000;
+          setRetryAttempt(nextAttempt);
+          setSaveState('retrying');
+          setErrorBanner(
+            `Temporary save issue. Retrying automatically (attempt ${nextAttempt}/${retryDelaysMs.length})...`,
+          );
+          retryTimerRef.current = setTimeout(() => {
+            void performSave('auto', nextAttempt);
+          }, delay);
+          return false;
+        }
+
         setSaveState('error');
         setErrorBanner(error instanceof Error ? error.message : 'Unable to save page content');
+        return false;
+      } finally {
+        if (abortControllerRef.current === controller) {
+          inFlightRef.current = false;
+        }
       }
-    }
-  }, [canEdit, editor, onSaveDocument]);
+    },
+    [canEdit, clearScheduledTimers, editor, onSaveDocument, retryDelaysMs],
+  );
 
   // Reset editor content only when navigating to a different page
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
-    clearAutosaveTimer();
+    clearScheduledTimers();
+    abortControllerRef.current?.abort();
+    inFlightRef.current = false;
+    queuedFollowUpRef.current = false;
+    dirtySinceSaveStartRef.current = false;
 
     if (loadedPageIdRef.current !== pageId) {
       loadedPageIdRef.current = pageId;
       versionRef.current = initialVersion;
       setDisplayVersion(initialVersion);
       setSaveState('saved');
+      setRetryAttempt(0);
       setErrorBanner(null);
       editor.commands.setContent(
         initialDocument?.content?.length ? initialDocument : DEFAULT_EMPTY_DOC,
         { emitUpdate: false },
       );
     }
-  }, [editor, initialDocument, initialVersion, pageId]);
+  }, [clearScheduledTimers, editor, initialDocument, initialVersion, pageId]);
+
+  // Abort pending timers/requests on component unmount cleanly
+  useEffect(() => {
+    return () => {
+      clearScheduledTimers();
+      abortControllerRef.current?.abort();
+    };
+  }, [clearScheduledTimers]);
 
   // Sync permission toggle without resetting unsaved edits unnecessarily
   useEffect(() => {
@@ -169,32 +281,61 @@ export function WorkSpaceEditor({
     }
   }, [canEdit, editor]);
 
-  // Track edits -> mark dirty + schedule debounced save
+  // Track edits -> mark dirty + schedule debounced save with maxWait cap
   useEffect(() => {
     if (!editor || !canEdit) return;
 
     const onUpdate = () => {
+      dirtySinceSaveStartRef.current = true;
       setSaveState('dirty');
+      setRetryAttempt(0);
       setErrorBanner(null);
-      clearAutosaveTimer();
-      autosaveTimerRef.current = setTimeout(() => {
-        void performSave();
-      }, 1200);
+
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+
+      debounceTimerRef.current = setTimeout(() => {
+        void performSave('auto', 0);
+      }, debounceMs);
+
+      if (!maxWaitTimerRef.current) {
+        maxWaitTimerRef.current = setTimeout(() => {
+          void performSave('auto', 0);
+        }, maxWaitMs);
+      }
     };
 
     editor.on('update', onUpdate);
     return () => {
       editor.off('update', onUpdate);
-      clearAutosaveTimer();
     };
-  }, [canEdit, editor, performSave]);
+  }, [canEdit, debounceMs, editor, maxWaitMs, performSave]);
+
+  // Browser tab / close navigation protection when unsaved changes exist
+  const hasUnsavedChanges = canEdit && saveState !== 'saved';
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   // Cmd/Ctrl+S immediate save shortcut inside editor container
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
-        void performSave();
+        void performSave('manual', 0);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -234,6 +375,11 @@ export function WorkSpaceEditor({
     return children.length > 0 ? children.length - 1 : null;
   };
 
+  const uploadTarget = useMemo(
+    () => (workspaceId ? { workspaceId, pageId, onAttachmentUploaded } : null),
+    [onAttachmentUploaded, pageId, workspaceId],
+  );
+
   if (!editor) {
     return (
       <div className="rounded-xl border border-line-subtle p-6 text-sm text-ink-secondary">
@@ -243,13 +389,21 @@ export function WorkSpaceEditor({
   }
 
   return (
-    <div className="space-y-4">
+    <EditorUploadProvider value={uploadTarget}>
+      <div className="space-y-4">
+      <UnsavedChangesPrompt
+        isBlocked={hasUnsavedChanges}
+        onSaveAndProceed={() => performSave('manual', 0)}
+      />
+
       {canEdit && (
         <EditorToolbar
           editor={editor}
           version={displayVersion}
           saveState={saveState}
-          onSaveNow={() => void performSave()}
+          retryAttempt={retryAttempt}
+          maxRetries={retryDelaysMs.length}
+          onSaveNow={() => void performSave('manual', 0)}
         />
       )}
 
@@ -259,19 +413,31 @@ export function WorkSpaceEditor({
           className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-2.5 text-xs text-ink"
         >
           <span>{errorBanner}</span>
-          {saveState === 'conflict' && (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                loadedPageIdRef.current = '';
-                onReloadLatest();
-              }}
-            >
-              Reload latest
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {(saveState === 'error' || saveState === 'retrying') && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void performSave('manual', 0)}
+              >
+                Retry now
+              </Button>
+            )}
+            {saveState === 'conflict' && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  loadedPageIdRef.current = '';
+                  onReloadLatest();
+                }}
+              >
+                Reload latest
+              </Button>
+            )}
+          </div>
         </div>
       )}
 
@@ -332,5 +498,6 @@ export function WorkSpaceEditor({
         <EditorContent editor={editor} aria-label="Document editor canvas" />
       </div>
     </div>
+    </EditorUploadProvider>
   );
 }
