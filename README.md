@@ -105,7 +105,7 @@ npm run prisma:generate
 When local Docker PostgreSQL is running:
 
 ```bash
-npx prisma migrate dev --schema=backend/prisma/schema.prisma --name init
+npm run prisma:migrate -- --name init
 ```
 
 ## 11. Development Commands

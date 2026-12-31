@@ -15,7 +15,8 @@
     "lint": "npm run lint --workspace=backend && npm run lint --workspace=frontend",
     "test": "npm run test --workspace=backend && npm run test --workspace=frontend",
     "prisma:validate": "npm run prisma:validate --workspace=backend",
-    "prisma:generate": "npm run prisma:generate --workspace=backend"
+    "prisma:generate": "npm run prisma:generate --workspace=backend",
+    "prisma:migrate": "npm run prisma:migrate --workspace=backend"
   },
   "engines": {
     "node": ">=20.0.0"
