@@ -2,6 +2,16 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] - 2026-12-31 — Phase 11: Comprehensive Testing Suite
+
+### Added
+- V8 coverage instrumentation via `@vitest/coverage-v8@5.1.2` across `backend`, `frontend`, and root (`npm run test:coverage`).
+- Backend error, infrastructure & schema edge-case unit suite ([errorAndInfra.test.ts](backend/tests/unit/errorAndInfra.test.ts)) lifting `errorHandler.ts` to `100%`, `s3.ts` to `93.54%`, and `mailer.ts` to `87.5%` line coverage.
+- PostgreSQL + live Socket.IO invariant integration suite ([edgeCases.routes.test.ts](backend/tests/integration/edgeCases.routes.test.ts)) verifying sole-`OWNER` deletion/demotion guards, `OWNER` transfer, email-mismatched invite denial, page cycle rejection, block CRUD ordering, archive/restore root-promotion, dynamic `VIEWER -> EDITOR` promotion, and mid-seed failover (raising backend overall coverage to `85.57%` Lines / `87.72%` Functions across `28` files / `76` tests).
+- Frontend coverage expansion suite ([Phase11CoverageFlows.test.tsx](frontend/src/__tests__/Phase11CoverageFlows.test.tsx)) testing `ErrorBoundary`, `RequireAuth`/`RedirectIfAuthenticated`, `ForgotPasswordPage`, `ResetPasswordPage`, `AcceptInvitePage`, `TrashPage`, and Zustand stores (`13` files / `30` tests).
+- Multi-browser RBAC Playwright Chromium E2E test ([permissions.spec.ts](e2e/permissions.spec.ts)) bringing total E2E specs to `10/10` (`VIEWER` read-only enforcement & `RESTRICTED` denial -> explicit share unlock).
+- Updated [docs/10-testing-strategy.md](docs/10-testing-strategy.md), Phase 11 `SPEC.md`, completion report, and learning guide.
+
 ## [0.11.0] - 2026-12-31 — Phase 10: Security Hardening & Performance Tuning
 
 ### Added
