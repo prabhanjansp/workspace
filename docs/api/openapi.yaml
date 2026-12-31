@@ -546,6 +546,156 @@ paths:
       responses:
         '200':
           description: Attachment deleted
+  /workspaces/{workspaceId}/databases:
+    get:
+      tags: [Databases]
+      summary: List structured databases inside a workspace (VIEWER+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Workspace database summaries returned
+        '403':
+          description: Insufficient workspace role
+    post:
+      tags: [Databases]
+      summary: Create a workspace database with default or custom properties (EDITOR+)
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title]
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                pageId:
+                  type: string
+                  format: uuid
+                defaultView:
+                  type: string
+                  enum: [table, kanban]
+      responses:
+        '201':
+          description: Database and schema properties created
+        '409':
+          description: Target page already hosts a database
+  /databases/{databaseId}:
+    get:
+      tags: [Databases]
+      summary: Retrieve database schema, properties, and filtered/sorted rows (VIEWER+)
+      security:
+        - sessionCookie: []
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+        - in: query
+          name: sortBy
+          schema:
+            type: string
+        - in: query
+          name: sortOrder
+          schema:
+            type: string
+            enum: [asc, desc]
+        - in: query
+          name: filterPropertyId
+          schema:
+            type: string
+            format: uuid
+        - in: query
+          name: filterOperator
+          schema:
+            type: string
+            enum: [eq, neq, contains, is_empty, is_not_empty]
+        - in: query
+          name: filterValue
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Full database payload with properties and rows returned
+    patch:
+      tags: [Databases]
+      summary: Update database title, description, defaultView, or viewConfig (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database metadata updated
+    delete:
+      tags: [Databases]
+      summary: Permanently delete database and cascade properties, rows, and cells (ADMIN+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database deleted
+  /databases/{databaseId}/properties:
+    post:
+      tags: [Databases]
+      summary: Add typed column property to database schema (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Database property added
+        '409':
+          description: Property name already exists in database
+  /database-properties/{propertyId}:
+    patch:
+      tags: [Databases]
+      summary: Update property name, type, options, or sort order (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Property updated
+    delete:
+      tags: [Databases]
+      summary: Delete non-primary database property column and its cells (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Property deleted
+        '400':
+          description: Primary title property cannot be deleted
+  /databases/{databaseId}/rows:
+    post:
+      tags: [Databases]
+      summary: Create database row with typed cell values validated per property (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Database row created
+        '400':
+          description: Invalid typed cell value, unsafe URL, or non-member assignee
+  /database-rows/{rowId}:
+    patch:
+      tags: [Databases]
+      summary: Update row order, archive flag, or cell values (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database row updated
+    delete:
+      tags: [Databases]
+      summary: Permanently delete database row and its cells (EDITOR+)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Database row deleted
 components:
   securitySchemes:
     sessionCookie:

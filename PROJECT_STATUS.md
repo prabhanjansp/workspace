@@ -1,9 +1,9 @@
 # WorkSpace — Live Project Status
 
 **Last Updated:** 2026-12-31  
-**Current Version:** `0.6.0`  
-**Current Phase:** Phase 6 — Database & Kanban Views (In Progress on `feature/database-views`)  
-**Next Milestone:** Complete Phase 6 Database & Kanban Views (`feature/database-views`)
+**Current Version:** `0.7.0`  
+**Current Phase:** Phase 6 — Database & Kanban Views (Ready for PR Review & Merge)  
+**Next Milestone:** Push `feature/database-views`, run PR #14 CI checks, and prepare Phase 7 Full-Text Search
 
 ---
 
@@ -17,7 +17,8 @@
 | **Phase 3** | Page Management & Nested Navigation | **Completed** (`PR #9`) | [phase-03 SPEC.md](docs/specifications/phase-03-page-management/SPEC.md) |
 | **Phase 4** | Block-Based Editor (Tiptap) | **Completed** (`PR #11`) | [phase-04 SPEC.md](docs/specifications/phase-04-block-editor/SPEC.md) |
 | **Phase 5** | Autosave, Concurrency & Attachments | **Complete (`PR #13`, `a1bab3a`)** | [phase-05 SPEC.md](docs/specifications/phase-05-autosave-persistence/SPEC.md) |
-| **Phase 6** | Database & Kanban Views | **In Progress** | — |
+| **Phase 6** | Database & Kanban Views | **Implemented & Tested (PR Pending)** | [phase-06 SPEC.md](docs/specifications/phase-06-database-management/SPEC.md) |
+| **Phase 7** | Full-Text Search (`tsvector`) | Next | — |
 | **Phase 7** | Full-Text Search & Command Palette | Pending | — |
 | **Phase 8** | Sharing, Comments, Notifications & History | Pending | — |
 | **Phase 9** | Real-Time Collaboration | Pending | — |
@@ -36,5 +37,5 @@
 - **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), and PR `#11` (`d01a550`).
 
 ## Pending Tasks
-1. Implement Phase 6 Database & Kanban Views across all 9 property types on `feature/database-views`.
-2. Write unit, PostgreSQL integration, frontend, and Playwright E2E tests and update Phase 6 docs/specs.
+1. Push `feature/database-views`, open & merge Phase 6 PR (`Closes #14`) after all 5 CI checks pass.
+2. Start Phase 7 PostgreSQL `tsvector` + GIN Workspace Search.

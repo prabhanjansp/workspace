@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-31 — Phase 6: Database & Kanban Views
+
+### Added
+- Hybrid Relational + JSONB dynamic database backend module (`databases.types.ts`, `databases.schema.ts`, `databases.validation.ts`, `databases.service.ts`, `databases.controller.ts`, `databases.routes.ts`) supporting all 9 `PropertyType` values (`TEXT`, `NUMBER`, `SELECT`, `MULTI_SELECT`, `DATE`, `CHECKBOX`, `URL`, `PERSON`, `STATUS`).
+- Entity-level database RBAC middleware (`createRequireDatabaseRole`, `createRequireDatabasePropertyRole`, `createRequireDatabaseRowRole`) parameterized via `createRequireEntityWorkspaceRole` in `rbac.ts`.
+- REST endpoints (`GET/POST /workspaces/:id/databases`, `GET/PATCH/DELETE /databases/:id`, `POST /databases/:id/properties`, `PATCH/DELETE /database-properties/:id`, `POST /databases/:id/rows`, `PATCH/DELETE /database-rows/:id`) with strict typed cell validation, workspace `PERSON` membership checks, safe URL filtering, sole-primary property delete guard, row sorting, filtering, search, and `ActivityLog` auditing.
+- Frontend `databases` feature (`databases.api.ts`, `useDatabases.ts`, `PropertyCellEditor.tsx`, `TableView.tsx`, `KanbanView.tsx`, `CreateDatabaseModal.tsx`, `DatabaseDetailPage.tsx`) wired into `WorkspaceShell` sidebar, `WorkspaceDashboardPage`, and lazy `/workspace/:workspaceId/databases/:databaseId` route.
+- Tests (`databasesValidation.test.ts`, `databases.routes.test.ts`, `DatabasesFlows.test.tsx`, `e2e/databases.spec.ts`), Phase 6 `SPEC.md`, completion report, learning guide, and updated OpenAPI / README / PROJECT_STATUS docs.
+
 ## [0.6.0] - 2026-12-31 — Phase 5: Autosave Hardening & S3 Attachments
 
 ### Added
