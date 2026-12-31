@@ -232,3 +232,139 @@ export function createRequireAttachmentRole(
     }
   };
 }
+
+function createRequireEntityWorkspaceRole<TContext extends { workspaceId: string }>(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+  options: {
+    paramKey: 'databaseId' | 'propertyId' | 'rowId';
+    invalidIdMessage: string;
+    notFoundMessage: string;
+    forbiddenMessage: string;
+    lookup: (prisma: PrismaClient, id: string) => Promise<TContext | null>;
+    attach: (req: Request, entity: TContext) => void;
+  },
+): RequestHandler {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError('Authentication required');
+      }
+
+      const parsedId = uuidSchema.safeParse(req.params[options.paramKey]);
+      if (!parsedId.success) {
+        throw new ValidationError(options.invalidIdMessage);
+      }
+
+      const prisma = getPrisma();
+      if (!prisma) {
+        throw new ServiceUnavailableError('Database connection is required');
+      }
+
+      const entity = await options.lookup(prisma, parsedId.data);
+      if (!entity) {
+        throw new NotFoundError(options.notFoundMessage);
+      }
+
+      const role = await assertWorkspaceRole(
+        prisma,
+        entity.workspaceId,
+        req.user.id,
+        minimumRole,
+        options.forbiddenMessage,
+      );
+
+      options.attach(req, entity);
+      req.workspaceId = entity.workspaceId;
+      req.workspaceRole = role;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+}
+
+/**
+ * Resolves a database -> workspace and enforces caller RBAC on /databases/:databaseId routes.
+ */
+export function createRequireDatabaseRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return createRequireEntityWorkspaceRole(getPrisma, minimumRole, {
+    paramKey: 'databaseId',
+    invalidIdMessage: 'Invalid database identifier',
+    notFoundMessage: 'Database not found',
+    forbiddenMessage: 'You do not have permission to access this database',
+    lookup: (prisma, id) =>
+      prisma.database.findUnique({
+        where: { id },
+        select: { id: true, workspaceId: true },
+      }),
+    attach: (req, db) => {
+      req.databaseId = db.id;
+    },
+  });
+}
+
+/**
+ * Resolves a database property -> database -> workspace and enforces caller RBAC.
+ */
+export function createRequireDatabasePropertyRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return createRequireEntityWorkspaceRole(getPrisma, minimumRole, {
+    paramKey: 'propertyId',
+    invalidIdMessage: 'Invalid property identifier',
+    notFoundMessage: 'Database property not found',
+    forbiddenMessage: 'You do not have permission to modify this database property',
+    lookup: async (prisma, id) => {
+      const prop = await prisma.databaseProperty.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          databaseId: true,
+          database: { select: { workspaceId: true } },
+        },
+      });
+      if (!prop) return null;
+      return { id: prop.id, databaseId: prop.databaseId, workspaceId: prop.database.workspaceId };
+    },
+    attach: (req, prop) => {
+      req.propertyId = prop.id;
+      req.databaseId = prop.databaseId;
+    },
+  });
+}
+
+/**
+ * Resolves a database row -> database -> workspace and enforces caller RBAC.
+ */
+export function createRequireDatabaseRowRole(
+  getPrisma: () => PrismaClient | null,
+  minimumRole: WorkspaceRole,
+): RequestHandler {
+  return createRequireEntityWorkspaceRole(getPrisma, minimumRole, {
+    paramKey: 'rowId',
+    invalidIdMessage: 'Invalid row identifier',
+    notFoundMessage: 'Database row not found',
+    forbiddenMessage: 'You do not have permission to modify this database row',
+    lookup: async (prisma, id) => {
+      const row = await prisma.databaseRow.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          databaseId: true,
+          database: { select: { workspaceId: true } },
+        },
+      });
+      if (!row) return null;
+      return { id: row.id, databaseId: row.databaseId, workspaceId: row.database.workspaceId };
+    },
+    attach: (req, row) => {
+      req.rowId = row.id;
+      req.databaseId = row.databaseId;
+    },
+  });
+}

@@ -21,6 +21,9 @@ declare global {
       pageId?: string;
       blockId?: string;
       attachmentId?: string;
+      databaseId?: string;
+      propertyId?: string;
+      rowId?: string;
     }
   }
 }

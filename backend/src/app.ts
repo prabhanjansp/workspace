@@ -20,6 +20,13 @@ import {
 import { AttachmentsService } from './modules/attachments/attachments.service.js';
 import { createBlocksRouter } from './modules/blocks/blocks.routes.js';
 import { BlocksService } from './modules/blocks/blocks.service.js';
+import {
+  createDatabasePropertiesRouter,
+  createDatabaseRowsRouter,
+  createDatabasesRouter,
+  createWorkspaceDatabasesRouter,
+} from './modules/databases/databases.routes.js';
+import { DatabasesService } from './modules/databases/databases.service.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
 import { createPagesRouter, createWorkspacePagesRouter } from './modules/pages/pages.routes.js';
@@ -71,6 +78,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const pagesService = new PagesService(getPrisma);
   const blocksService = new BlocksService(getPrisma);
   const attachmentsService = new AttachmentsService(getPrisma, storage);
+  const databasesService = new DatabasesService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -85,10 +93,20 @@ export function createApp(deps: AppDependencies = {}): Express {
     '/workspaces/:workspaceId/attachments',
     createWorkspaceAttachmentsRouter(attachmentsService, requireAuth, getPrisma),
   );
+  apiV1.use(
+    '/workspaces/:workspaceId/databases',
+    createWorkspaceDatabasesRouter(databasesService, requireAuth, getPrisma),
+  );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
   apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
   apiV1.use('/blocks', createBlocksRouter(blocksService, requireAuth, getPrisma));
   apiV1.use('/attachments', createAttachmentsRouter(attachmentsService, requireAuth, getPrisma));
+  apiV1.use('/databases', createDatabasesRouter(databasesService, requireAuth, getPrisma));
+  apiV1.use(
+    '/database-properties',
+    createDatabasePropertiesRouter(databasesService, requireAuth, getPrisma),
+  );
+  apiV1.use('/database-rows', createDatabaseRowsRouter(databasesService, requireAuth, getPrisma));
   apiV1.use('/invitations', createInvitationsRouter(workspacesService, requireAuth));
 
   app.use('/api/v1', apiV1);
