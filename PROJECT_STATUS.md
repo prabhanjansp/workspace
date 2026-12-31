@@ -2,8 +2,8 @@
 
 **Last Updated:** 2026-12-31  
 **Current Version:** `0.9.0`  
-**Current Phase:** Phase 8 — Sharing, Comments, Notifications & Version History (Ready for PR Review & Merge)  
-**Next Milestone:** Push `feature/collaboration`, run PR #18 CI checks, and prepare Phase 9 Real-Time Collaboration (`Socket.IO + Yjs`)
+**Current Phase:** Phase 9 — Real-Time Collaboration (`Socket.IO + Yjs` on `feature/realtime-collaboration`)  
+**Next Milestone:** Implement Socket.IO handshake auth, authorized rooms, Yjs CRDT synchronization, live presence cursors, and real-time notifications (`feature/realtime-collaboration`)
 
 ---
 
@@ -19,8 +19,8 @@
 | **Phase 5** | Autosave, Concurrency & Attachments | **Complete (`PR #13`, `a1bab3a`)** | [phase-05 SPEC.md](docs/specifications/phase-05-autosave-persistence/SPEC.md) |
 | **Phase 6** | Database & Kanban Views | **Complete (`PR #15`, `14db4ca`)** | [phase-06 SPEC.md](docs/specifications/phase-06-database-management/SPEC.md) |
 | **Phase 7** | Full-Text Search & Command Palette | **Complete (`PR #17`, `b196294`)** | [phase-07 SPEC.md](docs/specifications/phase-07-search/SPEC.md) |
-| **Phase 8** | Sharing, Comments, Notifications & History | **Implemented & Tested (PR Pending)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
-| **Phase 9** | Real-Time Collaboration | Next | — |
+| **Phase 8** | Sharing, Comments, Notifications & History | **Complete (`PR #19`, `19386d4`)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
+| **Phase 9** | Real-Time Collaboration | **In Progress** | — |
 | **Phase 10** | Security Hardening & Performance Tuning | Pending | — |
 | **Phase 11** | Comprehensive Testing Suite | Pending | — |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
@@ -33,8 +33,7 @@
 - **Latest Database Changes:** Added migration `20261231211000_add_page_permissions` introducing `page_permissions` (`@@unique([pageId, userId])`), pairing with existing `comments`, `page_versions`, `notifications`, and `activity_logs` tables.
 - **Latest API Changes:** Implemented 15 collaboration, sharing, version history, public read, notification, and ACL-filtered activity endpoints plus effective `RESTRICTED` page ACL checks across `PagesService` and `SearchService`.
 - **Latest UI Changes:** Added `SharePageModal`, `PublicPageView` (`/public/pages/:pageId`), `PageCollaborationPanel` (`CommentsPanel` + `VersionHistoryPanel` with line diffs & one-click restore), `NotificationCenter` header bell, and `Recent Activity` dashboard feed.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), and PR `#17` (`b196294`).
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), and PR `#19` (`19386d4`).
 
 ## Pending Tasks
-1. Push `feature/collaboration`, open & merge Phase 8 PR (`Closes #18`) after all 5 CI checks pass.
-2. Start Phase 9 Socket.IO + Yjs Real-Time Collaboration & Presence.
+1. Implement Phase 9 Socket.IO real-time gateway, session cookie handshake auth, ACL-protected rooms, Yjs CRDT collaborative Tiptap sync, presence avatars, and instant notification/comment broadcasts.
