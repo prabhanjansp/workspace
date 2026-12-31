@@ -1,8 +1,9 @@
 # Phase 9 Specification: Real-Time Collaboration (`Socket.IO + Yjs`)
 
 **Version:** `0.10.0`  
-**Status:** Complete (Pending PR Review & Merge)  
+**Status:** Open in Review (`PR #21` -> `develop`)  
 **GitHub Issue:** [#20](https://github.com/prabhanjansp/workspace/issues/20)  
+**Pull Request:** [#21](https://github.com/prabhanjansp/workspace/pull/21)  
 **Feature Branch:** `feature/realtime-collaboration`
 
 ---
@@ -180,4 +181,4 @@ Covered in full 12-step detail in [Phase 9 Learning Guide](../../guides/phase-09
 - **Version:** `0.10.0`
 - **Git Branch:** `feature/realtime-collaboration`
 - **Related Issue:** [#20](https://github.com/prabhanjansp/workspace/issues/20)
-- **PR & Merge:** Pending PR review and merge into `develop`
+- **Pull Request:** [#21](https://github.com/prabhanjansp/workspace/pull/21) (targeting `develop`)

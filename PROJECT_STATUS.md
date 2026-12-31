@@ -20,7 +20,7 @@
 | **Phase 6** | Database & Kanban Views | **Complete (`PR #15`, `14db4ca`)** | [phase-06 SPEC.md](docs/specifications/phase-06-database-management/SPEC.md) |
 | **Phase 7** | Full-Text Search & Command Palette | **Complete (`PR #17`, `b196294`)** | [phase-07 SPEC.md](docs/specifications/phase-07-search/SPEC.md) |
 | **Phase 8** | Sharing, Comments, Notifications & History | **Complete (`PR #19`, `19386d4`)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
-| **Phase 9** | Real-Time Collaboration | **Ready for Review (`PR Pending`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
+| **Phase 9** | Real-Time Collaboration | **Ready for Review (`PR #21`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
 | **Phase 10** | Security Hardening & Performance Tuning | Pending | — |
 | **Phase 11** | Comprehensive Testing Suite | Pending | — |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
@@ -36,4 +36,4 @@
 - **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), and PR `#19` (`19386d4`).
 
 ## Pending Tasks
-1. Open, review, verify CI (5/5 workflows), and merge the Phase 9 PR (`#20`) into `develop`, then begin **Phase 10 — Security Hardening & Performance Tuning**.
+1. Merge Phase 9 `PR #21` into `develop` once CI checks succeed, then begin **Phase 10 — Security Hardening & Performance Tuning**.
