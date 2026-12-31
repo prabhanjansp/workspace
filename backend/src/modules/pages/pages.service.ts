@@ -7,6 +7,7 @@ import {
 } from '../../shared/errors/AppError.js';
 import { reconstructTiptapDocument } from '../blocks/blocks.mapper.js';
 import { toBlockDto } from '../blocks/blocks.service.js';
+import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from '../realtime/realtime.types.js';
 import type { CreatePageInput, UpdatePageInput } from './pages.schema.js';
 import {
   buildBreadcrumbs,
@@ -21,7 +22,10 @@ import type {
 } from './pages.types.js';
 
 export class PagesService {
-  constructor(private readonly getPrisma: () => PrismaClient | null) {}
+  constructor(
+    private readonly getPrisma: () => PrismaClient | null,
+    private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+  ) {}
 
   private requireDb(): PrismaClient {
     const prisma = this.getPrisma();
@@ -353,7 +357,13 @@ export class PagesService {
       where: { userId_pageId: { userId, pageId } },
     });
 
-    return this.toSummaryDto(updated, favorite ? new Set([pageId]) : new Set());
+    const dto = this.toSummaryDto(updated, favorite ? new Set([pageId]) : new Set());
+    this.realtime.emitPageMetadataUpdated(pageId, {
+      pageId,
+      workspaceId,
+      title: dto.title,
+    });
+    return dto;
   }
 
   async archivePage(pageId: string, workspaceId: string, userId: string): Promise<number> {

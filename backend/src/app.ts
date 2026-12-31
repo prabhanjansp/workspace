@@ -50,12 +50,14 @@ import {
 import { WorkspacesService } from './modules/workspaces/workspaces.service.js';
 import { createDefaultMailer, type Mailer } from './shared/email/mailer.js';
 import { S3StorageService, type StorageService } from './shared/storage/s3.js';
+import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from './modules/realtime/realtime.types.js';
 
 export interface AppDependencies {
   dbHealthChecker?: DatabaseHealthChecker;
   getPrisma?: () => PrismaClient | null;
   mailer?: Mailer;
   storage?: StorageService;
+  realtime?: RealtimeEmitter;
 }
 
 /**
@@ -67,6 +69,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const getPrisma = deps.getPrisma ?? getPrismaClient;
   const mailer = deps.mailer ?? createDefaultMailer();
   const storage = deps.storage ?? new S3StorageService();
+  const realtime = deps.realtime ?? NOOP_REALTIME_EMITTER;
 
   app.disable('x-powered-by');
   app.use(requestIdMiddleware);
@@ -85,12 +88,12 @@ export function createApp(deps: AppDependencies = {}): Express {
   const authService = new AuthService(getPrisma, mailer);
   const usersService = new UsersService(getPrisma, storage);
   const workspacesService = new WorkspacesService(getPrisma, mailer);
-  const pagesService = new PagesService(getPrisma);
-  const blocksService = new BlocksService(getPrisma);
+  const pagesService = new PagesService(getPrisma, realtime);
+  const blocksService = new BlocksService(getPrisma, realtime);
   const attachmentsService = new AttachmentsService(getPrisma, storage);
   const databasesService = new DatabasesService(getPrisma);
   const searchService = new SearchService(getPrisma);
-  const collaborationService = new CollaborationService(getPrisma);
+  const collaborationService = new CollaborationService(getPrisma, realtime);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);

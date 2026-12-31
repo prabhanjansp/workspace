@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -19,6 +19,7 @@ import { Card } from '../../components/ui/Card';
 import { ApiClientError } from '../../lib/api-client';
 import { cn } from '../../lib/cn';
 import { useWorkspaceUiStore } from '../../stores/workspace.store';
+import { useCurrentUser } from '../auth/useAuth';
 import { PageAttachmentsPanel } from '../attachments/PageAttachmentsPanel';
 import { pageAttachmentsKey } from '../attachments/useAttachments';
 import {
@@ -26,12 +27,24 @@ import {
   type CollaborationTab,
 } from '../collaboration/PageCollaborationPanel';
 import { SharePageModal } from '../collaboration/SharePageModal';
+import {
+  pageCommentsKey,
+  pageShareKey,
+  workspaceActivityKey,
+} from '../collaboration/useCollaboration';
 import { WorkSpaceEditor } from '../editor/WorkSpaceEditor';
+import { PresenceAvatars } from '../realtime/PresenceAvatars';
+import {
+  getPresenceColorForUserId,
+  type PresenceUser,
+} from '../realtime/realtime.types';
+import { useSocket } from '../realtime/SocketContext';
 import { useWorkspacesQuery } from '../workspace/useWorkspaces';
 import { WorkspaceShell } from '../workspace/WorkspaceShell';
 import type { PageTreeNode, TiptapDocumentJson } from './pages.api';
 import { COVER_PRESETS, PAGE_ICONS, PageIcon } from './PageIcon';
 import {
+  pageDetailKey,
   useArchivePageMutation,
   useCreatePageMutation,
   usePageDetailQuery,
@@ -39,6 +52,7 @@ import {
   useToggleFavoriteMutation,
   useUpdatePageMutation,
   useWorkspacePagesQuery,
+  workspacePagesKey,
 } from './usePages';
 
 function flattenExcludingSubtree(
@@ -101,6 +115,83 @@ export function PageDetailPage() {
   const [collabTab, setCollabTab] = useState<CollaborationTab | null>(null);
   const [editorEpoch, setEditorEpoch] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [presenceUsers, setPresenceUsers] = useState<PresenceUser[]>([]);
+  const [accessRevoked, setAccessRevoked] = useState(false);
+  const handledResetVersionRef = useRef<number>(0);
+
+  const { data: currentUser } = useCurrentUser();
+  const { socket, isConnected } = useSocket();
+
+  const collaborativeUser = useMemo(
+    () =>
+      currentUser
+        ? {
+            id: currentUser.id,
+            name: currentUser.displayName,
+            color: getPresenceColorForUserId(currentUser.id),
+          }
+        : undefined,
+    [currentUser],
+  );
+
+  useEffect(() => {
+    setPresenceUsers([]);
+    setAccessRevoked(false);
+    handledResetVersionRef.current = 0;
+  }, [pageId]);
+
+  useEffect(() => {
+    if (!socket || !pageId || !workspaceId) return;
+
+    const handleCommentEvent = (payload: { pageId: string }) => {
+      if (payload.pageId !== pageId) return;
+      void queryClient.invalidateQueries({ queryKey: pageCommentsKey(pageId) });
+      void queryClient.invalidateQueries({ queryKey: workspaceActivityKey(workspaceId) });
+    };
+
+    const handleShareUpdated = (payload: { pageId: string }) => {
+      if (payload.pageId !== pageId) return;
+      void queryClient.invalidateQueries({ queryKey: pageShareKey(pageId) });
+      void queryClient.invalidateQueries({ queryKey: pageDetailKey(pageId) });
+      void queryClient.invalidateQueries({ queryKey: workspacePagesKey(workspaceId) });
+    };
+
+    const handleMetaUpdated = (payload: { pageId: string }) => {
+      if (payload.pageId !== pageId) return;
+      void queryClient.invalidateQueries({ queryKey: pageDetailKey(pageId) });
+      void queryClient.invalidateQueries({ queryKey: workspacePagesKey(workspaceId) });
+    };
+
+    socket.on('comment:created', handleCommentEvent as (...args: never[]) => void);
+    socket.on('comment:updated', handleCommentEvent as (...args: never[]) => void);
+    socket.on('comment:deleted', handleCommentEvent as (...args: never[]) => void);
+    socket.on('share:updated', handleShareUpdated as (...args: never[]) => void);
+    socket.on('page:meta-updated', handleMetaUpdated as (...args: never[]) => void);
+
+    return () => {
+      socket.off('comment:created', handleCommentEvent as (...args: never[]) => void);
+      socket.off('comment:updated', handleCommentEvent as (...args: never[]) => void);
+      socket.off('comment:deleted', handleCommentEvent as (...args: never[]) => void);
+      socket.off('share:updated', handleShareUpdated as (...args: never[]) => void);
+      socket.off('page:meta-updated', handleMetaUpdated as (...args: never[]) => void);
+    };
+  }, [pageId, queryClient, socket, workspaceId]);
+
+  const handleResolveConflictVersion = useCallback(async () => {
+    const refetched = await pageQuery.refetch();
+    return refetched.data?.version ?? null;
+  }, [pageQuery]);
+
+  const handleRoomReset = useCallback(
+    (newVersion: number) => {
+      if (handledResetVersionRef.current >= newVersion) {
+        return;
+      }
+      handledResetVersionRef.current = newVersion;
+      void pageQuery.refetch().then(() => setEditorEpoch((n) => n + 1));
+    },
+    [pageQuery],
+  );
 
   const isAdmin =
     activeWorkspace?.role === 'OWNER' || activeWorkspace?.role === 'ADMIN';
@@ -201,6 +292,11 @@ export function PageDetailPage() {
       headerActions={
         page && (
           <>
+            <PresenceAvatars
+              users={presenceUsers}
+              currentUserId={currentUser?.id}
+              isConnected={isConnected}
+            />
             <Button
               type="button"
               variant="ghost"
@@ -529,8 +625,16 @@ export function PageDetailPage() {
 
           {/* Block-Based Tiptap Document Editor */}
           <div className="border-t border-line-subtle pt-5">
+            {accessRevoked && (
+              <div
+                role="alert"
+                className="mb-4 rounded-lg border border-status-warning/40 bg-status-warning/10 px-4 py-2.5 text-xs text-ink"
+              >
+                Your access to this page was updated or revoked by an administrator.
+              </div>
+            )}
             <WorkSpaceEditor
-              key={`${page.id}-${editorEpoch}`}
+              key={`${page.id}-${editorEpoch}-${socket ? 'rt' : 'local'}`}
               workspaceId={workspaceId}
               pageId={page.id}
               initialVersion={page.version}
@@ -540,7 +644,16 @@ export function PageDetailPage() {
                   content: [{ type: 'paragraph' }],
                 }
               }
-              canEdit={canEdit && !page.isArchived}
+              canEdit={canEdit && !page.isArchived && !accessRevoked}
+              socket={socket}
+              collaborativeUser={collaborativeUser}
+              onPresenceChange={setPresenceUsers}
+              onRoomReset={handleRoomReset}
+              onAccessRevoked={() => {
+                setAccessRevoked(true);
+                void pageQuery.refetch();
+              }}
+              onResolveConflictVersion={handleResolveConflictVersion}
               onSaveDocument={(payload) => saveContent.mutateAsync(payload)}
               onReloadLatest={() => {
                 void pageQuery.refetch().then(() => setEditorEpoch((n) => n + 1));
@@ -572,7 +685,10 @@ export function PageDetailPage() {
               canEdit={canEdit && !page.isArchived}
               isAdmin={isAdmin}
               onAfterRestore={async () => {
-                await pageQuery.refetch();
+                const res = await pageQuery.refetch();
+                if (res.data?.version) {
+                  handledResetVersionRef.current = res.data.version;
+                }
                 setEditorEpoch((n) => n + 1);
               }}
             />

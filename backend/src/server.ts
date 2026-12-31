@@ -1,7 +1,10 @@
+import http from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { disconnectPrisma, getPrismaClient } from './config/prisma.js';
+import { attachRealtimeGateway } from './modules/realtime/realtime.gateway.js';
+import { createRealtimeBridge } from './modules/realtime/realtime.types.js';
 
 async function bootstrap(): Promise<void> {
   const prisma = getPrismaClient();
@@ -16,13 +19,22 @@ async function bootstrap(): Promise<void> {
     logger.info('DATABASE_URL not set; starting API in Phase 0 foundation mode');
   }
 
-  const app = createApp();
-  const server = app.listen(env.PORT, () => {
-    logger.info({ port: env.PORT, env: env.NODE_ENV }, 'WorkSpace API listening');
+  const realtimeBridge = createRealtimeBridge();
+  const app = createApp({ realtime: realtimeBridge.emitter });
+  const server = http.createServer(app);
+  const gateway = attachRealtimeGateway(server, {
+    getPrisma: getPrismaClient,
+    logger,
+    bindBridge: realtimeBridge.bind,
+  });
+
+  server.listen(env.PORT, () => {
+    logger.info({ port: env.PORT, env: env.NODE_ENV }, 'WorkSpace API listening (REST + Socket.IO)');
   });
 
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'Graceful shutdown initiated');
+    await gateway.close();
     server.close(async () => {
       await disconnectPrisma();
       logger.info('HTTP server and database connections closed cleanly');

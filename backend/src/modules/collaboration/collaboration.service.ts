@@ -13,6 +13,7 @@ import {
   prepareIncomingBlock,
   reconstructTiptapDocument,
 } from '../blocks/blocks.mapper.js';
+import { NOOP_REALTIME_EMITTER, type RealtimeEmitter } from '../realtime/realtime.types.js';
 import type { TiptapDocumentJson, TiptapNodeJson } from '../blocks/blocks.types.js';
 import type {
   ActivityQueryInput,
@@ -56,7 +57,10 @@ function parseSnapshot(raw: Prisma.JsonValue, fallbackTitle: string): {
 }
 
 export class CollaborationService {
-  constructor(private readonly getPrisma: () => PrismaClient | null) {}
+  constructor(
+    private readonly getPrisma: () => PrismaClient | null,
+    private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+  ) {}
 
   private requireDb(): PrismaClient {
     const prisma = this.getPrisma();
@@ -146,7 +150,13 @@ export class CollaborationService {
       });
     });
 
-    return this.getPageShareState(pageId);
+    const share = await this.getPageShareState(pageId);
+    this.realtime.emitShareUpdated(pageId, {
+      pageId,
+      visibility: share.visibility,
+    });
+    this.realtime.revalidatePageRoom(pageId);
+    return share;
   }
 
   async upsertPagePermission(
@@ -221,7 +231,16 @@ export class CollaborationService {
       }
     });
 
-    return this.getPageShareState(pageId);
+    const share = await this.getPageShareState(pageId);
+    this.realtime.emitShareUpdated(pageId, {
+      pageId,
+      visibility: share.visibility,
+    });
+    this.realtime.revalidatePageRoom(pageId);
+    if (input.userId !== actorId) {
+      this.realtime.emitNotificationNew(input.userId, { notificationCountDelta: 1 });
+    }
+    return share;
   }
 
   async removePagePermission(
@@ -259,7 +278,13 @@ export class CollaborationService {
       });
     });
 
-    return this.getPageShareState(pageId);
+    const share = await this.getPageShareState(pageId);
+    this.realtime.emitShareUpdated(pageId, {
+      pageId,
+      visibility: share.visibility,
+    });
+    this.realtime.revalidatePageRoom(pageId);
+    return share;
   }
 
   async getPublicPage(pageId: string): Promise<PublicPageDto> {
@@ -343,7 +368,7 @@ export class CollaborationService {
   ): Promise<CommentDto> {
     const prisma = this.requireDb();
 
-    return prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const page = await tx.page.findFirst({
         where: { id: pageId, workspaceId },
         select: { id: true, title: true, isArchived: true, createdById: true, lastEditedById: true },
@@ -462,7 +487,7 @@ export class CollaborationService {
         await tx.notification.createMany({ data: notificationsToInsert });
       }
 
-      return {
+      const commentDto: CommentDto = {
         id: created.id,
         pageId: created.pageId,
         blockId: created.blockId,
@@ -474,7 +499,22 @@ export class CollaborationService {
         updatedAt: created.updatedAt.toISOString(),
         replies: [],
       };
+
+      return {
+        comment: commentDto,
+        notifyUserIds: notificationsToInsert.map((n) => n.recipientId),
+      };
     });
+
+    this.realtime.emitCommentEvent(pageId, 'comment:created', {
+      pageId,
+      commentId: result.comment.id,
+    });
+    for (const recipientId of new Set(result.notifyUserIds)) {
+      this.realtime.emitNotificationNew(recipientId, { notificationCountDelta: 1 });
+    }
+
+    return result.comment;
   }
 
   async updateComment(
@@ -485,7 +525,7 @@ export class CollaborationService {
     input: UpdateCommentInput,
   ): Promise<CommentDto> {
     const prisma = this.requireDb();
-    return prisma.$transaction(async (tx) => {
+    const updatedComment = await prisma.$transaction(async (tx) => {
       const existing = await tx.comment.findUnique({ where: { id: commentId } });
       if (!existing) {
         throw new NotFoundError('Comment not found');
@@ -543,6 +583,13 @@ export class CollaborationService {
         replies: [],
       };
     });
+
+    this.realtime.emitCommentEvent(updatedComment.pageId, 'comment:updated', {
+      pageId: updatedComment.pageId,
+      commentId: updatedComment.id,
+    });
+
+    return updatedComment;
   }
 
   async deleteComment(
@@ -552,7 +599,7 @@ export class CollaborationService {
     actorRole: WorkspaceRole,
   ): Promise<void> {
     const prisma = this.requireDb();
-    await prisma.$transaction(async (tx) => {
+    const deletedPageId = await prisma.$transaction(async (tx) => {
       const existing = await tx.comment.findUnique({ where: { id: commentId } });
       if (!existing) {
         throw new NotFoundError('Comment not found');
@@ -574,6 +621,12 @@ export class CollaborationService {
           metadata: {},
         },
       });
+      return existing.pageId;
+    });
+
+    this.realtime.emitCommentEvent(deletedPageId, 'comment:deleted', {
+      pageId: deletedPageId,
+      commentId,
     });
   }
 
@@ -738,7 +791,7 @@ export class CollaborationService {
   ): Promise<{ pageId: string; version: number; title: string; document: TiptapDocumentJson }> {
     const prisma = this.requireDb();
 
-    return prisma.$transaction(async (tx) => {
+    const restored = await prisma.$transaction(async (tx) => {
       const [targetVersion, page, currentBlocks, latestVersion] = await Promise.all([
         tx.pageVersion.findFirst({
           where: { id: versionId, pageId },
@@ -849,6 +902,10 @@ export class CollaborationService {
         document: restoredDoc,
       };
     });
+
+    this.realtime.resetPageRoom(pageId, restored.version);
+
+    return restored;
   }
 
   // ==================== Notifications & Activity Feed ====================

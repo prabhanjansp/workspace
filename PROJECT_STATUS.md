@@ -1,9 +1,9 @@
 # WorkSpace — Live Project Status
 
 **Last Updated:** 2026-12-31  
-**Current Version:** `0.9.0`  
-**Current Phase:** Phase 8 — Sharing, Comments, Notifications & Version History (Ready for PR Review & Merge)  
-**Next Milestone:** Push `feature/collaboration`, run PR #18 CI checks, and prepare Phase 9 Real-Time Collaboration (`Socket.IO + Yjs`)
+**Current Version:** `0.10.0`  
+**Current Phase:** Phase 9 — Real-Time Collaboration (`Socket.IO + Yjs` on `feature/realtime-collaboration` · Ready for PR Review)  
+**Next Milestone:** Complete Phase 9 PR review & CI merge, then proceed to Phase 10 — Security Hardening & Performance Tuning
 
 ---
 
@@ -19,8 +19,8 @@
 | **Phase 5** | Autosave, Concurrency & Attachments | **Complete (`PR #13`, `a1bab3a`)** | [phase-05 SPEC.md](docs/specifications/phase-05-autosave-persistence/SPEC.md) |
 | **Phase 6** | Database & Kanban Views | **Complete (`PR #15`, `14db4ca`)** | [phase-06 SPEC.md](docs/specifications/phase-06-database-management/SPEC.md) |
 | **Phase 7** | Full-Text Search & Command Palette | **Complete (`PR #17`, `b196294`)** | [phase-07 SPEC.md](docs/specifications/phase-07-search/SPEC.md) |
-| **Phase 8** | Sharing, Comments, Notifications & History | **Implemented & Tested (PR Pending)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
-| **Phase 9** | Real-Time Collaboration | Next | — |
+| **Phase 8** | Sharing, Comments, Notifications & History | **Complete (`PR #19`, `19386d4`)** | [phase-08 SPEC.md](docs/specifications/phase-08-collaboration/SPEC.md) |
+| **Phase 9** | Real-Time Collaboration | **Ready for Review (`PR #21`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
 | **Phase 10** | Security Hardening & Performance Tuning | Pending | — |
 | **Phase 11** | Comprehensive Testing Suite | Pending | — |
 | **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
@@ -29,12 +29,11 @@
 ---
 
 ## Current Architecture & Recent Changes
-- **Architecture:** Modular monolith (`backend/`) + feature-based SPA (`frontend/`) backed by PostgreSQL 16 + Prisma ORM.
-- **Latest Database Changes:** Added migration `20261231211000_add_page_permissions` introducing `page_permissions` (`@@unique([pageId, userId])`), pairing with existing `comments`, `page_versions`, `notifications`, and `activity_logs` tables.
-- **Latest API Changes:** Implemented 15 collaboration, sharing, version history, public read, notification, and ACL-filtered activity endpoints plus effective `RESTRICTED` page ACL checks across `PagesService` and `SearchService`.
-- **Latest UI Changes:** Added `SharePageModal`, `PublicPageView` (`/public/pages/:pageId`), `PageCollaborationPanel` (`CommentsPanel` + `VersionHistoryPanel` with line diffs & one-click restore), `NotificationCenter` header bell, and `Recent Activity` dashboard feed.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), and PR `#17` (`b196294`).
+- **Architecture:** Modular monolith (`backend/`) + feature-based SPA (`frontend/`) backed by PostgreSQL 16 + Prisma ORM + Socket.IO Real-Time Gateway (`YjsHub`).
+- **Latest Database Changes:** Reuses Phase 0–8 PostgreSQL schema (`sessions`, `pages`, `page_permissions`, `blocks`, `comments`, `notifications`, `page_versions`).
+- **Latest API & Realtime Changes:** Added authenticated Socket.IO gateway (`page:join`/`leave`, `yjs:sync-state`, `yjs:update`, `awareness:update`, `presence:update`, `page:saved`, `comment:*`, `share:updated`, `page:meta-updated`, `yjs:reset`, `notification:new`, `page:access-revoked`) wired to REST mutations via `createRealtimeBridge()`.
+- **Latest UI Changes:** Added `<SocketProvider>`, `SocketYjsProvider`, `<PresenceAvatars />`, `@tiptap/extension-collaboration` + `CollaborationCaret` in `WorkSpaceEditor`, and instant cache invalidation in `PageDetailPage`.
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), and PR `#19` (`19386d4`).
 
 ## Pending Tasks
-1. Push `feature/collaboration`, open & merge Phase 8 PR (`Closes #18`) after all 5 CI checks pass.
-2. Start Phase 9 Socket.IO + Yjs Real-Time Collaboration & Presence.
+1. Merge Phase 9 `PR #21` into `develop` once CI checks succeed, then begin **Phase 10 — Security Hardening & Performance Tuning**.
