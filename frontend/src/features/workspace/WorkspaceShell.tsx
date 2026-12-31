@@ -8,12 +8,13 @@ import {
   Menu,
   PanelLeftClose,
   Plus,
+  Search,
   Settings,
   Star,
   Trash2,
   UserCog,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/common/Logo';
 import { Badge } from '../../components/ui/Badge';
@@ -28,6 +29,7 @@ import { PageTree } from '../pages/PageTree';
 import { useCreatePageMutation, useWorkspacePagesQuery } from '../pages/usePages';
 import { CreateDatabaseModal } from '../databases/CreateDatabaseModal';
 import { useWorkspaceDatabasesQuery } from '../databases/useDatabases';
+import { CommandPalette } from '../search/CommandPalette';
 import { CreateWorkspaceModal } from './CreateWorkspaceModal';
 import type { WorkspaceSummaryDto } from './workspace.api';
 import { WorkspaceIcon } from './WorkspaceIcon';
@@ -64,8 +66,22 @@ export function WorkspaceShell({
     setCreateModalOpen,
     createDatabaseModalOpen,
     setCreateDatabaseModalOpen,
+    searchPaletteOpen,
+    setSearchPaletteOpen,
   } = useWorkspaceUiStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  useEffect(() => {
+    if (!activeWorkspace) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchPaletteOpen(!searchPaletteOpen);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeWorkspace, searchPaletteOpen, setSearchPaletteOpen]);
 
   const canEditPages =
     activeWorkspace?.role === 'OWNER' ||
@@ -202,6 +218,19 @@ export function WorkspaceShell({
           <div className="space-y-1">
             {activeWorkspace && (
               <>
+                <button
+                  type="button"
+                  onClick={() => setSearchPaletteOpen(true)}
+                  className="flex w-full items-center justify-between gap-2 rounded-md border border-line-subtle bg-canvas px-2.5 py-1.5 text-sm text-ink-secondary transition-colors hover:border-accent hover:text-ink"
+                >
+                  <span className="flex items-center gap-2">
+                    <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                    Search
+                  </span>
+                  <kbd className="rounded bg-surface-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-tertiary">
+                    ⌘K
+                  </kbd>
+                </button>
                 <Link
                   to={`/workspace/${activeWorkspace.id}`}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-ink-secondary hover:bg-muted hover:text-ink"
@@ -413,6 +442,19 @@ export function WorkspaceShell({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {activeWorkspace && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-label="Open command palette"
+                onClick={() => setSearchPaletteOpen(true)}
+                leftIcon={<Search className="h-3.5 w-3.5" />}
+                className="hidden sm:inline-flex"
+              >
+                Search
+              </Button>
+            )}
             {headerActions}
             <ThemeToggle />
             <Button
@@ -432,11 +474,19 @@ export function WorkspaceShell({
 
       <CreateWorkspaceModal />
       {activeWorkspace && (
-        <CreateDatabaseModal
-          workspaceId={activeWorkspace.id}
-          isOpen={createDatabaseModalOpen}
-          onClose={() => setCreateDatabaseModalOpen(false)}
-        />
+        <>
+          <CreateDatabaseModal
+            workspaceId={activeWorkspace.id}
+            isOpen={createDatabaseModalOpen}
+            onClose={() => setCreateDatabaseModalOpen(false)}
+          />
+          <CommandPalette
+            workspaceId={activeWorkspace.id}
+            workspaceName={activeWorkspace.name}
+            isOpen={searchPaletteOpen}
+            onClose={() => setSearchPaletteOpen(false)}
+          />
+        </>
       )}
     </div>
   );

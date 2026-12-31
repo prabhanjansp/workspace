@@ -113,7 +113,10 @@
 ### Search, Comments & Notifications (Phase 7–9)
 | Method | Endpoint | Auth & Role | Purpose | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/workspaces/:workspaceId/search` | `VIEWER+` | Full-text search (`q`, `type`, `limit`) | `200`, `400`, `403` |
+| `GET` | `/api/v1/workspaces/:workspaceId/search` | `VIEWER+` | PostgreSQL `tsvector` + GIN search across pages, databases, rows & members (`q`, `type`, `limit`, `includeArchived`, `recordHistory`) | `200`, `400`, `403` |
+| `GET` | `/api/v1/workspaces/:workspaceId/search/suggestions` | `VIEWER+` | Recent user searches, prefix suggestions, recent pages & active databases | `200`, `400`, `403` |
+| `POST` | `/api/v1/workspaces/:workspaceId/search/history` | `VIEWER+` | Record an explicit search entry in `activity_logs` | `201`, `400`, `403` |
+| `DELETE` | `/api/v1/workspaces/:workspaceId/search/history` | `VIEWER+` | Clear current user's recent searches in workspace | `200`, `403` |
 | `GET` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | List page comments | `200`, `403` |
 | `POST` | `/api/v1/pages/:pageId/comments` | `VIEWER+` | Add page comment / reply | `201`, `400`, `403` |
 | `DELETE` | `/api/v1/comments/:commentId` | Author or `ADMIN+` | Delete comment | `200`, `403`, `404` |

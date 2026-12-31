@@ -31,6 +31,8 @@ import { createHealthRouter } from './modules/health/health.routes.js';
 import type { DatabaseHealthChecker } from './modules/health/health.types.js';
 import { createPagesRouter, createWorkspacePagesRouter } from './modules/pages/pages.routes.js';
 import { PagesService } from './modules/pages/pages.service.js';
+import { createWorkspaceSearchRouter } from './modules/search/search.routes.js';
+import { SearchService } from './modules/search/search.service.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
 import {
@@ -79,6 +81,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   const blocksService = new BlocksService(getPrisma);
   const attachmentsService = new AttachmentsService(getPrisma, storage);
   const databasesService = new DatabasesService(getPrisma);
+  const searchService = new SearchService(getPrisma);
 
   const apiV1 = Router();
   apiV1.use(apiRateLimiter);
@@ -96,6 +99,10 @@ export function createApp(deps: AppDependencies = {}): Express {
   apiV1.use(
     '/workspaces/:workspaceId/databases',
     createWorkspaceDatabasesRouter(databasesService, requireAuth, getPrisma),
+  );
+  apiV1.use(
+    '/workspaces/:workspaceId/search',
+    createWorkspaceSearchRouter(searchService, requireAuth, getPrisma),
   );
   apiV1.use('/workspaces', createWorkspacesRouter(workspacesService, requireAuth, getPrisma));
   apiV1.use('/pages', createPagesRouter(pagesService, blocksService, requireAuth, getPrisma));
