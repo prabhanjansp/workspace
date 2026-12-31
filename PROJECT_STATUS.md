@@ -2,11 +2,11 @@
 
 **Last Updated:** 2026-12-31
 
-**Current Version:** `0.12.1`
+**Current Version:** `0.13.0`
 
-**Current Milestone:** UI & Landing Page Refresh (`feature/landing-ui-refresh` · Issue `#26`)
+**Current Phase:** Phase 12 — Docker, CI/CD & Production Deployment (`feature/docker-deployment` · Issue `#28`, `PR #29`)
 
-**Next Milestone:** Merge UI & Landing Page Refresh (`PR #27`) into `develop`, then advance **Phase 12 — Docker, CI/CD & Production Deployment**
+**Next Milestone:** Review & merge `PR #29` into `develop`, then advance to **Phase 13 — AI Features & `pgvector` RAG**
 
 ---
 
@@ -26,16 +26,16 @@
 | **Phase 9** | Real-Time Collaboration | **Complete (`PR #21`, `1e541e2`)** | [phase-09 SPEC.md](docs/specifications/phase-09-realtime-collaboration/SPEC.md) |
 | **Phase 10** | Security Hardening & Performance Tuning | **Complete (`PR #23`, `71be02f`)** | [phase-10 SPEC.md](docs/specifications/phase-10-security-performance/SPEC.md) |
 | **Phase 11** | Comprehensive Testing Suite | **Complete (`PR #25`, `b364300`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
-| **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Ready for Review (`#26`, `PR #27`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
-| **Phase 12** | Docker, CI/CD & Production Deployment | Pending | — |
+| **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Complete (`PR #27`, `532783f`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
+| **Phase 12** | Docker, CI/CD & Production Deployment | **Ready for Review (`#28`, `PR #29`)** | [phase-12 SPEC.md](docs/specifications/phase-12-deployment/SPEC.md) |
 | **Phase 13** | AI Features & `pgvector` RAG | Pending | — |
 
 ---
 
 ## Current Architecture & Recent Changes
-- **Design & Frontend Theme:** Replaced cool cobalt-blue chrome with the curated **Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`)** palette, `Inter` & `JetBrains Mono` font stacks, tactile `.surface-card` / `.artifact-header` / `.kbd-key` utilities, and bespoke illustrations (`frontend/public/assets/`).
-- **Landing Experience & Testing:** Upgraded `HeroSection`, `AnimatedMapRoute`, `FeatureShowcase`, `InteractivePreview`, `HowItWorksAndFooter`, `AuthLayout`, and `FoundationStatusPage`, building atop Phase 11's V8 coverage & multi-browser RBAC E2E baseline (`PR #25`, `b364300`).
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), and PR `#25` (`b364300`).
+- **Design & Frontend Theme (`PR #27`):** Warm Stone (`#F7F5F0` / `#111110`) & Terracotta (`#C25934` / `#DE734E`) palette, `Inter` & `JetBrains Mono` typography, `.surface-card` / `.artifact-header` / `.kbd-key` utilities, and bespoke illustrations (`frontend/public/assets/`).
+- **Container & Deployment Infrastructure (`PR #29`):** Added multi-stage `backend/Dockerfile` (`migrator` + non-root `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + WebSocket `/socket.io/` proxy), `docker-compose.prod.yml` with optional Caddy TLS profile, `.dockerignore`, `.env.production.example`, `scripts/backup-db.sh`, `scripts/restore-db.sh`, `docker-ci.yml`, and `release-cd.yml`.
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), PR `#25` (`b364300`), and PR `#27` (`532783f`).
 
 ## Pending Tasks
-1. Merge **PR #27** (`feature/landing-ui-refresh` into `develop`) and advance **Phase 12 — Docker, CI/CD & Production Deployment**.
+1. Review & merge **PR #29** (`Phase 12 — Docker, CI/CD & Production Deployment`) into `develop`, then begin **Phase 13 — AI Features & `pgvector` RAG**.

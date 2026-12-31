@@ -2,6 +2,16 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] - 2026-12-31 — Phase 12: Docker, CI/CD & Production Deployment
+
+### Added
+- Multi-stage monorepo container definitions: [backend/Dockerfile](backend/Dockerfile) (`deps`, `builder`, `migrator`, `prod-deps`, non-root `runner` with `/api/v1/health` `HEALTHCHECK`) and [frontend/Dockerfile](frontend/Dockerfile) (`nginxinc/nginx-unprivileged:1.27-alpine` on port `8080`).
+- Production edge proxy ([frontend/nginx.conf](frontend/nginx.conf)) providing `/api/` and `/socket.io/` WebSocket upgrades, gzip compression, long-term static asset caching, security headers, `/nginx-health`, and SPA fallback routing.
+- Full-stack production orchestration ([docker-compose.prod.yml](docker-compose.prod.yml)), optional automatic Let's Encrypt HTTPS profile ([deploy/Caddyfile](deploy/Caddyfile)), secret template ([.env.production.example](.env.production.example)), and strict [.dockerignore](.dockerignore).
+- PostgreSQL compressed backup and confirmation-guarded transactional restore tooling ([scripts/backup-db.sh](scripts/backup-db.sh), [scripts/restore-db.sh](scripts/restore-db.sh)).
+- GitHub Actions container CI/CD workflows: [.github/workflows/docker-ci.yml](.github/workflows/docker-ci.yml) (Buildx builds + full Compose live health smoke test) and [.github/workflows/release-cd.yml](.github/workflows/release-cd.yml) (`ghcr.io` image publishing on tags/manual dispatch).
+- Production environment & artifact test suite ([deploymentConfig.test.ts](backend/tests/unit/deploymentConfig.test.ts)), [ADR-010](docs/decisions/ADR-010-multi-stage-docker-and-release-pipeline.md), expanded [docs/11-deployment-guide.md](docs/11-deployment-guide.md), [hosting-and-cost-analysis.md](docs/architecture/hosting-and-cost-analysis.md), [backup-and-recovery.md](docs/deployment/backup-and-recovery.md), Phase 12 `SPEC.md`, completion report, and learning guide.
+
 ## [0.12.1] - 2026-12-31 — UI & Landing Page Refresh (`Warm Stone & Terracotta`)
 
 ### Changed
