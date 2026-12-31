@@ -2,6 +2,15 @@
 
 All notable changes to **WorkSpace** are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] - 2026-12-31 — Phase 10: Security Hardening & Performance Tuning
+
+### Added
+- OWASP security middleware ([security.ts](backend/src/middleware/security.ts), [csrf.ts](backend/src/middleware/csrf.ts)): explicit Helmet Content Security Policy, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/auth`, `/users`, `/notifications`, `/pages/:id/share`, `Sec-Fetch-Site: cross-site` mutation blocking, iterative prototype-pollution (`__proto__`/`constructor`/`prototype`) & JSON nesting-depth (`maxDepth = 40`) inspection, and production placeholder `SESSION_SECRET` rejection at startup.
+- Granular rate limiting (`apiRateLimiter`, `authRateLimiter`, `searchRateLimiter`, `uploadRateLimiter`) built via unified `createRateLimiter` factory alongside `TRUST_PROXY` support (`env.ts`) and gzip `compression({ threshold: 1024 })` + `X-Response-Time` latency logging ([requestTiming.ts](backend/src/middleware/requestTiming.ts)).
+- Database & caching optimizations: Prisma pool parameter injection (`DATABASE_POOL_MAX`, `DATABASE_POOL_TIMEOUT_SEC`), migration `20261231161839_add_performance_composite_indexes` adding 5 composite indexes (`sessions`, `invitations`, `pages`, `attachments`), GIN-friendly `SearchService` FTS `WHERE` predicate, and bounded `MemoryCacheStore` (`1000` entries, `30s` TTL, expired pruning + prefix invalidation across all mutations).
+- Frontend optimization: Vite Rollup `manualChunks` (`vendor-react`, `vendor-tiptap`, `vendor-prosemirror`, `vendor-yjs`, `vendor-realtime`, `vendor-icons`), lazy `<WorkSpaceEditor />` inside `PageDetailPage.tsx` (reducing initial `index.js` entry bundle by 83% with 0 chunk warnings), and `React.memo` + granular Zustand selectors in `PageTree.tsx`.
+- Security & performance unit/integration test suites (`securityHardening.test.ts`, `securityPerformance.routes.test.ts` with live PostgreSQL `EXPLAIN ANALYZE`), ADR-008, Phase 10 `SPEC.md`, completion report, and learning guide.
+
 ## [0.10.0] - 2026-12-31 — Phase 9: Real-Time Collaboration (`Socket.IO + Yjs`)
 
 ### Added

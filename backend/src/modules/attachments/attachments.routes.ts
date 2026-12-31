@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { Router, type RequestHandler } from 'express';
+import { uploadRateLimiter } from '../../middleware/rateLimit.js';
 import {
   createRequireAttachmentRole,
   createRequireWorkspaceRole,
@@ -36,6 +37,7 @@ export function createWorkspaceAttachmentsRouter(
   );
   router.post(
     '/presign',
+    uploadRateLimiter,
     validateRequest({ params: workspaceIdParamsSchema, body: presignAttachmentSchema }),
     requireEditor,
     controller.presignUpload,

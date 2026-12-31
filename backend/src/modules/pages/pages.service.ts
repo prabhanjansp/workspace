@@ -1,6 +1,12 @@
 import { type Page, PrismaClient } from '@prisma/client';
 import { canUserAccessPage } from '../../middleware/rbac.js';
 import {
+  NOOP_CACHE_STORE,
+  workspacePagesCacheKey,
+  workspacePagesCachePrefix,
+  type CacheStore,
+} from '../../shared/cache/cache.service.js';
+import {
   NotFoundError,
   ServiceUnavailableError,
   ValidationError,
@@ -21,10 +27,13 @@ import type {
   WorkspacePagesPayload,
 } from './pages.types.js';
 
+const WORKSPACE_PAGES_CACHE_TTL_MS = 30_000;
+
 export class PagesService {
   constructor(
     private readonly getPrisma: () => PrismaClient | null,
     private readonly realtime: RealtimeEmitter = NOOP_REALTIME_EMITTER,
+    private readonly cache: CacheStore = NOOP_CACHE_STORE,
   ) {}
 
   private requireDb(): PrismaClient {
@@ -86,6 +95,12 @@ export class PagesService {
   }
 
   async listWorkspacePages(workspaceId: string, userId: string): Promise<WorkspacePagesPayload> {
+    const cacheKey = workspacePagesCacheKey(workspaceId, userId);
+    const cached = await this.cache.get<WorkspacePagesPayload>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
     const prisma = this.requireDb();
 
     const [pages, favoriteRows, membership, perms] = await Promise.all([
@@ -129,12 +144,15 @@ export class PagesService {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
       .slice(0, 5);
 
-    return {
+    const resultPayload: WorkspacePagesPayload = {
       tree: buildPageTree(dtos),
       favorites,
       recentVisited,
       recentModified,
     };
+
+    await this.cache.set(cacheKey, resultPayload, WORKSPACE_PAGES_CACHE_TTL_MS);
+    return resultPayload;
   }
 
   async createPage(
@@ -192,6 +210,7 @@ export class PagesService {
       return page;
     });
 
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     return this.toSummaryDto(created, new Set());
   }
 
@@ -210,6 +229,9 @@ export class PagesService {
           where: { id: pageId },
           data: { lastVisitedAt: now },
         });
+    if (!target.isArchived) {
+      await this.cache.del(workspacePagesCacheKey(target.workspaceId, userId));
+    }
 
     const [workspacePages, favoriteRows, pageBlocks, membership, perms] = await Promise.all([
       prisma.page.findMany({
@@ -358,6 +380,7 @@ export class PagesService {
     });
 
     const dto = this.toSummaryDto(updated, favorite ? new Set([pageId]) : new Set());
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     this.realtime.emitPageMetadataUpdated(pageId, {
       pageId,
       workspaceId,
@@ -370,7 +393,7 @@ export class PagesService {
     const prisma = this.requireDb();
     const now = new Date();
 
-    return prisma.$transaction(async (tx) => {
+    const archivedCount = await prisma.$transaction(async (tx) => {
       const target = await tx.page.findFirst({ where: { id: pageId, workspaceId } });
       if (!target) {
         throw new NotFoundError('Page not found');
@@ -405,6 +428,11 @@ export class PagesService {
 
       return res.count;
     });
+
+    if (archivedCount > 0) {
+      await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
+    }
+    return archivedCount;
   }
 
   async restorePage(
@@ -481,6 +509,7 @@ export class PagesService {
       where: { userId_pageId: { userId, pageId } },
     });
 
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
     return this.toSummaryDto(restored, favorite ? new Set([pageId]) : new Set());
   }
 
@@ -513,6 +542,8 @@ export class PagesService {
         },
       });
     });
+
+    await this.cache.deleteByPrefix(workspacePagesCachePrefix(workspaceId));
   }
 
   async toggleFavorite(pageId: string, userId: string): Promise<{ isFavorite: boolean }> {
@@ -520,7 +551,7 @@ export class PagesService {
 
     const page = await prisma.page.findUnique({
       where: { id: pageId },
-      select: { id: true, isArchived: true },
+      select: { id: true, workspaceId: true, isArchived: true },
     });
     if (!page) {
       throw new NotFoundError('Page not found');
@@ -535,12 +566,14 @@ export class PagesService {
 
     if (existing) {
       await prisma.favorite.delete({ where: { id: existing.id } });
+      await this.cache.del(workspacePagesCacheKey(page.workspaceId, userId));
       return { isFavorite: false };
     }
 
     await prisma.favorite.create({
       data: { userId, pageId },
     });
+    await this.cache.del(workspacePagesCacheKey(page.workspaceId, userId));
     return { isFavorite: true };
   }
 }

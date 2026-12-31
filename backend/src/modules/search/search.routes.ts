@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client';
 import { Router, type RequestHandler } from 'express';
+import { searchRateLimiter } from '../../middleware/rateLimit.js';
 import { createRequireWorkspaceRole } from '../../middleware/rbac.js';
 import { validateRequest } from '../../middleware/validate.js';
 import { workspaceIdParamsSchema } from '../workspaces/workspaces.schema.js';
@@ -21,6 +22,7 @@ export function createWorkspaceSearchRouter(
   const requireViewer = createRequireWorkspaceRole(getPrisma, 'VIEWER');
 
   router.use(requireAuth);
+  router.use(searchRateLimiter);
 
   router.get(
     '/',

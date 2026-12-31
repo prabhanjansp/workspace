@@ -4,7 +4,7 @@
 
 WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
 
-> **Current Milestone:** Phase 9 — Real-Time Collaboration (`v0.10.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 9 Spec](docs/specifications/phase-09-realtime-collaboration/SPEC.md)
+> **Current Milestone:** Phase 10 — Security Hardening & Performance Tuning (`v0.11.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 10 Spec](docs/specifications/phase-10-security-performance/SPEC.md)
 
 ---
 
@@ -31,13 +31,14 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 6 (Completed):** Notion-style Table & Kanban structured databases (`databases`, `database_properties`, `database_rows`, `database_cells`) across all 9 `PropertyType` values (`TEXT`, `NUMBER`, `SELECT`, `MULTI_SELECT`, `DATE`, `CHECKBOX`, `URL`, `PERSON`, `STATUS`), dynamic column management, sorting & filtering, drag-and-drop & accessible Kanban cards, and end-to-end persistence.
 - **Phase 7 (Completed):** PostgreSQL full-text search (`tsvector`, GIN indexes, weighted trigger `A` title > `B` body, `websearch_to_tsquery`, `ts_rank_cd`, XSS-safe highlighted snippets), searching pages, database rows, and workspace members alongside recent searches, suggestions, `/search` view, and global **`Cmd/Ctrl + K`** Command Palette.
 - **Phase 8 (Completed):** Page sharing ACLs (`WORKSPACE` / `RESTRICTED` / `PUBLIC_READ` with `page_permissions` overrides & unauthenticated `/public/pages/:id`), threaded comments & `@mention` alerts, in-app `NotificationCenter` bell, ACL-filtered `ActivityLog` feed, and automatic/manual `page_versions` snapshots with LCS line diffs & one-click atomic restore.
-- **Phase 9 (Implemented):** Authenticated Socket.IO WebSocket gateway (`HttpOnly` cookie handshake + CSWSH Origin check), room-level `RESTRICTED` ACL enforcement & live revocation, server-coordinated `YjsHub` CRDT merging with single-editor DB seeding lock, collaborative Tiptap editing + remote collaborator cursors (`CollaborationCaret`), `<PresenceAvatars />`, and live push updates for saves, comments, sharing, restores, and notifications.
-- **Phases 10–13 (Upcoming):** Security/performance hardening, full test audit, Docker deployment, and ACL-safe `pgvector` AI features.
+- **Phase 9 (Completed):** Authenticated Socket.IO WebSocket gateway (`HttpOnly` cookie handshake + CSWSH Origin check), room-level `RESTRICTED` ACL enforcement & live revocation, server-coordinated `YjsHub` CRDT merging with single-editor DB seeding lock, collaborative Tiptap editing + remote collaborator cursors (`CollaborationCaret`), `<PresenceAvatars />`, and live push updates for saves, comments, sharing, restores, and notifications.
+- **Phase 10 (Implemented):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
+- **Phases 11–13 (Upcoming):** Comprehensive coverage/regression expansion, Docker production deployment, and ACL-safe `pgvector` AI features.
 
 ## 4. Technology Stack
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Tiptap v3 (ProseMirror), Yjs, Socket.IO Client, Radix UI Slot, React Hook Form, Zod, Zustand, TanStack Query, React Router, Lucide Icons
-- **Backend:** Node.js, TypeScript, Express, Prisma ORM, Socket.IO, Yjs, Argon2id, Nodemailer, AWS SDK S3 Presigner, Zod, Pino, Helmet, CORS, Express Rate Limit
+- **Backend:** Node.js, TypeScript, Express, Prisma ORM, Socket.IO, Yjs, Compression, Argon2id, Nodemailer, AWS SDK S3 Presigner, Zod, Pino, Helmet, CORS, Express Rate Limit
 - **Database & Infra:** PostgreSQL 16 (`pgvector/pgvector:pg16`), MinIO (`cgr.dev/chainguard/minio`), Mailpit, Docker Compose
 - **Testing & Quality:** Vitest, Supertest, Testing Library, Playwright, ESLint, Prettier, GitHub Actions
 
@@ -69,8 +70,8 @@ workspace/
 │   ├── prisma/schema.prisma
 │   ├── src/
 │   │   ├── config/           # Env, Logger, Prisma singleton
-│   │   ├── middleware/       # RequestId, Auth, RBAC, CSRF, Validate, RateLimit, ErrorHandler
-│   │   ├── shared/           # AppError, Crypto, Permissions, Mailer, S3 Storage, Response Envelope
+│   │   ├── middleware/       # RequestId, Timing, Security/CSP, Auth, RBAC, CSRF, Validate, RateLimit, ErrorHandler
+│   │   ├── shared/           # AppError, Cache (LRU/TTL), Crypto, Permissions, Mailer, S3 Storage, Response Envelope
 │   │   └── modules/          # health, auth, users, workspaces, pages, blocks, attachments, databases, search, collaboration, realtime
 │   └── tests/
 ├── frontend/                 # Feature-based React + Vite + Tailwind SPA
@@ -152,7 +153,7 @@ Production container and environment guidelines are documented in [Deployment Gu
 - [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
 - [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
 - [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
-- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9 Learning Guide](docs/guides/phase-09-learning-guide.md)
+- [Phase 0](docs/guides/phase-00-learning-guide.md) · [Phase 1](docs/guides/phase-01-learning-guide.md) · [Phase 2](docs/guides/phase-02-learning-guide.md) · [Phase 3](docs/guides/phase-03-learning-guide.md) · [Phase 4](docs/guides/phase-04-learning-guide.md) · [Phase 5](docs/guides/phase-05-learning-guide.md) · [Phase 6](docs/guides/phase-06-learning-guide.md) · [Phase 7](docs/guides/phase-07-learning-guide.md) · [Phase 8](docs/guides/phase-08-learning-guide.md) · [Phase 9](docs/guides/phase-09-learning-guide.md) · [Phase 10 Learning Guide](docs/guides/phase-10-learning-guide.md)
 
 ## 15. Contribution Guidelines
 
@@ -169,8 +170,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 - **Phase 6:** Database & Kanban Views *(Completed)*
 - **Phase 7:** Full-Text Search & Command Palette *(Completed)*
 - **Phase 8:** Sharing, Comments, Notifications & Version History *(Completed)*
-- **Phase 9:** Real-Time Collaboration (`Socket.IO + Yjs`) *(Current)*
-- **Phases 10–13:** Security/Performance Hardening, Testing, Deployment, AI (`pgvector`)
+- **Phase 9:** Real-Time Collaboration (`Socket.IO + Yjs`) *(Completed)*
+- **Phase 10:** Security Hardening & Performance Tuning *(Current)*
+- **Phases 11–13:** Comprehensive Testing Suite, Docker/CI Deployment, AI (`pgvector`)
 
 ## 17. License
 
