@@ -1,0 +1,209 @@
+openapi: 3.1.0
+info:
+  title: WorkSpace REST API
+  version: 0.1.0
+  description: >
+    Production-ready API specification for WorkSpace, a Notion-inspired SaaS
+    productivity and knowledge management platform.
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Development Server
+tags:
+  - name: Health
+    description: System liveness and database readiness endpoints
+  - name: Auth
+    description: Cookie-based authentication and session management (Phase 1)
+  - name: Workspaces
+    description: Multi-tenant workspaces and RBAC membership (Phase 2)
+  - name: Pages
+    description: Nested knowledge pages and versions (Phase 3 & 8)
+  - name: Blocks
+    description: Tiptap block synchronization and autosave (Phase 4 & 5)
+  - name: Databases
+    description: Relational tables, properties, rows, and Kanban views (Phase 6)
+  - name: Search
+    description: PostgreSQL full-text search (Phase 7)
+  - name: Collaboration
+    description: Comments, sharing, notifications, and attachments (Phase 5, 8, 9)
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health & Readiness Check
+      description: Verifies backend server liveness and PostgreSQL connectivity.
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: Database unreachable or degraded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new user account (Phase 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, displayName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                displayName:
+                  type: string
+                  minLength: 2
+      responses:
+        '201':
+          description: User registered and session cookie issued
+        '409':
+          description: Email already registered
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user and issue HttpOnly session cookie (Phase 1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Authenticated successfully
+        '401':
+          description: Invalid credentials
+  /workspaces:
+    get:
+      tags: [Workspaces]
+      summary: List workspaces for authenticated user (Phase 2)
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: List of workspaces
+    post:
+      tags: [Workspaces]
+      summary: Create a new workspace (Phase 2)
+      security:
+        - sessionCookie: []
+      responses:
+        '201':
+          description: Workspace created
+  /workspaces/{workspaceId}/pages:
+    get:
+      tags: [Pages]
+      summary: Fetch nested page tree in workspace (Phase 3)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: workspaceId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Workspace page list/tree
+  /pages/{pageId}/content:
+    patch:
+      tags: [Blocks]
+      summary: Autosave document blocks with optimistic concurrency version (Phase 5)
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: pageId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Document saved with incremented version
+        '409':
+          description: Stale version conflict detected
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: ws_session
+  schemas:
+    HealthResponse:
+      type: object
+      required: [success, data, message]
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Service is healthy
+        data:
+          type: object
+          required: [status, service, environment, timestamp, uptimeSeconds, database]
+          properties:
+            status:
+              type: string
+              enum: [ok, degraded]
+            service:
+              type: string
+              example: workspace-api
+            environment:
+              type: string
+              example: development
+            timestamp:
+              type: string
+              format: date-time
+            uptimeSeconds:
+              type: number
+            database:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [connected, disconnected, not_configured]
+                latencyMs:
+                  type: number
+                  nullable: true
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: object

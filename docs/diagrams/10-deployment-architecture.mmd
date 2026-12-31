@@ -1,0 +1,7 @@
+flowchart LR
+    CDN["CDN / Edge (Cloudflare / Vercel)"] -->|Static React Bundle| Browser["User Browser"]
+    Browser -->|HTTPS API + WSS| LB["HTTPS Reverse Proxy / Load Balancer"]
+    LB --> Backend["Node.js Backend Container (Docker)"]
+    Backend --> PG[("Managed PostgreSQL + pgvector")]
+    Backend --> S3["S3 / Cloudflare R2 Object Storage"]
+    PG -->|Automated Daily Snapshots| Backups["Encrypted Offsite Backups"]

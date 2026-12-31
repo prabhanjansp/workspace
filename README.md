@@ -1,0 +1,161 @@
+# WorkSpace
+
+**Your knowledge. Your workspace. Your way.**
+
+WorkSpace is a full-stack, Notion-inspired SaaS productivity and knowledge management platform built with **React, TypeScript, Express, Prisma, and PostgreSQL**. It combines rich block editing, nested pages, structured Table/Kanban databases, full-text search, and real-time collaboration under a modular, production-grade architecture.
+
+> **Current Milestone:** Phase 0 — Environment Setup & Project Foundation (`v0.1.0`) · [Project Status](PROJECT_STATUS.md) · [Phase 0 Spec](docs/specifications/phase-00-project-foundation/SPEC.md)
+
+---
+
+## 1. Product Overview
+
+WorkSpace is designed to achieve two equal goals:
+1. **Production SaaS Craft:** Clean modular boundaries, strict TypeScript, database constraints, optimistic concurrency control, security-first cookies & RBAC, and automated CI.
+2. **Engineering Mastery:** Progressive module-by-module implementation supported by architecture diagrams, ADRs, SQL labs, and learning guides.
+
+## 2. Design & Visual Artifacts
+
+- **Public Landing Page:** Responsive marketing landing page featuring the custom SVG **Animated Map Route Visualization** with `prefers-reduced-motion` support and live Light/Dark theme switching.
+- **Design System Docs:** Complete token, palette, typography, spacing, accessibility, and 18-screen specifications under [docs/design/](docs/design/design-system.md).
+- *Screenshots:* Product screenshots will be captured under `public/screenshots/` and linked here as interactive workspace screens roll out in Phases 1–6.
+
+## 3. Main Features (Planned & Implemented)
+
+- **Phase 0 (Implemented):** Modular Express API (`/api/v1/health`), Zod env validation, centralized error envelope, 17-table PostgreSQL & Prisma schema, Design System tokens, reusable UI primitives, and Landing Page with Animated Map Route.
+- **Phases 1–3 (Upcoming):** `HttpOnly` cookie session auth (Argon2id), multi-tenant Workspaces & RBAC (`OWNER`/`ADMIN`/`EDITOR`/`VIEWER`), nested Page tree & archive/restore.
+- **Phases 4–6 (Upcoming):** 16-block Tiptap editor, debounced autosave with optimistic `version` locking, S3 presigned attachments, Table & Kanban databases.
+- **Phases 7–13 (Upcoming):** PostgreSQL `tsvector` search, comments & version history, Socket.IO + Yjs collaboration, Docker deployment, and ACL-safe `pgvector` AI features.
+
+## 4. Technology Stack
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS, Radix UI Slot, Zustand, TanStack Query, React Router, Zod, Lucide Icons
+- **Backend:** Node.js, TypeScript, Express, Prisma ORM, Zod, Pino, Helmet, CORS, Express Rate Limit
+- **Database & Infra:** PostgreSQL 16 (`pgvector/pgvector:pg16`), MinIO (S3-compatible), Mailpit, Docker Compose
+- **Testing & Quality:** Vitest, Supertest, Testing Library, ESLint, Prettier, GitHub Actions
+
+## 5. System Architecture
+
+```mermaid
+flowchart LR
+    User["User Browser (React + Vite)"] -->|HTTPS REST /api/v1| API["Node.js + Express Modular Monolith"]
+    User -->|WSS Socket.IO (Phase 9)| RT["Socket.IO Gateway"]
+    User -->|Presigned URLs (Phase 5)| S3["S3 / MinIO Object Storage"]
+    API -->|Prisma ORM + SQL| DB[("PostgreSQL 16 + pgvector")]
+```
+
+- Deep dive: [System Architecture](docs/02-system-architecture.md) · [Architecture Decisions](docs/decisions/ADR-001-modular-monolith.md)
+
+## 6. Database Overview
+
+17 core normalized relational + `JSONB` tables defined in [docs/database/schema.sql](docs/database/schema.sql) and [backend/prisma/schema.prisma](backend/prisma/schema.prisma):
+`users`, `sessions`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`.
+
+- Deep dive: [Database Design](docs/03-database-design.md) · [SQL Examples](docs/database/sql-examples.sql)
+
+## 7. Project Structure
+
+```text
+workspace/
+├── .github/                  # PR/Issue templates & CI workflows
+├── backend/                  # Modular Express + Prisma + TypeScript API
+│   ├── prisma/schema.prisma
+│   ├── src/
+│   │   ├── config/           # Env, Logger, Prisma singleton
+│   │   ├── middleware/       # RequestId, Validate, RateLimit, ErrorHandler
+│   │   ├── shared/           # AppError hierarchy & API response envelope
+│   │   └── modules/health/   # Phase 0 health & DB readiness module
+│   └── tests/
+├── frontend/                 # Feature-based React + Vite + Tailwind SPA
+│   └── src/
+│       ├── components/       # UI primitives & common layout utilities
+│       ├── features/landing/ # Landing page & AnimatedMapRoute
+│       ├── features/system/  # Live /foundation diagnostic view
+│       ├── stores/           # Zustand UI theme store
+│       └── styles/           # CSS semantic design tokens
+├── docs/                     # PRD, Architecture, DB, API, Design, ADRs, Specs
+├── docker-compose.yml        # PostgreSQL 16 + pgvector, MinIO, Mailpit
+└── package.json              # npm workspaces root scripts
+```
+
+## 8. Prerequisites
+
+- **Node.js** `>= 20` (tested on Node `26.x`) and **npm** `>= 10`
+- **Docker** (for local PostgreSQL 16, MinIO, and Mailpit)
+
+## 9. Local Installation & Environment Setup
+
+```bash
+# 1. Install workspace dependencies
+npm install
+
+# 2. Create local environment file
+cp .env.example .env
+
+# 3. Start local PostgreSQL, MinIO, and Mailpit (requires Docker)
+docker compose up -d
+
+# 4. Validate and generate Prisma client
+npm run prisma:validate
+npm run prisma:generate
+```
+
+## 10. Database Setup
+
+When local Docker PostgreSQL is running:
+
+```bash
+npx prisma migrate dev --schema=backend/prisma/schema.prisma --name init
+```
+
+## 11. Development Commands
+
+```bash
+# Run backend API (http://localhost:4000)
+npm run dev:backend
+
+# Run frontend app (http://localhost:5173)
+npm run dev:frontend
+```
+
+## 12. Testing & Quality Commands
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+```
+
+## 13. Build & Deployment Instructions
+
+```bash
+npm run build
+```
+
+Production container and environment guidelines are documented in [Deployment Guide](docs/11-deployment-guide.md).
+
+## 14. Documentation Links
+
+- [Product Requirements (PRD)](docs/01-product-requirements.md)
+- [System Architecture](docs/02-system-architecture.md)
+- [Database Design](docs/03-database-design.md)
+- [REST API Specification](docs/04-api-documentation.md) & [OpenAPI YAML](docs/api/openapi.yaml)
+- [Frontend Architecture](docs/05-frontend-architecture.md) & [Backend Architecture](docs/06-backend-architecture.md)
+- [Authentication Design](docs/07-authentication-design.md) & [Editor Architecture](docs/08-editor-architecture.md)
+- [Security Guidelines](docs/09-security-guidelines.md) & [Testing Strategy](docs/10-testing-strategy.md)
+- [Development Roadmap](docs/12-development-roadmap.md) & [Design System](docs/design/design-system.md)
+- [Phase 0 Learning Guide](docs/guides/phase-00-learning-guide.md)
+
+## 15. Contribution Guidelines
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## 16. Roadmap
+
+- **Phase 0:** Foundation, Architecture, Design System, Landing Page *(Current)*
+- **Phase 1:** Authentication & User Management *(Next)*
+- **Phases 2–13:** Workspaces, Nested Pages, Tiptap Editor, Autosave, Databases/Kanban, Search, Sharing/Collaboration, Hardening, Testing, Deployment, AI (`pgvector`)
+
+## 17. License
+
+Licensed under the [MIT License](LICENSE).

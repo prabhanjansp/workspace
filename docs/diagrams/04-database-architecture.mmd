@@ -1,0 +1,6 @@
+flowchart TB
+    Identity["Identity Domain: users, sessions"] --> Tenancy["Tenancy Domain: workspaces, workspace_members, invitations"]
+    Tenancy --> Knowledge["Knowledge Domain: pages, blocks, page_versions, favorites"]
+    Knowledge --> Structured["Structured Data: databases, database_properties, database_rows, database_cells"]
+    Knowledge --> Collab["Collaboration: comments, activity_logs, notifications, attachments"]
+    Knowledge --> SearchIdx["Search & AI: tsvector GIN Indexes + Phase 13 pgvector"]

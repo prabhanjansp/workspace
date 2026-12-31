@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor User
+    participant Editor as Tiptap Editor
+    participant Queue as Autosave Controller
+    participant API as Express Backend
+
+    User->>Editor: Types characters
+    Editor->>Queue: onUpdate (dirty = true, status = "Unsaved")
+    Note over Queue: Wait 800ms idle debounce (maxWait 3000ms)
+    Queue->>Queue: Abort previous in-flight request if superseded
+    Queue->>API: PATCH /api/v1/pages/:id/content (version: N)
+    alt Success
+        API-->>Queue: 200 OK (version: N+1)
+        Queue-->>Editor: status = "Saved"
+    else Network Failure
+        API--xQueue: Timeout / 503
+        Queue-->>Editor: status = "Retrying" (Exponential Backoff)
+    end

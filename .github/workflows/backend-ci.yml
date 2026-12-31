@@ -1,0 +1,54 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - 'package.json'
+      - '.github/workflows/backend-ci.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'backend/**'
+
+permissions:
+  contents: read
+
+jobs:
+  backend-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://workspace:workspace_ci@localhost:5432/workspace_ci
+        run: npm run prisma:validate
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://workspace:workspace_ci@localhost:5432/workspace_ci
+        run: npm run prisma:generate
+
+      - name: TypeScript typecheck
+        run: npm run typecheck --workspace=backend
+
+      - name: ESLint check
+        run: npm run lint --workspace=backend
+
+      - name: Unit & route contract tests
+        run: npm run test --workspace=backend
+
+      - name: Production build
+        run: npm run build --workspace=backend
