@@ -4,9 +4,9 @@
 
 **Current Version:** `1.0.0`
 
-**Current Phase:** Phase 13 — AI Features & `pgvector` RAG (`feature/ai-pgvector` · Issue `#30`)
+**Current Phase:** `v1.0.0` Production Release (`release/v1.0.0` → `main`) — All 14 Phases (`Phase 0`–`Phase 13`) Completed
 
-**Next Milestone:** Review & merge Phase 13 PR into `develop`, then tag production release `v1.0.0` (`develop` → `main`)
+**Next Milestone:** Review & merge `release/v1.0.0` → `main` PR, tag `v1.0.0` to trigger GHCR container builds, and sync `develop`
 
 ---
 
@@ -28,13 +28,13 @@
 | **Phase 11** | Comprehensive Testing Suite | **Complete (`PR #25`, `b364300`)** | [phase-11 SPEC.md](docs/specifications/phase-11-testing/SPEC.md) |
 | **UI Refresh** | Warm Stone & Terracotta Landing & Theme | **Complete (`PR #27`, `532783f`)** | [UI Refresh SPEC.md](docs/specifications/ui-landing-refresh/SPEC.md) |
 | **Phase 12** | Docker, CI/CD & Production Deployment | **Complete (`PR #29`, `35f8857`)** | [phase-12 SPEC.md](docs/specifications/phase-12-deployment/SPEC.md) |
-| **Phase 13** | AI Features & `pgvector` RAG | **Ready for Review (`#30`)** | [phase-13 SPEC.md](docs/specifications/phase-13-ai-features/SPEC.md) |
+| **Phase 13** | AI Features & `pgvector` RAG | **Complete (`PR #31`, `3d76903`)** | [phase-13 SPEC.md](docs/specifications/phase-13-ai-features/SPEC.md) |
 
 ---
 
 ## Current Architecture & Recent Changes
 - **AI & Semantic RAG (`Phase 13`):** Added `page_chunks` (`vector(384)` + `HNSW` index), `ai_usage_logs`, pluggable `AiProvider`, SQL-boundary `RESTRICTED` ACL filtering on RAG retrieval, `AiPageAssistantPanel` (Summary/Meeting Notes, Writing Assistant, Task Extraction, Organization), and `Ask AI (RAG)` inside `SearchPage`.
-- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), PR `#25` (`b364300`), PR `#27` (`532783f`), and PR `#29` (`35f8857`).
+- **Last Completed PRs:** PR `#2` (`c5b5070`), PR `#3` (`f8ac240`), PR `#5` (`fbe350b`), PR `#7` (`12a060b`), PR `#9` (`2d127df`), PR `#11` (`d01a550`), PR `#13` (`a1bab3a`), PR `#15` (`14db4ca`), PR `#17` (`b196294`), PR `#19` (`19386d4`), PR `#21` (`1e541e2`), PR `#23` (`71be02f`), PR `#25` (`b364300`), PR `#27` (`532783f`), PR `#29` (`35f8857`), and PR `#31` (`3d76903`).
 
 ## Pending Tasks
-1. Review & merge **Phase 13 PR** (`#30`) into `develop`, then cut final production release `v1.0.0` (`develop` → `main`).
+1. Review & merge **`release/v1.0.0` → `main`** Pull Request, tag **`v1.0.0`** on `main` (triggers `Release CD`), and sync `develop`.

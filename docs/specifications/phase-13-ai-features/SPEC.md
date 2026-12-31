@@ -69,3 +69,5 @@ Synchronized in [docs/api/openapi.yaml](../../api/openapi.yaml):
 - **Git Branch:** `feature/ai-pgvector`
 - **Related Issue:** `#30`
 - **Target Branch:** `develop`
+- **Pull Request:** `#31` (`https://github.com/prabhanjansp/workspace/pull/31`)
+- **Merge Commit:** `3d76903b500bb2aed92467bbcc7fc76d469eb0bf` (`2026-12-31T18:59:44Z`)

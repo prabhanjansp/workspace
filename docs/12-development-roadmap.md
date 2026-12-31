@@ -1,7 +1,7 @@
 # WorkSpace — Development & Learning Roadmap
 
 **Version:** 1.0.0  
-**Last Updated:** 2026-12-31
+**Last Updated:** 2027-01-01
 
 > **Phase Numbering Note:** Follows Section 14's 14-phase structure (`Phase 0` through `Phase 13`), keeping Sharing/Comments (`Phase 8`) cleanly separated from Real-Time CRDT Collaboration (`Phase 9`) so the block editor and permissions stabilize before introducing Yjs synchronization.
 
@@ -11,14 +11,14 @@
 
 | Phase | Title | Est. Duration | Primary Learning Focus | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phase 0** | Environment Setup & Project Foundation | Week 1 | Monorepo, TypeScript, Express lifecycle, PostgreSQL/Prisma modeling, Design System, CI | **In Progress** |
-| **Phase 1** | Authentication & User Management | Weeks 2–3 | Cookies, Argon2id, Sessions, CSRF, Middleware, Auth UI | Pending |
-| **Phase 2** | Workspace Management & RBAC | Weeks 4–5 | Multi-tenancy, Roles (`OWNER`/`ADMIN`/`EDITOR`/`VIEWER`), Invitations, Transactions | Pending |
-| **Phase 3** | Page Management & Nested Navigation | Weeks 6–7 | Self-referencing SQL trees, Recursive CTEs/queries, Breadcrumbs, Archive/Restore | Pending |
-| **Phase 4** | Block-Based Editor (Tiptap) | Weeks 8–9 | ProseMirror AST, Nodes & Marks, Slash Commands, Custom Blocks | Pending |
-| **Phase 5** | Autosave, Concurrency & Attachments | Weeks 10–11 | Debouncing, AbortController, Optimistic Locking (`version`), S3 Presigned URLs | Pending |
-| **Phase 6** | Database & Kanban Views | Weeks 12–13 | EAV vs JSONB modeling, Dynamic Filtering/Sorting, Table & Kanban UI | Pending |
-| **Phase 7** | Full-Text Search & Command Palette | Week 14 | `tsvector`, `tsquery`, GIN indexes, Ranking, `Cmd+K` Palette | Pending |
+| **Phase 0** | Environment Setup & Project Foundation | Week 1 | Monorepo, TypeScript, Express lifecycle, PostgreSQL/Prisma modeling, Design System, CI | **Completed** |
+| **Phase 1** | Authentication & User Management | Weeks 2–3 | Cookies, Argon2id, Sessions, CSRF, Middleware, Auth UI | **Completed** |
+| **Phase 2** | Workspace Management & RBAC | Weeks 4–5 | Multi-tenancy, Roles (`OWNER`/`ADMIN`/`EDITOR`/`VIEWER`), Invitations, Transactions | **Completed** |
+| **Phase 3** | Page Management & Nested Navigation | Weeks 6–7 | Self-referencing SQL trees, Recursive CTEs/queries, Breadcrumbs, Archive/Restore | **Completed** |
+| **Phase 4** | Block-Based Editor (Tiptap) | Weeks 8–9 | ProseMirror AST, Nodes & Marks, Slash Commands, Custom Blocks | **Completed** |
+| **Phase 5** | Autosave, Concurrency & Attachments | Weeks 10–11 | Debouncing, AbortController, Optimistic Locking (`version`), S3 Presigned URLs | **Completed** |
+| **Phase 6** | Database & Kanban Views | Weeks 12–13 | EAV vs JSONB modeling, Dynamic Filtering/Sorting, Table & Kanban UI | **Completed** |
+| **Phase 7** | Full-Text Search & Command Palette | Week 14 | `tsvector`, `tsquery`, GIN indexes, Ranking, `Cmd+K` Palette | **Completed** |
 | **Phase 8** | Sharing, Comments, Notifications & History | Week 15 | ACL overrides, Threaded Comments, Activity Logs, Document Snapshots | Completed |
 | **Phase 9** | Real-Time Collaboration | Week 16 | WebSockets, Socket.IO Rooms, Presence, Yjs CRDT Merging | Completed |
 | **Phase 10** | Security Hardening & Performance Tuning | Week 17 | OWASP audit, `EXPLAIN ANALYZE`, Connection pooling, Bundle splitting | Completed |

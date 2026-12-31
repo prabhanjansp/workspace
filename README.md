@@ -39,7 +39,7 @@ WorkSpace is designed to achieve two equal goals:
 - **Phase 10 (Completed):** Explicit Helmet CSP & `Permissions-Policy`, `Cache-Control: no-store` on sensitive endpoints, `Sec-Fetch-Site: cross-site` CSRF defense, iterative prototype-pollution & JSON depth guards, route-scoped rate limiters (`search`, `upload`, `auth`), gzip compression, `X-Response-Time` instrumentation, Prisma connection pool tuning, 5 composite PostgreSQL indexes (`EXPLAIN ANALYZE` verified), FTS GIN query rewrite, bounded `MemoryCacheStore` (`30s` TTL/LRU with strict ACL invalidation), Rollup vendor chunking, and lazy `<WorkSpaceEditor />` loading (`-83%` initial JS entry size).
 - **Phase 11 (Completed):** `@vitest/coverage-v8` (`npm run test:coverage`), expanded backend unit & PostgreSQL/Socket.IO integration tests (`28` files / `76` tests achieving `85.57%` line coverage across `src/`), frontend guard/recovery/trash component tests (`13` files / `30` tests), and full 10-spec Playwright Chromium E2E suite adding multi-user UI RBAC & `RESTRICTED` page restriction checks (`e2e/permissions.spec.ts`).
 - **Phase 12 (Completed):** Multi-stage rootless `backend/Dockerfile` (`migrator` + `runner`), rootless `frontend/Dockerfile` (`nginxinc/nginx-unprivileged` + `/api/` & `/socket.io/` proxy), `docker-compose.prod.yml` with Caddy HTTPS profile (`deploy/Caddyfile`), `.env.production.example`, `.dockerignore`, PostgreSQL backup & restore scripts (`scripts/backup-db.sh`, `scripts/restore-db.sh`), automated `docker-ci.yml` live Compose verification, and `release-cd.yml` GHCR publishing.
-- **Phase 13 (Implemented):** Permission-enforced PostgreSQL `pgvector` RAG knowledge search (`page_chunks` HNSW `vector(384)`, `ai_usage_logs` daily token quota), pluggable `AiProvider` (`OpenAiCompatibleProvider` + deterministic fallback), document/meeting-note summarization, AI writing assistant, task extraction with checklist insertion, smart organization, and interactive AI drawers in `PageDetailPage` & `SearchPage`.
+- **Phase 13 (Completed — v1.0.0):** Permission-enforced PostgreSQL `pgvector` RAG knowledge search (`page_chunks` HNSW `vector(384)`, `ai_usage_logs` daily token quota), pluggable `AiProvider` (`OpenAiCompatibleProvider` + deterministic fallback), document/meeting-note summarization, AI writing assistant, task extraction with checklist insertion, smart organization, and interactive AI drawers in `PageDetailPage` & `SearchPage`.
 
 ## 4. Technology Stack
 
@@ -62,7 +62,7 @@ flowchart LR
 
 ## 6. Database Overview
 
-19 core normalized relational + `JSONB` + `pgvector` tables defined in [docs/database/schema.sql](docs/database/schema.sql) and [backend/prisma/schema.prisma](backend/prisma/schema.prisma):
+20 core normalized relational + `JSONB` + `pgvector` tables defined in [docs/database/schema.sql](docs/database/schema.sql) and [backend/prisma/schema.prisma](backend/prisma/schema.prisma):
 `users`, `sessions`, `password_reset_tokens`, `workspaces`, `workspace_members`, `invitations`, `pages`, `blocks`, `comments`, `favorites`, `attachments`, `databases`, `database_properties`, `database_rows`, `database_cells`, `page_versions`, `activity_logs`, `notifications`, `page_chunks`, `ai_usage_logs`.
 
 - Deep dive: [Database Design](docs/03-database-design.md) · [SQL Examples](docs/database/sql-examples.sql)
@@ -78,12 +78,12 @@ workspace/
 │   │   ├── config/           # Env, Logger, Prisma singleton
 │   │   ├── middleware/       # RequestId, Timing, Security/CSP, Auth, RBAC, CSRF, Validate, RateLimit, ErrorHandler
 │   │   ├── shared/           # AppError, Cache (LRU/TTL), Crypto, Permissions, Mailer, S3 Storage, Response Envelope
-│   │   └── modules/          # health, auth, users, workspaces, pages, blocks, attachments, databases, search, collaboration, realtime
+│   │   └── modules/          # health, auth, users, workspaces, pages, blocks, attachments, databases, search, collaboration, realtime, ai
 │   └── tests/
 ├── frontend/                 # Feature-based React + Vite + Tailwind SPA
 │   └── src/
 │       ├── components/       # UI primitives & common layout utilities
-│       ├── features/         # landing, auth, settings, workspace, pages, editor, attachments, databases, search, collaboration, realtime, system
+│       ├── features/         # landing, auth, settings, workspace, pages, editor, attachments, databases, search, collaboration, realtime, ai, system
 │       ├── stores/           # Zustand UI theme store
 │       └── styles/           # CSS semantic design tokens
 ├── e2e/                      # Playwright full-stack Chromium E2E specs
